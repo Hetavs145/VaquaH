@@ -8,6 +8,7 @@ const STATUS = {
     connecting: 'Setting up…',
     listening: 'Listening',
     processing: 'Thinking',
+    acting: 'On it…',
     speaking: 'Speaking',
     idle: 'Mic off',
     error: 'Something went wrong',
@@ -17,6 +18,7 @@ const DOT = {
     connecting: 'bg-amber-400',
     listening: 'bg-emerald-500 animate-pulse',
     processing: 'bg-sky-500 animate-pulse',
+    acting: 'bg-violet-500 animate-pulse',
     speaking: 'bg-sky-500',
     idle: 'bg-slate-300',
     error: 'bg-red-500',
@@ -34,6 +36,24 @@ const IconButton = ({ onClick, label, className = '', children }) => (
     </button>
 );
 
+// Is another dialog (e.g. the booking form) open? Then the panel docks beside it.
+const useOtherDialogOpen = (active) => {
+    const [open, setOpen] = useState(false);
+    useEffect(() => {
+        if (!active) { setOpen(false); return undefined; }
+        const check = () => {
+            const other = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')]
+                .some((el) => !el.closest('[data-assistant-overlay]') && el.getBoundingClientRect().width > 0);
+            setOpen(other);
+        };
+        check();
+        const mo = new MutationObserver(check);
+        mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'role'] });
+        return () => mo.disconnect();
+    }, [active]);
+    return open;
+};
+
 const AssistantOverlay = () => {
     const {
         isAssistantOpen,
@@ -48,6 +68,7 @@ const AssistantOverlay = () => {
     } = useAssistant();
     const [showTranscript, setShowTranscript] = useState(false);
     const scrollRef = useRef(null);
+    const docked = useOtherDialogOpen(isAssistantOpen);
 
     useEffect(() => {
         scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -75,12 +96,54 @@ const AssistantOverlay = () => {
         'Ask me anything, or tell me where to go on the site.';
     const captionIsUser = !voiceError && state === 'processing' && lastUser;
 
+    // Compact card docked next to an open form (right side on desktop, top bar on phones),
+    // above the form's backdrop and clickable, so the user sees what the agent is doing.
+    if (docked) {
+        return (
+            <div
+                data-assistant-overlay
+                role="dialog"
+                aria-label="VaquaH voice assistant"
+                style={{ pointerEvents: 'auto' }}
+                className="fixed z-[100] inset-x-3 top-3 sm:inset-x-auto sm:top-1/2 sm:right-4 sm:-translate-y-1/2 sm:w-[220px] animate-in fade-in slide-in-from-right-4 duration-300"
+            >
+                <div className="flex sm:flex-col items-center gap-3 sm:gap-2 rounded-3xl border border-slate-200/80 bg-white/95 p-3 sm:p-4 shadow-[0_18px_50px_-12px_rgba(15,23,42,0.45)] backdrop-blur-xl">
+                    <button type="button" onClick={() => { stopSpeaking(); setIsListening(true); }} className="shrink-0 rounded-full focus:outline-none [-webkit-tap-highlight-color:transparent] -m-3 sm:-m-2" aria-label="Tap to talk">
+                        <VoiceOrb state={state} size={44} />
+                    </button>
+                    <div className="min-w-0 flex-1 sm:text-center">
+                        <div className="flex items-center gap-1.5 sm:justify-center" aria-live="polite">
+                            <span className={`h-1.5 w-1.5 rounded-full ${DOT[state] || DOT.idle}`} />
+                            <span className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{STATUS[state] || 'Ready'}</span>
+                        </div>
+                        <p key={caption} className={`mt-0.5 line-clamp-2 sm:line-clamp-4 text-[13px] leading-snug animate-in fade-in duration-300 ${captionIsUser ? 'italic text-slate-400' : 'text-slate-700'}`}>
+                            {caption}
+                        </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2 sm:mt-1">
+                        <IconButton
+                            onClick={() => setIsListening((l) => !l)}
+                            label={isListening ? 'Mute microphone' : 'Unmute microphone'}
+                            className={`!h-9 !w-9 ${isListening ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+                        >
+                            {isListening ? <Mic size={16} /> : <MicOff size={16} />}
+                        </IconButton>
+                        <IconButton onClick={closeAssistant} label="End conversation" className="!h-9 !w-9 bg-red-500 text-white hover:bg-red-600">
+                            <X size={16} strokeWidth={2.5} />
+                        </IconButton>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div
             data-assistant-overlay
             role="dialog"
             aria-label="VaquaH voice assistant"
-            className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[400px] sm:bottom-6 animate-in fade-in slide-in-from-bottom-6 duration-300"
+            style={{ pointerEvents: 'auto' }}
+            className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-[400px] sm:bottom-6 animate-in fade-in slide-in-from-bottom-6 duration-300"
         >
             <div className="overflow-hidden rounded-[28px] border border-slate-200/80 bg-white/95 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.35)] backdrop-blur-xl">
                 {/* Transcript */}

@@ -11,9 +11,9 @@ const Guide = () => {
             <Navbar />
             <main className="flex-grow container mx-auto px-4 py-8">
                 <div className="max-w-4xl mx-auto">
-                    <h1 className="text-3xl font-bold text-vaquah-blue mb-6 text-center">Voice & Gesture Control Guide</h1>
+                    <h1 className="text-3xl font-bold text-vaquah-blue mb-6 text-center">Voice & Air Click Guide</h1>
                     <p className="text-gray-600 text-center mb-8 text-lg">
-                        Experience VaquaH hands-free! Learn how to navigate and interact with our application using just your voice or simple hand gestures.
+                        Experience VaquaH hands-free! Learn how to navigate and interact with our application using just your voice or simple hand gestures (Air Click). Sign in to use them.
                     </p>
 
                     <Tabs defaultValue="voice" className="w-full">
@@ -22,7 +22,7 @@ const Guide = () => {
                                 <Mic className="mr-2 h-5 w-5" /> Voice Assistant
                             </TabsTrigger>
                             <TabsTrigger value="gesture" className="text-lg py-3">
-                                <Hand className="mr-2 h-5 w-5" /> Gesture Control
+                                <Hand className="mr-2 h-5 w-5" /> Air Click
                             </TabsTrigger>
                         </TabsList>
 
@@ -94,14 +94,14 @@ const Guide = () => {
                                         Touch-Free Navigation
                                     </CardTitle>
                                     <CardDescription className="text-base">
-                                        Navigate pages and scroll without touching your screen using our AI-powered gesture recognition.
+                                        Navigate pages and scroll without touching your screen using Air Click, our AI-powered hand gesture recognition.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
                                     <div className="bg-green-50 p-4 rounded-lg border border-green-100">
                                         <h3 className="font-semibold text-lg mb-2">Activation</h3>
                                         <p className="text-gray-700">
-                                            Click the hand icon <Hand className="inline h-4 w-4" /> in the navigation bar to enable Gesture Mode.
+                                            Click the hand icon <Hand className="inline h-4 w-4" /> in the navigation bar to turn on Air Click (visible once you are signed in).
                                             <br />
                                             You will need to grant camera access. The camera is only active when this mode is on.
                                         </p>

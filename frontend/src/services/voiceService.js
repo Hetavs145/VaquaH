@@ -229,11 +229,17 @@ export const useVoiceRecognition = () => {
         setLastResponse(reply);
         if (reply || actions.length) setConversation((c) => [...c, { role: 'assistant', content: reply, actions }]);
 
+        // Say it first, then do it — like a person would ("Opening your cart." -> opens it).
+        const willPay = actions.some((a) => a.type === 'click' && /\b(pay|place order|razorpay)\b/i.test(a.text || ''));
+        if (reply) await say(reply);
+        else if (willPay) await say('Opening the secure payment page. Please complete your payment there.');
+
+        micRef.current?.pause();
+        if (actions.length) setAssistantState('acting');
         const { closeRequested, handoff, failed } = await executeActions(actions, { navigate: latest.current.navigate });
 
         if (handoff) {
           // Payment gateway is open: hand over to the user and stay out of the way.
-          await say(reply || 'Opening the secure payment page. Please complete your payment there.');
           closeAssistant();
           return;
         }
@@ -243,7 +249,6 @@ export const useVoiceRecognition = () => {
           data = await ask({ event: 'action_failed', failed });
           continue;
         }
-        if (reply) await say(reply);
         if (closeRequested) { closeAssistant(); return; }
         // Look at the page again after acting, unless the agent is now waiting for the user's answer.
         const changedPage = actions.some((a) => ['navigate', 'search', 'click', 'back'].includes(a.type));

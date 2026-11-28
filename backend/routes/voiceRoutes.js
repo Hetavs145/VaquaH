@@ -5,6 +5,10 @@ import { transcribeAudio } from '../services/sttService.js';
 import { runAgent } from '../services/agentService.js';
 import { logTurn } from '../services/conversationLog.js';
 import { llmStatus } from '../lib/llm.js';
+import { requireUser, perUserLimit } from '../middleware/userAuth.js';
+
+// Voice features are for signed-in users only (also protects the free AI quotas)
+const signedIn = [requireUser, perUserLimit({ max: 40, name: 'voice requests' })];
 
 const router = Router();
 
@@ -19,7 +23,7 @@ const upload = multer({
 });
 
 // POST /api/voice/tts — Text-to-Speech
-router.post('/tts', async (req, res) => {
+router.post('/tts', ...signedIn, async (req, res) => {
   try {
     const { text, voice } = req.body;
     if (!text || typeof text !== 'string') {
@@ -42,7 +46,7 @@ router.post('/tts', async (req, res) => {
 });
 
 // POST /api/voice/stt — Speech-to-Text
-router.post('/stt', upload.single('audio'), async (req, res) => {
+router.post('/stt', ...signedIn, upload.single('audio'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'audio file is required' });
@@ -56,9 +60,11 @@ router.post('/stt', upload.single('audio'), async (req, res) => {
 });
 
 // POST /api/voice/agent — Voice agent: answers + returns website actions to execute
-router.post('/agent', async (req, res) => {
+router.post('/agent', ...signedIn, async (req, res) => {
   try {
-    const { message, event, history, page, pageElements, formFields, dialog, today, user, sessionId } = req.body || {};
+    const { message, event, history, page, pageElements, formFields, dialog, today, sessionId } = req.body || {};
+    // Identity comes from the verified Firebase token, not from the request body
+    const user = { id: req.user.uid, email: req.user.email || null, name: req.body?.user?.name || req.user.name || null };
     const hasMessage = typeof message === 'string' && message.trim();
     if (!hasMessage && !['page_updated', 'action_failed'].includes(event)) {
       return res.status(400).json({ message: 'message is required' });
