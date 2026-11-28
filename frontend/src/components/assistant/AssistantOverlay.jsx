@@ -138,7 +138,7 @@ const AssistantOverlay = () => {
                 <button
                     type="button"
                     onClick={() => { stopSpeaking(); setIsListening(true); }}
-                    className="mx-auto -my-4 block rounded-full focus:outline-none"
+                    className="mx-auto -my-4 block rounded-full focus:outline-none [-webkit-tap-highlight-color:transparent]"
                     aria-label="Tap to talk"
                 >
                     <VoiceOrb state={state} size={124} />

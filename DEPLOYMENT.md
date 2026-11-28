@@ -550,13 +550,13 @@ Same as [Section 4 above](#frontend--vercel). Use Render's backend URL for `VITE
 | `FIREBASE_PRIVATE_KEY` | ✅ | Service account private key (with `\n` line breaks) |
 | `RAZORPAY_KEY_ID` | ✅ | Razorpay key (test or live) |
 | `RAZORPAY_KEY_SECRET` | ✅ | Razorpay secret |
-| `OPENCODE_API_KEY` | ✅* | OpenCode Zen key — primary LLM for chat + voice agent |
-| `OPENCODE_MODELS` | ❌ | Default `deepseek-v4.1-flash-free` |
-| `OPENROUTER_API_KEY` | ✅* | OpenRouter key — fallback LLM |
-| `OPENROUTER_MODELS` | ❌ | Default `google/gemma-4-26b-a4b-it:free,google/gemma-4-31b-it:free` |
-| `GROQ_API_KEY` | ❌ | Optional last LLM fallback + server-side Whisper STT fallback |
+| `GROQ_API_KEY` | ✅* | Groq (free) — first LLM in the chain, and server speech-to-text |
+| `GEMINI_API_KEY` | ✅* | Google AI Studio (free) — biggest free LLM pool |
+| `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` | ❌ | Cloudflare Workers AI (free 10K neurons/day) — extra fallback |
+| `OPENROUTER_API_KEY` | ❌ | OpenRouter `:free` models — last fallback |
+| `LLM_PROVIDERS` | ❌ | Order override, default `groq,gemini,cloudflare,openrouter` (OpenCode is off by default: its free models only work inside the OpenCode app) |
 
-\* At least one LLM key is required. Speech-to-text runs in the browser (open-source Whisper), TTS uses free Edge voices — neither needs a key.
+\* Set at least Groq and Gemini. Rate-limited models are skipped automatically until their quota resets; see `GET /api/voice/llm-status`. Speech-to-text falls back to in-browser Whisper and TTS uses free Edge voices — no extra keys.
 | `PORT` | ❌ | Server port (default: 5001) |
 | `NODE_ENV` | ❌ | `production` or `development` |
 

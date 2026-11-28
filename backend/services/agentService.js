@@ -26,24 +26,29 @@ export const SITE_PAGES = {
 
 const ACTION_TYPES = ['navigate', 'scroll', 'back', 'search', 'click', 'fill', 'close'];
 
-// Kept compact on purpose: free LLM tiers (e.g. Groq) allow only a few thousand tokens per minute.
-const buildSystemPrompt = ({ context, page, pageElements, formFields, dialog, today, user }) => `You are VaquaH's voice assistant on the VaquaH website (AC products & services, India). You talk by voice and operate the site for the user: navigate, search, add to cart, book services, fill forms, go to checkout.
+// Kept compact on purpose: free LLM tiers allow only a few thousand tokens per minute.
+// The instructions never change between calls, so they go FIRST as their own message:
+// providers that cache prompt prefixes (e.g. Groq) then don't count them against rate limits.
+const STATIC_INSTRUCTIONS = `You are VaquaH's voice assistant on the VaquaH website (AC products & services, India). You talk by voice and operate the site for the user: navigate, search, add to cart, book services, fill forms, go to checkout.
 
 Reply ONLY with JSON: {"reply":"<spoken text>","actions":[...],"observe":false}
 Actions: {"type":"navigate","path":"/x"} | {"type":"search","query":"..."} | {"type":"scroll","direction":"up|down|top|bottom"} | {"type":"back"} | {"type":"click","text":"<button/link text>","within":"<card name if several share the text>","times":1} | {"type":"fill","field":"<field key>","value":"..."} | {"type":"close"}
 Set "observe":true when your actions change the screen and you must see it to continue (e.g. after opening a form); keep reply short then.
 
 Pages: ${Object.entries(SITE_PAGES).map(([p, d]) => `${p} (${d})`).join(', ')}
+
+Forms (booking, checkout, contact): open the form first. Then ask ONE question at a time in field order (first+last name together is fine), skipping fields that already have a value. When the user answers, fill that field in the same reply and ask the next question. Normalise answers: spoken emails -> name@domain.com, phones -> 10 digits, dates -> YYYY-MM-DD from Today, choices -> one of the listed options. Ask every required field; offer optional ones once in one question ("...or say skip"). When all required fields are filled, read back the key details, ask to confirm, and only then click the submit button (e.g. "Add to Cart"). If the user corrects something, fill it again.
+Cart & payment: add products with click "Add to Cart" within the product; quantity with "+"/"-" and times. For checkout go to /cart and click "Proceed to Checkout". When the user wants to pay, click the "Pay ..." button: it opens the secure payment gateway and you stop. Never ask for card numbers, UPI PINs, OTPs or passwords.
+Rules: reply = 1-2 short spoken sentences, no emojis/markdown/URLs. Ask naturally: never mention formats like YYYY-MM-DD, and don't read out long option lists (ask openly, e.g. "What time suits you? We have slots from 9 AM to 8 PM"). Only use elements and field keys from the CURRENT SCREEN message. Never delete data or log out. Speak as "we" for VaquaH. Decline unrelated topics. If unsure, ask a short question.`;
+
+// What changes every call: sent right before the latest user turn.
+const buildScreenState = ({ context, page, pageElements, formFields, dialog, today, user }) => `CURRENT SCREEN
 Today: ${today || new Date().toISOString().slice(0, 10)}
 User: ${user ? `signed in as ${user.name || user.email}` : 'guest — booking, cart and checkout need sign-in: send them to /login (they type the password themselves)'}
 Page: ${page || '/'}${dialog ? ` | open dialog: ${dialog}` : ''}
 On screen:
 ${pageElements?.length ? pageElements.slice(0, 40).map((e) => `- ${e}`).join('\n') : '- (nothing)'}
-${formFields?.length ? `Form (key — label (required) [type] = value, options):\n${formFields.slice(0, 25).map((e) => `- ${e}`).join('\n')}` : 'No form on screen.'}
-
-Forms (booking, checkout, contact): open the form first. Then ask ONE question at a time in field order (first+last name together is fine), skipping fields that already have a value. When the user answers, fill that field in the same reply and ask the next question. Normalise answers: spoken emails -> name@domain.com, phones -> 10 digits, dates -> YYYY-MM-DD from Today, choices -> one of the listed options. Ask every required field; offer optional ones once in one question ("...or say skip"). When all required fields are filled, read back the key details, ask to confirm, and only then click the submit button (e.g. "Add to Cart"). If the user corrects something, fill it again.
-Cart & payment: add products with click "Add to Cart" within the product; quantity with "+"/"-" and times. For checkout go to /cart and click "Proceed to Checkout". When the user wants to pay, click the "Pay ..." button: it opens the secure payment gateway and you stop. Never ask for card numbers, UPI PINs, OTPs or passwords.
-Rules: reply = 1-2 short spoken sentences, no emojis/markdown/URLs. Ask naturally: never mention formats like YYYY-MM-DD, and don't read out long option lists (ask openly, e.g. "What time suits you? We have slots from 9 AM to 8 PM"). Only use elements and field keys listed above. Never delete data or log out. Speak as "we" for VaquaH. Decline unrelated topics. If unsure, ask a short question.${context ? `\nKnowledge:\n${context}` : ''}`;
+${formFields?.length ? `Form (key — label (required) [type] = value, options):\n${formFields.slice(0, 25).map((e) => `- ${e}`).join('\n')}` : 'No form on screen.'}${context ? `\nKnowledge:\n${context}` : ''}`;
 
 const sanitizeActions = (actions) => {
   if (!Array.isArray(actions)) return [];
@@ -121,15 +126,19 @@ export const runAgent = async ({ message, event, history = [], page, pageElement
     } catch { /* knowledge is optional */ }
   }
 
-  const messages = [{ role: 'system', content: buildSystemPrompt({ context, page, pageElements, formFields, dialog, today, user }) }];
+  const turns = [];
   for (const m of (Array.isArray(history) ? history.slice(-10) : [])) {
     if (!m?.content) continue;
-    messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content).slice(0, 300) });
+    turns.push({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content).slice(0, 300) });
   }
-  // The latest user message is already the last history item when not an event.
-  if (!message || messages[messages.length - 1]?.content !== message) {
-    messages.push({ role: 'user', content: userTurn });
-  }
+  // The latest user message is usually already the last history item; keep it last, after the screen state.
+  if (message && turns[turns.length - 1]?.role === 'user' && turns[turns.length - 1].content === message.slice(0, 300)) turns.pop();
+  const messages = [
+    { role: 'system', content: STATIC_INSTRUCTIONS },
+    ...turns,
+    { role: 'system', content: buildScreenState({ context, page, pageElements, formFields, dialog, today, user }) },
+    { role: 'user', content: userTurn },
+  ];
 
   const attempt = async (temperature) => {
     const raw = await chatComplete(messages, { json: true, maxTokens: 350, temperature });
@@ -145,7 +154,7 @@ export const runAgent = async ({ message, event, history = [], page, pageElement
     try {
       result = await attempt(0.2);
     } catch (e) {
-      if (/HTTP 429/.test(e.message)) throw e; // quota exhausted: retrying now only burns more of it
+      if (/HTTP 429/.test(e.message) || e.allCooling) throw e; // quota exhausted: retrying now only burns more of it
       console.warn('Agent: unusable LLM output, retrying:', e.message.slice(0, 300));
       result = await attempt(0.4);
     }
@@ -161,7 +170,7 @@ export const runAgent = async ({ message, event, history = [], page, pageElement
     console.error('Agent LLM error:', e.message.slice(0, 500));
     if (event) return { reply: '', actions: [], observe: false };
     const fb = fallbackIntent(message);
-    if (!fb.actions.length && /HTTP 429/.test(e.message)) {
+    if (!fb.actions.length && (/HTTP 429/.test(e.message) || e.allCooling)) {
       fb.reply = "Sorry, I'm getting a lot of requests right now. Please say that again in a few seconds.";
     }
     return fb;
