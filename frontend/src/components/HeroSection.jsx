@@ -19,7 +19,7 @@ const HeroSection = () => {
     {
       image: "https://www.shutterstock.com/image-photo/young-family-couple-enjoying-life-600nw-2382535801.jpg",
       title: "Professional AC Installation & Service",
-      subtitle: "Expert technicians for installation, maintenance, and repair of all AC brands. 24/7 emergency service available.",
+      subtitle: "Expert technicians for installation, maintenance, and repair of all AC brands across Vadodara.",
       ctaText: "View Products",
       ctaLink: "/products"
     },
@@ -113,11 +113,11 @@ const HeroSection = () => {
                       </div>
                       <div className="flex items-center">
                         <div className="p-2 bg-white/20 backdrop-blur-sm rounded-full shadow-sm mr-3 w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center text-xs sm:text-sm">🛡️</div>
-                        <span className="text-xs sm:text-sm font-medium text-white">5 Year Warranty</span>
+                        <span className="text-xs sm:text-sm font-medium text-white">30-Day Service Warranty</span>
                       </div>
                       <div className="flex items-center">
                         <div className="p-2 bg-white/20 backdrop-blur-sm rounded-full shadow-sm mr-3 w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center text-xs sm:text-sm">⏱️</div>
-                        <span className="text-xs sm:text-sm font-medium text-white">24/7 Support</span>
+                        <span className="text-xs sm:text-sm font-medium text-white">Support Mon–Sat</span>
                       </div>
                     </div>
                   </div>

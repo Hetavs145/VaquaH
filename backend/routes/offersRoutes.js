@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { db, AdminFieldValue } from '../lib/firebaseAdmin.js';
 import { verifyAdmin } from '../middleware/adminAuth.js';
+import { perUserLimit } from '../middleware/userAuth.js';
 
 const router = Router();
 
@@ -22,7 +23,8 @@ router.get('/', async (req, res) => {
 });
 
 // Validate offer code (Public - for hidden offers)
-router.post('/validate', async (req, res) => {
+// rate-limited per IP so hidden codes can't be guessed by brute force
+router.post('/validate', perUserLimit({ max: 10, windowMs: 60_000, name: 'coupon attempts' }), async (req, res) => {
     try {
         const { code } = req.body;
         if (!code) return res.status(400).json({ message: 'Code is required' });

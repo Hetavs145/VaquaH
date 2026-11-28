@@ -41,17 +41,17 @@ The site serves **Vadodara only** (state Gujarat, PIN prefixes 390 and 391).
 - [ ] Create a live-mode webhook (see [DEPLOYMENT.md](DEPLOYMENT.md#razorpay-webhook)) and set its secret as `RAZORPAY_WEBHOOK_SECRET`.
 - [ ] Vercel `vaqua-h-frontend`: set `VITE_RAZORPAY_KEY_ID` to the live key id (or remove it) so the "test mode" note is not shown, then redeploy.
 - [ ] Make one real low-value payment and one refund end to end; confirm the order appears in the dashboard and the webhook log shows 200.
-- [ ] **Rotate the Razorpay test key secret.** A test key id and secret are hard-coded in `public_html/api/create-order.php` and `public_html/api/verify.php` and are in git history. Regenerate the test keys in Razorpay and delete `public_html/` (it is not used).
-- [ ] Decide whether to keep the unauthenticated legacy endpoints `POST /api/payments/razorpay/create-order` and `/razorpay/verify` (`backend/routes/paymentRoutes.js`). They let anyone create Razorpay orders for any amount; remove them once no old tabs can be open.
+- [ ] **Rotate the Razorpay test key secret.** `public_html/` (PHP endpoints with a hard-coded test key id and secret) has been deleted, but the secret is still in git history: regenerate the test keys in the Razorpay dashboard and update `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` on Vercel.
+- [x] Removed the unauthenticated legacy endpoints `POST /api/payments/razorpay/create-order` and `/razorpay/verify` (the frontend uses the signed-in `/api/payments/checkout/*` flow).
 
 ## Legal and compliance
 
 - [ ] Have a lawyer review the Privacy Policy (`frontend/src/pages/PrivacyPolicy.jsx`), Cookie Policy (`frontend/src/pages/CookiePolicy.jsx`) and Terms (`frontend/src/pages/Terms.jsx`, still dated "January 2025").
 - [ ] Name a real Grievance Officer (name, email, phone) in the Privacy Policy's "Contact and grievances" section, as required by the DPDP Act 2023 and IT Rules.
 - [ ] Make data retention match the policy. The policy says orders are kept for up to 8 years and assistant conversations while the account is active (deleted on request), but:
-  - `backend/services/cleanupService.js` deletes orders older than **365 days** every night. Change or disable it before it removes records needed for tax.
+  - Fixed: `backend/services/cleanupService.js` now keeps orders and appointments for 8 years (it used to delete orders after 365 days) and compares appointments by `createdAt`, not the date string.
   - Nothing deletes `assistantConversations` or `chatMisses` when a user closes their account or asks for deletion. Add a deletion path (and, ideally, a scheduled cleanup with a stated retention period).
-- [ ] Remove or verify marketing claims ("Certified Technicians" on `frontend/src/pages/Services.jsx`, "30-Day Service Warranty" in `backend/services/ragService.js` and the Warranty page).
+- [x] Marketing claims aligned: home page now says "30-Day Service Warranty" and "Support Mon–Sat" (was "5 Year Warranty" / "24/7 Support"); Services page says 30-day warranty (was 90) and "Trained Technicians" (was "Certified"). Re-check any new claims before launch.
 - [ ] Add GSTIN and legal entity name where required (invoices, Terms, footer).
 
 ## Analytics (Microsoft Clarity)
@@ -75,8 +75,8 @@ The site serves **Vadodara only** (state Gujarat, PIN prefixes 390 and 391).
 
 ## Security and configuration
 
-- [ ] CORS allows every origin (`backend/server.js` returns `true` for all origins). Restrict it to `https://www.vaquah.in`, `https://vaquah.in` and localhost.
-- [ ] Hidden coupons are not secret: Firestore rules allow public read of all `offers` (`firestore.rules`), so anyone can list hidden codes through the Firestore API. Move hidden offers to a server-only collection or restrict reads, and validate codes through `/api/offers/validate` only.
+- [x] CORS now allows only www.vaquah.in, vaquah.in, the frontend's Vercel preview URLs, localhost, and anything listed in the `CORS_ORIGINS` env var (comma-separated).
+- [x] Hidden coupons are no longer publicly readable: `firestore.rules` allows reading an offer only if `isHidden == false` (admins can read all). Hidden codes are checked only by `/api/offers/validate`, now limited to 10 attempts per minute per IP. Re-deploy rules after editing: `firebase deploy --only firestore:rules`.
 - [ ] `storage.rules` let any signed-in user upload to or delete files in `products/`, `services/` and `uploads/`. Restrict writes to admins.
 - [ ] `GET /api/health/detailed` and `/history` are public and expose system metrics. Protect or remove them.
 - [ ] `backend/debug-env.js` prints the whole `.env` file, secrets included. Delete it.

@@ -1,67 +1,49 @@
 import cron from 'node-cron';
 import { db } from '../lib/firebaseAdmin.js';
 
-const CLEANUP_THRESHOLD_DAYS = 365;
+// Orders and appointments are business records (invoices, payments, GST). The Privacy Policy
+// says we keep them as long as tax law requires, generally up to 8 years, so only records older
+// than that are removed. Nothing newer is ever deleted automatically.
+const RETENTION_YEARS = 8;
+const BATCH = 400;
 
-const cleanupOldData = async () => {
-    console.log('🧹 [Cleanup] Starting daily cleanup job...');
+const cutoff = () => {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - RETENTION_YEARS);
+  return d;
+};
 
-    try {
-        const cutoffDate = new Date();
-        cutoffDate.setDate(cutoffDate.getDate() - CLEANUP_THRESHOLD_DAYS);
-        const cutoffTimestamp = cutoffDate; // Firestore handles Date objects in queries
+// createdAt is a Firestore Timestamp on both collections (server timestamps), so it compares
+// correctly with a JS Date. (Appointments' `date` is a "YYYY-MM-DD" string and must not be used.)
+const purge = async (collection, before) => {
+  let total = 0;
+  for (let round = 0; round < 25; round++) {
+    const snap = await db.collection(collection).where('createdAt', '<', before).limit(BATCH).get();
+    if (snap.empty) break;
+    const batch = db.batch();
+    snap.docs.forEach((doc) => batch.delete(doc.ref));
+    await batch.commit();
+    total += snap.size;
+    if (snap.size < BATCH) break;
+  }
+  return total;
+};
 
-        console.log(`🧹 [Cleanup] Deleting records older than: ${cutoffDate.toISOString()}`);
-
-        // 1. Cleanup Orders
-        const ordersSnapshot = await db.collection('orders')
-            .where('createdAt', '<', cutoffTimestamp)
-            .limit(500) // Process in batches to avoid memory/timeout issues
-            .get();
-
-        if (!ordersSnapshot.empty) {
-            const batch = db.batch();
-            ordersSnapshot.docs.forEach(doc => batch.delete(doc.ref));
-            await batch.commit();
-            console.log(`✅ [Cleanup] Deleted ${ordersSnapshot.size} old orders.`);
-
-            // If we hit the limit, re-run immediately to get the next batch (optional, but good for backlog)
-            if (ordersSnapshot.size === 500) {
-                console.log('🧹 [Cleanup] More orders to delete, re-running cleanup...');
-                setImmediate(cleanupOldData);
-                return;
-            }
-        } else {
-            console.log('✅ [Cleanup] No old orders found.');
-        }
-
-        // 2. Cleanup Appointments
-        // Appointments might use 'date' or 'createdAt'
-        // We'll check 'date' primarily as that's the service date
-        const appointmentsSnapshot = await db.collection('appointments')
-            .where('date', '<', cutoffTimestamp)
-            .limit(500)
-            .get();
-
-        if (!appointmentsSnapshot.empty) {
-            const batch = db.batch();
-            appointmentsSnapshot.docs.forEach(doc => batch.delete(doc.ref));
-            await batch.commit();
-            console.log(`✅ [Cleanup] Deleted ${appointmentsSnapshot.size} old appointments.`);
-        } else {
-            console.log('✅ [Cleanup] No old appointments found.');
-        }
-
-    } catch (error) {
-        console.error('❌ [Cleanup] Error during cleanup:', error);
-    }
+export const cleanupOldData = async () => {
+  const before = cutoff();
+  console.log(`[cleanup] removing orders and appointments created before ${before.toISOString()} (${RETENTION_YEARS}-year retention)`);
+  try {
+    const orders = await purge('orders', before);
+    const appointments = await purge('appointments', before);
+    console.log(`[cleanup] done: ${orders} orders, ${appointments} appointments removed`);
+  } catch (error) {
+    console.error('[cleanup] failed:', error.message);
+  }
 };
 
 export const initCleanupService = () => {
-    // Run every day at midnight (00:00)
-    cron.schedule('0 0 * * *', () => {
-        cleanupOldData();
-    });
-
-    console.log('🕰️ [Cleanup] Service initialized (Runs daily at 00:00)');
+  // Daily at 00:00 (server time). On Vercel this only runs while an instance is warm; it is a
+  // housekeeping job, so missing a day is harmless.
+  cron.schedule('0 0 * * *', () => { cleanupOldData(); });
+  console.log(`[cleanup] scheduled daily (${RETENTION_YEARS}-year retention for orders and appointments)`);
 };

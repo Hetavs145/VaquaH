@@ -37,10 +37,23 @@ const list = async (collection) => {
   return docs;
 };
 
+// Offers: hidden codes aren't readable by the public, so ask only for public, active ones.
+const publicOffers = async () => {
+  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents:runQuery${KEY ? `?key=${KEY}` : ''}`;
+  const eq = (field, value) => ({ fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: { booleanValue: value } } });
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'offers' }], where: { compositeFilter: { op: 'AND', filters: [eq('active', true), eq('isHidden', false)] } } } }),
+  });
+  if (!res.ok) throw new Error(`offers: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+  return (await res.json()).filter((r) => r.document).map(({ document: d }) => ({ id: d.name.split('/').pop(), ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, val(v)])) }));
+};
+
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined && o[k] !== null && o[k] !== '').map((k) => [k, o[k]]));
 
 try {
-  const [products, services, offers] = await Promise.all([list('products'), list('services'), list('offers')]);
+  const [products, services, offers] = await Promise.all([list('products'), list('services'), publicOffers()]);
   const out = {
     fetchedAt: new Date().toISOString(),
     products: products.map((p) => pick(p, ['id', 'name', 'brand', 'category', 'price', 'inStock', 'countInStock', 'description', 'features', 'specifications', 'rating', 'numReviews'])),
