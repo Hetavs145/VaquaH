@@ -45,7 +45,7 @@ const PROVIDERS = {
   cloudflare: () => ({
     key: process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID ? process.env.CLOUDFLARE_API_TOKEN : '',
     url: `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`,
-    models: list(process.env.CLOUDFLARE_MODELS, '@cf/google/gemma-4-26b-a4b-it,@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/openai/gpt-oss-120b'),
+    models: list(process.env.CLOUDFLARE_MODELS, '@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/google/gemma-4-26b-a4b-it,@cf/openai/gpt-oss-120b,@cf/meta/llama-3.1-8b-instruct-fast'),
   }),
   openrouter: () => ({
     key: process.env.OPENROUTER_API_KEY,
