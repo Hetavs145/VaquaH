@@ -5,7 +5,7 @@
 // Never let the agent do these, even if asked.
 const BLOCKED = /\b(delete|remove account|deactivate|log ?out|sign ?out)\b/i;
 // Clicking one of these opens the payment gateway: the agent hands over and steps back.
-const PAYMENT = /\b(pay\b|pay now|razorpay)/i;
+const PAYMENT = /\b(pay\b|pay now|razorpay|place order)/i;
 const OVERLAY_SELECTOR = '[data-assistant-overlay]';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -19,8 +19,10 @@ import confetti from 'canvas-confetti';
 const Dashboard = () => {
     const { user, loading } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
     const [appointments, setAppointments] = useState([]);
     const [orders, setOrders] = useState([]);
+    const ordersRef = useRef([]); // previous orders, for status-change notifications
     const [reviews, setReviews] = useState([]);
     const [appointmentsLoading, setAppointmentsLoading] = useState(true);
     const [ordersLoading, setOrdersLoading] = useState(true);
@@ -28,6 +30,21 @@ const Dashboard = () => {
     const [timeRange, setTimeRange] = useState('1Y');
     const [orderStatusFilter, setOrderStatusFilter] = useState('ALL');
     const [selectedOrder, setSelectedOrder] = useState(null);
+    const [trackNotFound, setTrackNotFound] = useState('');
+
+    // Arriving from "Track Order": open that order (full ID or the 8-character code shown in the list)
+    useEffect(() => {
+        const wanted = String(location.state?.trackOrderId || '').trim().replace(/^#/, '').toLowerCase();
+        if (!wanted || ordersLoading) return;
+        const match = orders.find((o) => {
+            const id = String(o.id || o._id || '').toLowerCase();
+            return id === wanted || id.slice(-8) === wanted;
+        });
+        if (match) setSelectedOrder(match);
+        else setTrackNotFound(location.state.trackOrderId);
+        navigate(location.pathname, { replace: true, state: {} }); // don't reopen on refresh
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [location.state?.trackOrderId, ordersLoading, orders]);
 
     const [activeTab, setActiveTab] = useState('appointments');
 
@@ -94,7 +111,7 @@ const Dashboard = () => {
             // Check for status changes and create notifications
             const newNotifications = [];
             ordersData.forEach(newOrder => {
-                const oldOrder = orders.find(o => o.id === newOrder.id);
+                const oldOrder = ordersRef.current.find(o => o.id === newOrder.id);
                 if (oldOrder && oldOrder.status !== newOrder.status) {
                     newNotifications.push({
                         id: `order-${newOrder.id}-${Date.now()}`,
@@ -117,6 +134,7 @@ const Dashboard = () => {
                 });
             }
 
+            ordersRef.current = ordersData;
             setOrders(ordersData);
             setOrdersLoading(false);
         }, (error) => {
@@ -126,7 +144,9 @@ const Dashboard = () => {
 
         // Cleanup subscription on unmount
         return () => unsubscribe();
-    }, [user, orders]);
+        // Only re-subscribe when the user changes (depending on `orders` re-subscribed on every update, forever)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [user?.uid]);
 
     // Countdown timer for orders marked as success
     const [countdowns, setCountdowns] = useState({});
@@ -186,7 +206,7 @@ const Dashboard = () => {
         try {
             await reviewService.addReview({
                 userId: user.uid,
-                name: user.displayName || 'Valued Customer',
+                name: user.displayName || user.name || 'Valued Customer',
                 userImage: user.photoURL,
                 rating,
                 type,
@@ -241,7 +261,7 @@ const Dashboard = () => {
         // Status Group Definitions
         const statusGroups = {
             'completed': ['completed', 'success', 'delivered'],
-            'pending': ['pending', 'confirmed', 'in_progress', 'created', 'paid', 'rescheduled', 'processing'],
+            'pending': ['pending', 'confirmed', 'in_progress', 'created', 'paid', 'advance_paid', 'cod_pending', 'payment_verification_pending', 'rescheduled', 'processing'],
             'cancelled': ['cancelled', 'rejected'],
             'shipping': ['shipping', 'out_for_delivery']
         };
@@ -574,6 +594,9 @@ const Dashboard = () => {
                                                     success: 'bg-green-100 text-green-700 border-green-200',
                                                     delivered: 'bg-green-100 text-green-700 border-green-200',
                                                     paid: 'bg-blue-100 text-blue-700 border-blue-200',
+                                                    advance_paid: 'bg-blue-100 text-blue-700 border-blue-200',
+                                                    cod_pending: 'bg-blue-100 text-blue-700 border-blue-200',
+                                                    payment_verification_pending: 'bg-amber-100 text-amber-700 border-amber-200',
                                                     shipping: 'bg-purple-100 text-purple-700 border-purple-200',
                                                     out_for_delivery: 'bg-purple-100 text-purple-700 border-purple-200',
                                                     cancelled: 'bg-red-100 text-red-700 border-red-200',
@@ -659,6 +682,12 @@ const Dashboard = () => {
                 </div>
             </div>
 
+            {trackNotFound && (
+                <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-white border border-amber-200 shadow-lg rounded-xl px-4 py-3 text-sm text-amber-800 flex items-center gap-3">
+                    <span>We couldn't find order <b>{trackNotFound}</b> in your account.</span>
+                    <button className="text-amber-600 hover:text-amber-900 font-medium" onClick={() => setTrackNotFound('')}>Dismiss</button>
+                </div>
+            )}
             <OrderDetailsModal
                 order={selectedOrder}
                 isOpen={!!selectedOrder}

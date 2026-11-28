@@ -14,7 +14,8 @@ const TrackOrder = () => {
   const handleTrack = (e) => {
     e.preventDefault();
     if (orderId.trim()) {
-      navigate(`/orders/${orderId.trim()}`);
+      // Order details live in the dashboard (sign-in required); it opens the matching order.
+      navigate('/dashboard', { state: { trackOrderId: orderId.trim() } });
     }
   };
 

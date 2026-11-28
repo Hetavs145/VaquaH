@@ -40,17 +40,13 @@ service cloud.firestore {
         isAdminCombined()
       );
       
-      // Allow write if user owns the order OR is admin
-      allow write: if isSignedIn() && (
-        (resource != null && resource.data.userId != null && isOwnerOrAdmin(resource.data.userId)) || 
-        isAdminCombined()
-      );
-      
-      // Allow create if user is creating their own order OR is admin
+      // Customers may only CREATE their own orders. Updating/deleting (status, isPaid,
+      // amountPaid, ...) is admin-only — owners could previously mark their own order as paid.
       allow create: if isSignedIn() && (
         isOwner(request.resource.data.userId) || 
         isAdminCombined()
       );
+      allow update, delete: if isAdminCombined();
       
       // Timeline subcollection
       match /timeline/{timelineDocId} {
@@ -82,9 +78,17 @@ service cloud.firestore {
     match /users/{docId} {
       // Users can read their own record; Admins can read any
       allow read: if isOwner(docId) || isAdminCombined();
-      // Users can create their own record; Admins can create/update any
-      allow create: if isSignedIn() && (isOwner(docId) || isAdminCombined());
-      allow update: if isSignedIn() && (isOwner(docId) || isAdminCombined());
+      // Users can create/update their own record but can NEVER give themselves a role
+      // (role == 'admin' grants full admin via isAdminByUserDoc). Admins can create/update any.
+      allow create: if isAdminCombined() || (
+        isOwner(docId) &&
+        (!('role' in request.resource.data) || request.resource.data.role == 'user') &&
+        !('isAdmin' in request.resource.data)
+      );
+      allow update: if isAdminCombined() || (
+        isOwner(docId) &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'isAdmin', 'permissions'])
+      );
       // Only admins can delete
       allow delete: if isAdminCombined();
     }

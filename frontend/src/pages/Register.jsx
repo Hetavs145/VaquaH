@@ -2,7 +2,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import {
   Form,
@@ -31,11 +31,14 @@ const registerSchema = yup.object({
 const Register = () => {
   const { register: registerUser, signInWithGoogle, user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Go back where the user was sent from (cart, checkout, a product...), not always home
+  const redirectTo = (typeof location.state?.from === 'string' ? location.state.from : location.state?.from?.pathname) || '/';
 
   // Redirect if already logged in
   React.useEffect(() => {
     if (user) {
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true });
     }
   }, [user, navigate]);
 
@@ -52,7 +55,7 @@ const Register = () => {
   const onSubmit = async (data) => {
     try {
       await registerUser(data.name, data.email, data.password);
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       console.error('Registration failed:', error);
     }
@@ -61,7 +64,7 @@ const Register = () => {
   const handleGoogleSignIn = async () => {
     try {
       await signInWithGoogle();
-      navigate('/', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       console.error('Google sign in failed:', error);
     }

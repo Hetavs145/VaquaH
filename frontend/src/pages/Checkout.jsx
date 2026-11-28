@@ -4,6 +4,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import PaymentGateway from '@/components/PaymentGateway';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/hooks/use-toast';
+import { getDiscountAmount } from '@/utils/pricing';
 import { useAuth } from '@/context/AuthContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -43,8 +46,8 @@ const Checkout = () => {
 
       setFormData(prev => ({
         ...prev,
-        firstName: details.fullName?.split(' ')[0] || user?.displayName?.split(' ')[0] || prev.firstName,
-        lastName: details.fullName?.split(' ')[1] || user?.displayName?.split(' ')[1] || prev.lastName,
+        firstName: details.fullName?.split(' ')[0] || (user?.displayName || user?.name)?.split(' ')[0] || prev.firstName,
+        lastName: details.fullName?.split(' ')[1] || (user?.displayName || user?.name)?.split(' ').slice(1).join(' ') || prev.lastName,
         email: details.email || user?.email || prev.email,
         phone: details.contactPhone || prev.phone,
         address: details.address || prev.address,
@@ -56,8 +59,8 @@ const Checkout = () => {
       // Just user basics if no service
       setFormData(prev => ({
         ...prev,
-        firstName: user.displayName?.split(' ')[0] || prev.firstName,
-        lastName: user.displayName?.split(' ')[1] || prev.lastName,
+        firstName: (user.displayName || user.name)?.split(' ')[0] || prev.firstName,
+        lastName: (user.displayName || user.name)?.split(' ').slice(1).join(' ') || prev.lastName,
         email: user.email || prev.email
       }));
     }
@@ -70,15 +73,15 @@ const Checkout = () => {
   };
 
   const productSubtotal = productItems.reduce((total, item) => total + (item.price * item.qty), 0);
-  const visitingChargesTotal = appointmentItems.reduce((total, item) => total + (item.price * item.qty), 0);
+  const visitingChargesTotal = appointmentItems.reduce((total, item) => total + Number(item.price), 0);
 
   const calculateShipping = () => {
+    if (!hasProducts) return 0; // No shipping for service-only orders (express included)
     if (shippingMethod === 'express') return 150;
     // Standard: Free above 999 on POST-DISCOUNT PRODUCT amount
-    if (!hasProducts) return 0; // No shipping for services only
 
     // Discount applies only to products
-    const discountAmount = discount?.percent ? (productSubtotal * Number(discount.percent)) / 100 : (discount?.amount || 0);
+    const discountAmount = getDiscountAmount(discount, productSubtotal);
     const actualDiscount = Math.min(discountAmount, productSubtotal);
     const productTotalAfterDiscount = Math.max(0, productSubtotal - actualDiscount);
 
@@ -86,7 +89,7 @@ const Checkout = () => {
   };
 
   const calculateTotal = () => {
-    const discountAmount = discount?.percent ? (productSubtotal * Number(discount.percent)) / 100 : (discount?.amount || 0);
+    const discountAmount = getDiscountAmount(discount, productSubtotal);
     const actualDiscount = Math.min(discountAmount, productSubtotal);
     const shippingCost = calculateShipping();
 
@@ -95,13 +98,16 @@ const Checkout = () => {
   };
 
   const [paymentMethod, setPaymentMethod] = useState('razorpay');
+  const [placingCod, setPlacingCod] = useState(false);
 
   const payableAmount = useMemo(() => {
     const total = calculateTotal();
 
     if (paymentMethod === 'cod') {
-      // Logic: 100% of Visiting Charge + 25% of (Product Total + Shipping)
-      const discountAmount = discount?.percent ? (productSubtotal * Number(discount.percent)) / 100 : (discount?.amount || 0);
+      // Product-only COD: no advance — the whole amount is paid on delivery.
+      if (!hasServices) return 0;
+      // With a service booked: 100% of Visiting Charge + 25% of (Product Total + Shipping)
+      const discountAmount = getDiscountAmount(discount, productSubtotal);
       const actualDiscount = Math.min(discountAmount, productSubtotal);
       const shippingCost = calculateShipping();
       const productSideTotal = Math.max(0, productSubtotal - actualDiscount) + shippingCost;
@@ -111,7 +117,7 @@ const Checkout = () => {
     }
 
     return total;
-  }, [paymentMethod, cartItems, shippingMethod, discount]);
+  }, [paymentMethod, cartItems, shippingMethod, discount, hasServices]);
 
   const handleInputChange = (e) => {
     setFormData({
@@ -120,82 +126,127 @@ const Checkout = () => {
     });
   };
 
-  const createAppointmentFromItem = async (item, userId) => {
-    try {
-      const { appointmentService } = await import('@/services/firestoreService');
-      await appointmentService.createAppointment({
-        userId: userId,
-        service: item.serviceDetails.service,
-        serviceId: item.serviceDetails.serviceId,
-        date: item.serviceDetails.date,
-        time: item.serviceDetails.time,
-        description: item.serviceDetails.description,
-        priority: item.serviceDetails.priority,
-        contactPhone: item.serviceDetails.contactPhone,
-        alternatePhone: item.serviceDetails.alternatePhone,
-        address: item.serviceDetails.address,
-        status: 'pending',
-        paymentStatus: 'paid' // Or 'cod_pending'
-      });
-    } catch (error) {
-      console.error('Error creating appointment from cart item:', error);
-    }
+  const createAppointmentFromItem = async (item, userId, extra) => {
+    const { appointmentService } = await import('@/services/firestoreService');
+    const d = item.serviceDetails || {};
+    await appointmentService.createAppointment({
+      ...d, // fullName, email, city, state, zipCode, visitingCharge, estimatedCost, ...
+      userId,
+      service: d.service,
+      serviceId: d.serviceId,
+      date: d.date,
+      time: d.time,
+      description: d.description || '',
+      priority: d.priority || 'normal',
+      contactPhone: d.contactPhone,
+      alternatePhone: d.alternatePhone || '',
+      address: d.address,
+      status: 'pending',
+      paymentStatus: extra.verified ? 'paid' : 'verification_pending',
+      paymentId: extra.paymentId,
+      orderId: extra.orderId,
+    });
   };
 
-  const handlePaymentSuccess = async (paymentId) => {
-    try {
-      const { orderService } = await import('@/services/firestoreService');
-      const total = calculateTotal();
-      const shippingCost = calculateShipping();
+  const handlePaymentSuccess = async (paymentId, { verified = true, razorpayOrderId } = {}) => {
+    const { orderService } = await import('@/services/firestoreService');
+    const total = calculateTotal();
+    const shippingCost = calculateShipping();
 
-      // Calculate split for tracking
-      const discountAmount = discount?.percent ? (productSubtotal * Number(discount.percent)) / 100 : (discount?.amount || 0);
-      const actualDiscount = Math.min(discountAmount, productSubtotal);
-      const productSideTotal = Math.max(0, productSubtotal - actualDiscount) + shippingCost;
+    const discountAmount = getDiscountAmount(discount, productSubtotal);
+    const actualDiscount = Math.min(discountAmount, productSubtotal);
 
-      const isCOD = paymentMethod === 'cod';
-      const isAdvanceRequired = isCOD;
-      const amountPaid = isCOD ? payableAmount : total;
+    const isCOD = paymentMethod === 'cod';
+    const codAdvance = isCOD && hasServices;
+    const amountPaid = isCOD ? (codAdvance ? payableAmount : 0) : total;
+    const uid = user?.uid || 'guest';
 
-      // Create appointments for appointment items
-      const appointmentItems = cartItems.filter(item => item.type === 'appointment');
-      for (const item of appointmentItems) {
-        await createAppointmentFromItem(item, user?.uid || 'guest');
+    const orderPayload = {
+      userId: uid,
+      items: cartItems.map(ci => ({
+        id: ci._id || ci.id,
+        name: ci.name,
+        price: ci.price,
+        qty: ci.qty,
+        type: ci.type || 'product',
+        image: ci.image || null
+      })),
+      // Where to deliver / whom to call (was never saved before)
+      shippingAddress: {
+        firstName: formData.firstName, lastName: formData.lastName,
+        email: formData.email, phone: formData.phone,
+        address: formData.address, city: formData.city, state: formData.state, zipCode: formData.zipCode,
+      },
+      shippingMethod,
+      shippingCost,
+      discount: getDiscountAmount(discount, productSubtotal) > 0 ? { code: discount.code, percent: Number(discount.percent) || 0, amount: actualDiscount } : null,
+      totalPrice: total,
+      isPaid: !isCOD && verified,
+      paymentId,
+      razorpayOrderId: razorpayOrderId || null,
+      paymentVerified: verified,
+      status: !verified ? 'payment_verification_pending' : (isCOD ? (codAdvance ? 'advance_paid' : 'cod_pending') : 'paid'),
+      paymentMethod: isCOD ? 'COD' : 'Razorpay',
+      advanceRequired: codAdvance,
+      advanceAmount: codAdvance ? amountPaid : 0,
+      amountPaid,
+    };
+
+    // Save the order first (retry once): the customer has already paid.
+    let order;
+    for (let attempt = 0; attempt < 2 && !order; attempt++) {
+      try {
+        order = await orderService.createOrder(orderPayload);
+      } catch (e) {
+        console.error('Failed to save order:', e);
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
       }
-
-      const orderPayload = {
-        userId: user?.uid || 'guest',
-        items: cartItems.map(ci => ({
-          id: ci._id || ci.id,
-          name: ci.name,
-          price: ci.price,
-          qty: ci.qty,
-          type: ci.type || 'product',
-          image: ci.image // Added image
-        })),
-        shippingMethod,
-        shippingCost,
-        discount: discount?.code ? { code: discount.code, percent: Number(discount.percent) || 0, amount: actualDiscount } : null,
-        totalPrice: total,
-        isPaid: !isCOD, // fully paid only for online full payments
-        paymentId,
-        status: isCOD ? 'advance_paid' : 'paid',
-        paymentMethod: isCOD ? 'COD' : 'Razorpay',
-        advanceRequired: isAdvanceRequired,
-        advanceAmount: isCOD ? amountPaid : 0,
-        amountPaid,
-      };
-      await orderService.createOrder(orderPayload);
-    } catch (e) {
-      console.error('Failed to save order:', e);
-    } finally {
-      clearCart();
-      navigate('/dashboard');
     }
+    if (!order) {
+      try { localStorage.setItem(`vaquah_unsaved_order_${paymentId || Date.now()}`, JSON.stringify(orderPayload)); } catch { /* ignore */ }
+      toast(paymentId ? {
+        title: 'Payment received, but we could not save your order',
+        description: `Please don't pay again. Contact support with payment ID ${paymentId} and we'll complete your order.`,
+        variant: 'destructive',
+        duration: 60000,
+      } : {
+        title: 'We could not place your order',
+        description: 'Please check your connection and try again.',
+        variant: 'destructive',
+      });
+      return; // keep the cart so nothing is lost
+    }
+
+    // Then create the service appointments, linked to the order and payment.
+    const failedAppointments = [];
+    for (const item of cartItems.filter(ci => ci.type === 'appointment')) {
+      try {
+        await createAppointmentFromItem(item, uid, { verified, paymentId, orderId: order.id });
+      } catch (e) {
+        console.error('Error creating appointment from cart item:', e);
+        failedAppointments.push(item.name);
+      }
+    }
+    if (failedAppointments.length) {
+      toast({
+        title: 'Order saved, but a booking needs attention',
+        description: `We couldn't schedule: ${failedAppointments.join(', ')}. Our team will contact you (payment ID ${paymentId}).`,
+        variant: 'destructive',
+        duration: 30000,
+      });
+    } else {
+      toast({
+        title: 'Order placed',
+        description: !paymentId ? 'Thank you! Please pay in cash on delivery.'
+          : verified ? 'Thank you! Your payment was successful.' : 'Thank you! We are confirming your payment.',
+      });
+    }
+    clearCart();
+    navigate('/dashboard');
   };
 
   const handlePaymentCancel = () => {
-    // Optionally handle cancel flow
+    navigate('/cart');
   };
 
   const validatePhone = (phone) => {
@@ -279,12 +330,12 @@ const Checkout = () => {
                       <SelectItem value="express">Express Delivery (₹150)</SelectItem>
                     </SelectContent>
                   </Select>
-                  {shippingMethod === 'standard' && productSubtotal <= 999 && hasProducts && (
+                  {shippingMethod === 'standard' && (productSubtotal - getDiscountAmount(discount, productSubtotal)) <= 999 && hasProducts && (
                     <p className="text-xs text-blue-600 mt-1">
-                      Add ₹{(1000 - productSubtotal).toFixed(2)} more for free delivery
+                      Add ₹{(1000 - (productSubtotal - getDiscountAmount(discount, productSubtotal))).toFixed(2)} more for free delivery
                     </p>
                   )}
-                  {shippingMethod === 'standard' && productSubtotal > 999 && (
+                  {shippingMethod === 'standard' && hasProducts && (productSubtotal - getDiscountAmount(discount, productSubtotal)) > 999 && (
                     <p className="text-xs text-green-600 mt-1">
                       Free delivery applied!
                     </p>
@@ -308,10 +359,10 @@ const Checkout = () => {
                     {calculateShipping() === 0 ? "FREE" : `₹${calculateShipping().toFixed(2)}`}
                   </span>
                 </div>
-                {discount?.code && (
+                {getDiscountAmount(discount, productSubtotal) > 0 && (
                   <div className="flex justify-between text-sm text-green-600 mt-1">
                     <span>Discount ({discount.code}):</span>
-                    <span>-₹{Math.min(discount?.percent ? (productSubtotal * Number(discount.percent)) / 100 : (discount?.amount || 0), productSubtotal).toFixed(2)}</span>
+                    <span>-₹{getDiscountAmount(discount, productSubtotal).toFixed(2)}</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-lg mt-2 pt-2 border-t">
@@ -475,7 +526,11 @@ const Checkout = () => {
                         {!hasProducts ? (
                           <span className="text-xs text-red-500">Not available for service-only orders. Please pay visiting charge online.</span>
                         ) : (
-                          <span className="text-xs text-gray-500">Requires advance payment of visiting charges + 25% of product value.</span>
+                          <span className="text-xs text-gray-500">
+                            {hasServices
+                              ? 'Requires an advance of the visiting charges + 25% of the product value; the rest is paid on delivery.'
+                              : 'No advance needed — pay the full amount on delivery.'}
+                          </span>
                         )}
                       </div>
                     </label>
@@ -483,18 +538,29 @@ const Checkout = () => {
                 </div>
 
                 <div className="pt-2 space-y-3">
-                  {paymentMethod === 'cod' ? (
-                    <PaymentGateway
-                      amount={payableAmount}
-                      onSuccess={(pid) => { handlePaymentSuccess(pid); }}
-                      onCancel={handlePaymentCancel}
-                      disabled={shippingIncomplete}
-                      disabledReason={'Please fill all shipping details before proceeding.'}
-                    />
+                  {paymentMethod === 'cod' && !hasServices ? (
+                    // Product-only Cash on Delivery: nothing to pay now
+                    <div className="bg-white p-6 rounded-lg shadow-md space-y-3">
+                      <p className="text-gray-600">Pay <b>₹{calculateTotal().toFixed(2)}</b> in cash when your order is delivered.</p>
+                      <Button
+                        type="button"
+                        className="w-full bg-vaquah-blue hover:bg-vaquah-dark-blue"
+                        disabled={shippingIncomplete || placingCod}
+                        onClick={async () => {
+                          setPlacingCod(true);
+                          try { await handlePaymentSuccess(null, { verified: true }); } finally { setPlacingCod(false); }
+                        }}
+                      >
+                        {placingCod ? 'Placing order...' : 'Place Order (Cash on Delivery)'}
+                      </Button>
+                      {shippingIncomplete && (
+                        <div className="text-xs text-red-600">Please fill all shipping details before proceeding.</div>
+                      )}
+                    </div>
                   ) : (
                     <PaymentGateway
                       amount={payableAmount}
-                      onSuccess={(pid) => { handlePaymentSuccess(pid); }}
+                      onSuccess={handlePaymentSuccess}
                       onCancel={handlePaymentCancel}
                       disabled={shippingIncomplete}
                       disabledReason={'Please fill all shipping details before proceeding.'}
@@ -502,9 +568,9 @@ const Checkout = () => {
                   )}
 
                   {/* Explainer */}
-                  {paymentMethod === 'cod' && (
+                  {paymentMethod === 'cod' && hasServices && (
                     <p className="text-xs sm:text-sm text-gray-600">
-                      You are paying an advance of <b>₹{payableAmount.toFixed(2)}</b> now.
+                      You are paying an advance of <b>₹{payableAmount.toFixed(2)}</b> now (visiting charges + 25% of the product value).
                       The remaining balance (₹{(calculateTotal() - payableAmount).toFixed(2)}) will be payable on delivery.
                     </p>
                   )}
