@@ -283,7 +283,7 @@ const Dashboard = () => {
     return (
         <>
             <Navbar />
-            <div className="min-h-screen bg-gray-50/50">
+            <div className="min-h-screen bg-gray-50/50" data-clarity-mask="true">
                 <div className="container-custom py-8 sm:py-12">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                         <div>

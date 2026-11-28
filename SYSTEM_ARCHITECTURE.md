@@ -1,274 +1,199 @@
-# VaquaH — System Architecture
+# System Architecture
 
 ## Overview
 
-VaquaH is an AC e-commerce, service booking, and AMC (Annual Maintenance Contract) platform. The stack runs a React SPA frontend with an Express.js API backend, Firebase (Auth + Firestore + Storage) as the data layer, and Razorpay for payments.
-
----
-
-## High-Level Diagram
-
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                          CLIENT (Browser)                       │
-│                                                                 │
-│  React 18 + Vite ─── Tailwind / shadcn/ui ─── React Router 6  │
-│  Axios API layer ─── React Query v5 ─── Firebase SDK           │
-│  Voice Assistant (Web Speech API + TTS playback)                │
-└──────────────────────────┬──────────────────────────────────────┘
-                           │ HTTPS / REST
-                           ▼
-┌──────────────────────────────────────────────────────────────────┐
-│                     EXPRESS.JS API (port 5001)                   │
-│                                                                  │
-│  Routes:                                                         │
-│   /api/chat          → Chatbot (Groq RAG)                       │
-│   /api/voice/tts     → Text-to-Speech (Edge TTS)                │
-│   /api/voice/stt     → Speech-to-Text (Groq Whisper)            │
-│   /api/payments      → Razorpay Orders & Verification           │
-│   /api/offers        → Promotional Offers CRUD                  │
-│   /api/admin/orders  → Admin Order Management                   │
-│   /api/admin/users   → Admin User Management                    │
-│   /api/health/*      → Health Monitoring                        │
-│                                                                  │
-│  Services:                                                       │
-│   ragService        → Groq llama-3.3-70b + vector retrieval     │
-│   embeddingService  → Xenova/all-MiniLM-L6-v2 (local)          │
-│   vectorStore       → In-memory cosine-similarity search        │
-│   ttsService        → msedge-tts (free, unlimited)              │
-│   sttService        → Groq Whisper large-v3-turbo               │
-│   healthMonitor     → 60s system + Firestore checks             │
-│   cleanupService    → Daily stale-data cleanup                  │
-└──────┬────────────────────┬──────────────────┬───────────────────┘
-       │                    │                  │
-       ▼                    ▼                  ▼
-┌──────────────┐  ┌─────────────────┐  ┌───────────────┐
-│   Firebase   │  │   Groq Cloud    │  │   Razorpay    │
-│  Admin SDK   │  │                 │  │               │
-│              │  │  Chat: llama-   │  │  Orders API   │
-│  Firestore   │  │  3.3-70b        │  │  Payments     │
-│  Auth        │  │                 │  │  Verification │
-│  Storage     │  │  Audio: whisper │  │               │
-│              │  │  -large-v3      │  │               │
-└──────────────┘  └─────────────────┘  └───────────────┘
+Browser (www.vaquah.in)
+  React SPA ── Firebase Web SDK ──────────────► Firebase Auth / Firestore / Storage
+     │                                           (catalogue reads, user profile, admin panel)
+     │ HTTPS + Firebase ID token
+     ▼
+Express API (vaqua-h-backend.vercel.app/api)
+  ├─ /api/chat      chat agent (kb/*)        ──► free LLM chain (lib/llm.js)
+  ├─ /api/voice     voice agent, STT, TTS    ──► LLM chain, Groq Whisper, Edge TTS
+  ├─ /api/payments  checkout + webhook       ──► Razorpay
+  ├─ /api/offers    coupons
+  ├─ /api/admin     admin orders, grant admin
+  └─ /api/health    health checks
+     │ Firebase Admin SDK (bypasses security rules)
+     ▼
+  Firestore (orders, appointments, checkouts, conversations, ...)
+
+GitHub Actions (nightly) ── crawl site + read catalogue ── rebuild backend/data/index.json ── commit ── Vercel redeploys
 ```
 
----
+The frontend reads public catalogue data (products, services, offers, reviews) directly from Firestore. Anything that involves money, AI, or server-only data goes through the backend.
 
-## Component Breakdown
+## Frontend (`frontend/`)
 
-### Frontend (`frontend/`)
+| Area | Files |
+|------|-------|
+| App shell, routes, route guards | `src/App.jsx`, `src/main.jsx` |
+| Auth state, admin flag | `src/context/AuthContext.jsx` (admin = Firestore `users/{uid}.role == 'admin'`) |
+| Cart | `src/context/CartContext.jsx`, `src/pages/Cart.jsx`, `src/pages/Checkout.jsx` |
+| Payments | `src/components/PaymentGateway.jsx`, `src/services/checkoutApi.js` |
+| Booking | `src/components/BookingDialog.jsx`, `src/pages/AppointmentNew.jsx` |
+| Address / service area | `src/components/AddressFields.jsx`, `src/lib/serviceAreas.js` |
+| Chat | `src/components/Chatbot.jsx`, `src/services/chatClient.js` |
+| Voice and Air Click | `src/components/assistant/*`, `src/context/AssistantContext.jsx`, `src/services/voiceService.js`, `src/services/voice/*` |
+| Consent and analytics | `src/components/CookieConsent.jsx`, `src/lib/consent.js`, `src/lib/analytics.js`, `src/components/AnalyticsTags.jsx` |
+| Legal pages | `src/components/LegalPage.jsx`, `src/pages/PrivacyPolicy.jsx`, `src/pages/CookiePolicy.jsx`, `src/pages/Terms.jsx` |
+| API base | `src/services/api.js` (adds the Firebase ID token to every request) |
 
-| Layer | Technology | Purpose |
-|-------|-----------|---------|
-| Framework | React 18.3 + Vite 6.2 | SPA with HMR |
-| Styling | Tailwind CSS 3.4 + shadcn/ui | Design system with Radix primitives |
-| Routing | React Router 6 | Lazy-loaded pages with Suspense |
-| State | React Context (Auth, Cart, Assistant) | Global state management |
-| Data Fetching | Axios + TanStack React Query v5 | API calls with caching |
-| Auth | Firebase Auth SDK | Google + Email/Password sign-in |
-| Voice | Web Speech API + API-backed TTS | Wake-word activation, conversational assistant |
+`frontend/vercel.json` rewrites every non-asset path to `index.html` so deep links work on reload.
 
-**Key Pages** (25 total):
-- Public: Home, Products, ProductDetail, Services, About, Contact, FAQs
-- Auth: SignIn, SignUp, ForgotPassword
-- User: Dashboard, Orders, Profile, Checkout, Cart
-- Admin: AdminDashboard, AdminOrders, AdminUsers, AdminProducts, AdminServices, AdminReview, AdminOffers
+## Backend (`backend/`)
 
-### Backend (`backend/`)
+| Area | Files |
+|------|-------|
+| Entry, CORS, JSON body (keeps raw body for webhook signatures) | `server.js` |
+| Auth | `middleware/userAuth.js` (`requireUser`, `perUserLimit`), `middleware/adminAuth.js` (custom claim `role == 'admin'`) |
+| Chat agent | `routes/chatbotRoutes.js`, `kb/*` |
+| Voice | `routes/voiceRoutes.js`, `services/agentService.js`, `services/sttService.js`, `services/ttsService.js` |
+| LLM fallback chain | `lib/llm.js` |
+| Checkout | `routes/paymentRoutes.js`, `controllers/checkoutController.js`, `services/checkoutService.js`, `lib/serviceAreas.js` |
+| Conversation log | `services/conversationLog.js` |
+| Knowledge refresh | `scripts/*`, `content/faq.md`, `data/*`, `eval/questions.json` |
+| Background jobs (per instance) | `services/healthMonitor.js` (60 s checks), `services/cleanupService.js` (daily cron) |
 
-| Service | File | Description |
-|---------|------|-------------|
-| RAG Chatbot | `services/ragService.js` | Groq `llama-3.3-70b-versatile` with vector-retrieved context |
-| Embeddings | `services/embeddingService.js` | Local `all-MiniLM-L6-v2` via `@xenova/transformers` (384-dim) |
-| Vector Store | `services/vectorStore.js` | In-memory store, 512-char chunks, cosine similarity |
-| TTS | `services/ttsService.js` | `msedge-tts` — free unlimited neural TTS (Indian English) |
-| STT | `services/sttService.js` | Groq Whisper `whisper-large-v3-turbo` |
-| Health | `services/healthMonitor.js` | 60s interval system + Firestore health checks |
-| Cleanup | `services/cleanupService.js` | Daily cron for stale data |
-| Payments | `controllers/paymentController.js` | Razorpay order creation + verification |
-| Firebase | `lib/firebaseAdmin.js` | Firebase Admin SDK singleton |
-
-### Data Layer (Firebase)
+## Chat agent
 
 ```
-Firestore Collections:
-├── users/               → User profiles, roles (isAdmin flag)
-├── products/            → AC product catalog
-├── services/            → Service offerings
-├── orders/              → Order records with state machine
-├── offers/              → Promotional offers
-├── contracts/           → AMC contracts
-├── marketingAssets/     → Dynamic service descriptions for RAG
-└── _health/             → Health monitor ping document
+Chatbot.jsx ──POST /api/chat {messages, sessionId}  (Accept: text/event-stream)
+               requireUser → perUserLimit(30/min)
+               kb/answer.js
+                 1. fast reply for greetings/thanks (no LLM)
+                 2. LRU cache (100 entries) for repeated questions
+                 3. kb/retrieve.js: keyword (IDF) ranking, optional semantic ranking, fused (RRF), top 6
+                    + pinned contact chunks for "how do I reach you" questions
+                 4. kb/prompt.js: answer only from numbered sources, end with [[sources: n]] or [[unanswered]]
+                 5. lib/llm.js chatStream → tokens streamed as SSE "token" events
+                 6. "done" event: {message, sources, actions, unanswered}
+               unanswered → Firestore chatMisses; every turn → assistantConversations
 ```
 
----
+- **Knowledge index**: `backend/data/index.json`, loaded once per server instance (`kb/store.js`). It is a static JSON import so Vercel bundles it with the function.
+- **Retrieval**: keyword search by default. Set `KB_RUNTIME_EMBEDDINGS=1` to also embed the question at runtime with `all-MiniLM-L6-v2` (`@xenova/transformers`); the index always carries int8 vectors built at build time, so no rebuild is needed to switch it on.
+- **Responses**: SSE with a 15 s heartbeat. Clients that do not send `Accept: text/event-stream` get JSON. Errors are reported as `busy` (all models rate-limited) or `failed`.
+- **Action chips**: links to Services, Products, Dashboard, Contact, and Call/Email using the phone and email found in the index (`meta.contact`).
+- **Status**: `GET /api/chat/status` returns chunk count, build time and source freshness (no auth).
+- **Frontend**: history per account in `localStorage` for 30 days, history panel, new chat, stop, retry, resume after reload (the question is saved before the answer arrives), source chips and action buttons. Hidden for signed-out users and on `/login` and `/register`.
+- **Legacy path**: `POST /api/chat` with `{message}` (no `messages` array) still runs the older `services/ragService.js` flow. The current frontend does not use it.
 
-## RAG Pipeline
-
-```
-User Query
-    │
-    ▼
-┌─────────────────────────┐
-│  chatbotRoutes.js       │
-│  Fast-path regex:       │
-│  greeting/bye/connect   │
-│  ↓ (miss)               │
-└─────────┬───────────────┘
-          │
-          ▼
-┌─────────────────────────┐
-│  vectorStore.search()   │
-│  1. Embed query (384d)  │
-│  2. Cosine similarity   │
-│  3. Return top-5 chunks │
-└─────────┬───────────────┘
-          │ context string
-          ▼
-┌─────────────────────────┐
-│  ragService.generate()  │
-│  System prompt + context│
-│  + chat history          │
-│  → Groq llama-3.3-70b  │
-│  → max 500 tokens       │
-└─────────────────────────┘
-```
-
----
-
-## Voice Assistant Flow
+## Knowledge refresh
 
 ```
-[Wake Word "VaquaH"] → Open Overlay → [Web Speech API listens]
-                                            │
-                                      ┌─────┴──────┐
-                                      │ transcript  │
-                                      └─────┬──────┘
-                                            │
-                              ┌─────────────┴──────────────┐
-                              │ parseIntent()              │
-                              │ nav/scroll commands?       │
-                              └──────┬───────────┬─────────┘
-                                yes  │           │  no
-                                     ▼           ▼
-                              dispatchAction  POST /api/chat
-                              (navigate/      (RAG response)
-                               scroll)              │
-                                                     ▼
-                                              POST /api/voice/tts
-                                              (Edge TTS audio)
-                                                     │
-                                                     ▼
-                                              Play audio blob
-                                              in browser
+.github/workflows/refresh-kb.yml  (03:00 IST daily, on push to main touching faq.md / kb / scripts / eval, or manual)
+  1. scripts/fetch-catalog.js   Firestore REST (public web key) → data/catalog.json
+                                products, services (seeded dummy IDs removed), offers where active && !isHidden
+  2. scripts/refresh-site.js    Playwright + Chromium crawl of SITE_URL → data/website.json
+                                seeds + internal links, max 60 pages, skips admin/login/cart/checkout/dashboard/...
+  3. scripts/build-index.js     chunks website + catalogue + content/faq.md, embeds (int8) → data/index.json
+                                --strict (nightly only): fail if a source is missing/stale (>3 days) or index shrank >30%
+  4. scripts/eval.js            eval/questions.json; fail on any critical case or pass rate < EVAL_MIN_PASS_RATE
+  5. commit data/*.json only if content changed (not just timestamps) → push → Vercel redeploys the backend
 ```
 
----
+If a fetch or crawl fails, the previous snapshot is kept and the strict build reports it as stale. Hidden coupon codes never enter the index, and the eval checks that a known hidden code does not appear in answers.
 
-## Security
+## LLM fallback chain (`backend/lib/llm.js`)
 
-- **Auth**: Firebase ID tokens validated via Admin SDK middleware
-- **Admin**: `isAdmin` flag checked on both frontend route guard and backend middleware
-- **CORS**: Whitelist-based origin check (dev-friendly fallback)
-- **Helmet**: Standard security headers
-- **Input Validation**: Message length limits, file type/size checks on uploads
-- **Secrets**: All API keys in `.env` (not committed)
+- Providers in order (override with `LLM_PROVIDERS`): `groq`, `gemini`, `cloudflare`, `openrouter`. `opencode` exists but is off by default. A provider is used only if its key is set.
+- Each provider has a model list (overridable). Groq and Gemini rotate across models to spread per-model quotas.
+- A model that returns 429 is put on cooldown (parsed from the error, or until UTC midnight for daily limits). Retired models (404) are skipped for an hour and replacements are discovered from the provider's model list.
+- If everything is cooling down and the soonest model frees up within 8 s, the call waits once.
+- Cooldowns are in memory per server instance. `GET /api/voice/llm-status` shows configured providers and cooldowns (no secrets).
 
----
-
-## Container Orchestration & AI Scaler
-
-### Docker Compose (VPS deployment)
+## Voice assistant and Air Click
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    Nginx Proxy (:80)                     │
-│            ┌──────────────┬──────────────┐              │
-│            │ /  → frontend│ /api → pool  │              │
-│            │              │ /agent → 8090│              │
-│            └──────┬───────┴──────┬───────┘              │
-│                   │              │ (least_conn)         │
-│                   ▼              ▼                       │
-│            ┌──────────┐  ┌──────────────────────┐       │
-│            │ Frontend │  │   Backend Replicas   │       │
-│            │ (Nginx)  │  │  ┌──────┐ ┌──────┐  │       │
-│            │ :80      │  │  │ :5001│ │ :5001│  │       │
-│            └──────────┘  │  └──────┘ └──────┘  │       │
-│                          └──────────┬──────────┘       │
-│                                     │ scaled by        │
-│                          ┌──────────▼──────────┐       │
-│                          │  AI Scaler Agent    │       │
-│                          │  (LangGraph + Groq) │       │
-│                          │  :8090              │       │
-│                          └─────────────────────┘       │
-└─────────────────────────────────────────────────────────┘
+AssistantOverlay / VoiceOrb (signed-in users only)
+  mic + voice activity detection (services/voice/micVad.js)
+  STT: POST /api/voice/stt (Groq whisper-large-v3-turbo); after 2 server failures, in-browser Whisper (Web Worker)
+  POST /api/voice/agent {message, history, page, pageElements, formFields, dialog, today, sessionId}
+       services/agentService.js → chatComplete (JSON mode) → {reply, actions[], observe}
+       actions: navigate | search | scroll | back | click | fill | close  (sanitised server-side, paths whitelisted)
+  speak reply first: POST /api/voice/tts (msedge-tts, en-IN-NeerjaNeural; browser speechSynthesis fallback)
+  then execute actions (services/voice/pageActions.js); if observe=true, send the updated screen and continue (max 4 steps)
 ```
 
-### AI Scaler Agent — LangGraph Workflow
+- Forms (booking, checkout, contact) are filled one question at a time. The agent clicks the Pay button, which opens Razorpay, and stops there; it never asks for card, UPI or OTP details.
+- While a dialog is open, the assistant panel docks beside it so the user can see both.
+- If no LLM is reachable, a keyword fallback still handles basic navigation.
+- Pronunciation of brand words in speech: `VAQUAH_PRONUNCIATION` or `TTS_PRONUNCIATIONS` (JSON map).
+- Knowledge for voice answers comes from `services/ragService.js` (a hard-coded context plus `marketingAssets/services`), not from the chat index.
+- Air Click (`components/assistant/GestureController.jsx`) loads MediaPipe Hands from a CDN and runs entirely in the browser.
+- Optional wake word "VaquaH" uses the browser's speech recognition where available.
+- All voice endpoints except `llm-status` and `voices` require sign-in and are rate-limited to 40 requests per minute per user.
+
+## Checkout and payments
 
 ```
-┌───────────────┐     ┌─────────┐     ┌────────────┐
-│ collect_      │────▶│ analyze │────▶│ llm_decide │
-│ metrics       │     │         │     │ (Groq LLM) │
-│               │     │         │     │            │
-│ Docker stats  │     │ Trend   │     │ JSON:      │
-│ App health    │     │ detect  │     │ decision + │
-│ Host CPU/mem  │     │         │     │ target +   │
-└───────────────┘     └─────────┘     │ reason     │
-                                      └─────┬──────┘
-                                            │
-                              ┌─────────────┴──────────────┐
-                              │ should_execute?            │
-                              └──────┬───────────┬─────────┘
-                                yes  │           │  no
-                                     ▼           ▼
-                              ┌──────────┐  ┌──────────┐
-                              │ execute  │  │ report   │
-                              │ scale    │  │ log      │
-                              │ compose  │  │ decision │
-                              │ or k8s   │  └──────────┘
-                              └────┬─────┘
-                                   ▼
-                              ┌──────────┐
-                              │ report   │
-                              └──────────┘
-
-Runs every 30s. Cooldown: 120s between scaling actions.
+Checkout.jsx
+  checkoutId = localStorage "vaquah_checkout_id" (stable across clicks, reloads and tabs)
+  POST /api/payments/checkout/prepare {checkoutId, cart}         (auth)
+       priceCart(): prices from Firestore products/services/offers; stock check; max qty 5
+       service-area check for every service address and the delivery address
+       reuse the checkout's Razorpay order if the amount is unchanged, else create one
+       store checkouts/{checkoutId} and razorpayOrders/{razorpayOrderId}
+  Razorpay Checkout (key id comes from the server response)
+  POST /api/payments/checkout/verify {razorpay_order_id, payment_id, signature}
+       HMAC check → finalizeOnlinePayment()
+  POST /api/payments/razorpay/webhook (payment.captured / order.paid / payment.authorized)
+       signature check with RAZORPAY_WEBHOOK_SECRET → finalizeOnlinePayment()
+  GET  /api/payments/checkout/:id/status                          (auth; also reconciles paid-but-unconfirmed checkouts)
+  POST /api/payments/checkout/cod {checkoutId, cart}              (auth; product-only COD with nothing to pay now)
 ```
 
-**Agent API Endpoints** (port 8090):
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/health` | GET | Agent health status |
-| `/status` | GET | Current replicas, config, last decision |
-| `/decisions` | GET | Last 100 scaling decisions log |
-| `/metrics` | GET | Live Docker + host + app metrics |
-| `/scale` | POST | Manual override `{target_replicas: N}` |
-| `/graph` | GET | LangGraph node/edge structure |
+- **Exactly once**: the order document id is the `checkoutId`, written in a Firestore transaction. Verify, retries, status checks and the webhook can race; only the first writes. Appointments get ids `{checkoutId}_{index}`.
+- **Capture**: authorized payments are captured by the server.
+- **Duplicate payments**: if a checkout is paid twice (two tabs paying two Razorpay orders), the extra payment is refunded automatically and recorded in `duplicatePayments`.
+- **Amount mismatch**: the order is created with `status: payment_verification_pending` and `paymentVerified: false`.
+- **Pricing rules**: coupons apply to products only and respect `minOrderValue`; shipping free above ₹999 (standard) or ₹150 (express); service visiting charge from the service doc (default ₹100).
+- **COD**: not allowed for service-only carts. Products only: nothing online. Products plus services: 25% of (products after discount + shipping) plus all visiting charges online.
+- **Service area**: `backend/lib/serviceAreas.js` (state, city and PIN prefix) mirrors `frontend/src/lib/serviceAreas.js`. The frontend also checks the PIN with the India Post API (`api.postalpincode.in`) and offers that PIN's post offices as the Area list; if that API is down, a PIN with a valid prefix is accepted.
+- **Legacy endpoints**: `/api/payments/razorpay/create-order` and `/razorpay/verify` remain for old tabs only.
 
-### Kubernetes (future graduation)
+## Consent and analytics
 
-Full K8s manifests in `infra/k8s/`:
-- **HPA**: Reactive autoscaler (CPU 70%, Memory 80%) with stabilization windows
-- **AI Agent**: Runs as a pod with RBAC permissions to scale deployments
-- **Dual strategy**: HPA handles reactive scaling, AI agent handles predictive scaling
-- **RBAC**: Scoped ServiceAccount with minimal permissions (get/list/patch deployments)
+- `lib/consent.js` stores `{analytics, decidedAt, version}` in `localStorage` and a first-party `vaquah_consent` cookie for one year (reset when `CONSENT_VERSION` changes).
+- `CookieConsent.jsx` shows the banner until the visitor chooses. Browsers sending Global Privacy Control or Do Not Track are recorded as "rejected" without a banner. Footer "Cookie Settings" reopens the preferences.
+- `lib/analytics.js` loads Microsoft Clarity only when consent is given and `VITE_CLARITY_PROJECT_ID` is set, and not when the visit starts on `/admin`. Admin screens are wrapped in `data-clarity-mask`. Withdrawing consent deletes Clarity cookies and reloads the page.
+- Masked areas (`data-clarity-mask`): chat panel, voice panel, booking dialog, checkout form, dashboard, admin.
+- Custom events: `product_added_to_cart`, `service_added_to_cart`, `chat_opened`, `voice_assistant_opened`, `booking_submitted`, `payment_cancelled`. Session tags: `signed_in` (yes/no), `page_type`.
 
----
+## Auth and admin
 
-## Environment Variables
+- Users sign in with Firebase Auth (email/password or Google). The backend verifies the Firebase ID token on protected routes.
+- Admin UI access: Firestore `users/{uid}.role == 'admin'` (set in the Firebase console; rules stop users from setting it themselves).
+- Backend admin routes (`/api/admin/orders`, `/api/offers/admin`): custom claim `role: 'admin'`, granted with `POST /api/admin/users/grant-admin` and the `x-admin-secret` header (`ADMIN_BOOTSTRAP_SECRET`).
+- Firestore rules accept either the claim or the user document.
 
-| Variable | Service | Description |
-|----------|---------|-------------|
-| `GROQ_API_KEY` | Backend | Groq API for LLM + Whisper STT |
-| `GEMINI_API_KEY` | Backend | (Legacy — no longer used) |
-| `RAZORPAY_KEY_ID` | Backend | Razorpay test/live key |
-| `RAZORPAY_KEY_SECRET` | Backend | Razorpay secret |
-| `FIREBASE_PROJECT_ID` | Backend | Firebase project |
-| `FIREBASE_CLIENT_EMAIL` | Backend | Service account email |
-| `FIREBASE_PRIVATE_KEY` | Backend | Service account private key |
-| `VITE_FIREBASE_*` | Frontend | Firebase client SDK config |
-| `VITE_RAZORPAY_KEY_ID` | Frontend | Client-side Razorpay key |
-| `VITE_API_BASE_URL` | Frontend | Backend API base URL |
+## Firestore collections
+
+| Collection | Written by | Read by | Purpose |
+|------------|-----------|---------|---------|
+| `users` | Owner (no role changes), admin | Owner, admin | Profile, `role` |
+| `products` | Admin | Public | Catalogue |
+| `services` | Admin | Public | Services, `visitingCharge` |
+| `offers` | Admin | Public (rules), backend | Coupons (`code`, `discountPercent`, `minOrderValue`, `active`, `isHidden`) |
+| `reviews` | Signed-in owner | Public | Ratings and reviews |
+| `marketingAssets` | Admin | Public | Service text for the voice assistant's knowledge |
+| `orders` (+ `timeline`) | Backend, admin | Owner, admin | Orders; doc id = `checkoutId` |
+| `appointments` (+ `timeline`) | Backend, admin | Owner, admin | Service bookings; id `{checkoutId}_{n}` |
+| `checkouts` | Backend | Admin | Checkout state and server pricing |
+| `razorpayOrders` | Backend | Admin | Razorpay order id → checkout |
+| `duplicatePayments` | Backend | Admin | Refunds of double payments |
+| `assistantConversations` (+ `messages`) | Backend | Firebase console only | Chat and voice transcripts |
+| `chatMisses` | Backend | Firebase console only | Questions the chat could not answer, with counts |
+| `adminRequests`, `adminLogs` | Users / admin | Admin | Admin access requests and logs |
+| `_health` | Backend | Backend | Health-check ping |
+
+Composite index: `offers` on `active`, `isHidden`, `createdAt desc` (`firestore.indexes.json`).
+
+## Security notes
+
+- Prices, stock, coupons and service area are enforced on the server; the browser cannot create or mark orders as paid (Firestore rules deny client writes to `orders` and `appointments`).
+- Chat and voice need sign-in and have per-user rate limits (in memory, per instance).
+- Webhook and verify endpoints check Razorpay HMAC signatures with timing-safe comparison.
+- CORS currently allows every origin (see the production checklist).

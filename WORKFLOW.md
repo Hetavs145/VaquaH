@@ -1,233 +1,134 @@
-# VaquaH — Workflow Guide
+# Development Workflow
 
-## Development Setup
+## Branches and releases
 
-### Prerequisites
-- Node.js 18+ (20+ recommended for Firebase SDK warnings)
-- npm 9+
-- Firebase project with Firestore, Auth, Storage enabled
-- Groq API key (free tier at console.groq.com)
-- Razorpay test/live keys
+- `main` is production. Every push to `main` deploys both Vercel projects.
+- Work on a feature branch, open a pull request into `main`, and merge when it is reviewed.
+- A GitHub Action commits refreshed knowledge (`chore: refresh chat knowledge base`) to `main` most nights. Pull before you push to avoid conflicts in `backend/data/`.
+- Add a dated entry to [Update.md](Update.md) for user-visible changes.
+- Changes to `firestore.rules`, `firestore.indexes.json` or `storage.rules` must be deployed with the Firebase CLI (see [DEPLOYMENT.md](DEPLOYMENT.md#firebase)).
 
-### Quick Start
+## Run locally
+
+Requires Node.js 20+.
 
 ```bash
-# 1. Clone & install
 git clone https://github.com/Hetavs145/VaquaH.git
-cd VaquaH-main
-
-# 2. Install all dependencies
-cd backend && npm install && cd ../frontend && npm install && cd ..
-
-# 3. Configure environment
-# backend/.env  — GROQ_API_KEY, Firebase creds, Razorpay keys
-# frontend/.env — VITE_FIREBASE_*, VITE_RAZORPAY_KEY_ID, VITE_API_BASE_URL
-
-# 4. Start backend (port 5001)
-cd backend && node server.js
-
-# 5. Start frontend (port 5173)
-cd frontend && npm run dev
+cd VaquaH
+npm install            # npm workspaces: installs frontend and backend too
 ```
 
-### Startup Sequence
+Create `backend/.env`:
 
-```
-server.js boots
-  ├── Express app configured (CORS, Helmet, Morgan)
-  ├── Routes mounted (/api/chat, /api/voice, /api/payments, /api/admin/*, /api/health)
-  ├── initCleanupService()   → daily stale-data cleanup cron
-  ├── initHealthMonitor()    → 60s health check loop
-  └── app.listen(5001)
-       └── initializeRAG()
-            ├── Fetch Firestore services (marketingAssets/services)
-            ├── Load all-MiniLM-L6-v2 model (~first run downloads ~80MB)
-            └── Build vector index (9 chunks)
+```bash
+FIREBASE_PROJECT_ID=vaquah-react
+FIREBASE_CLIENT_EMAIL=...
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+RAZORPAY_KEY_ID=rzp_test_...
+RAZORPAY_KEY_SECRET=...
+GROQ_API_KEY=...       # plus any other LLM keys you have
 ```
 
----
+Create `frontend/.env`:
 
-## Key Workflows
-
-### 1. Chat / RAG Query
-
-```
-Frontend                          Backend
-────────                          ───────
-User types message
-  → POST /api/chat
-     { message, history, user }
-                                  chatbotRoutes.js
-                                    ├── Regex fast-path (greeting/bye/connect)
-                                    │   → instant response
-                                    └── RAG slow-path
-                                         ├── retrieveContext(query)
-                                         │   → vectorStore.search(query, topK=5)
-                                         │   → embeddingService.embedText(query)
-                                         │   → cosine similarity → top 5 chunks
-                                         └── generateResponse(query, context, history)
-                                              → Groq chat.completions.create()
-                                              → llama-3.3-70b-versatile
-  ← { response, type }
-Display in chat UI
+```bash
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=...
+VITE_FIREBASE_PROJECT_ID=vaquah-react
+VITE_FIREBASE_STORAGE_BUCKET=...
+VITE_FIREBASE_MESSAGING_SENDER_ID=...
+VITE_FIREBASE_APP_ID=...
+# VITE_API_BASE_URL is optional locally: it defaults to http://localhost:5001/api
 ```
 
-### 2. Voice Assistant
+The full variable list is in [DEPLOYMENT.md](DEPLOYMENT.md). Never commit `.env` files.
 
-```
-Frontend                          Backend
-────────                          ───────
-Wake word detected ("VaquaH")
-  → Assistant overlay opens
-  → Web Speech API starts listening
-  → User speaks
+Start both servers:
 
-transcript received
-  ├── parseIntent(transcript)
-  │   ├── navigation command → dispatchAction (client-side)
-  │   └── no match → POST /api/chat { message: transcript }
-  │                                   → RAG response
-  │                  POST /api/voice/tts { text: response }
-  │                                   → msedge-tts synthesis
-  │                                   → audio/mpeg buffer
-  ← Play audio blob
+```bash
+npm run dev                # backend http://localhost:5001 (nodemon), frontend http://localhost:8080 (Vite)
+npm run dev:backend        # backend only
+npm run dev:frontend       # frontend only
 ```
 
-### 3. STT (Speech-to-Text via File Upload)
+Other commands:
 
-```
-Frontend                          Backend
-────────                          ───────
-Record audio blob
-  → POST /api/voice/stt
-     (multipart: audio file)
-                                  multer saves to /tmp
-                                  sttService.transcribeAudio()
-                                    → Groq whisper-large-v3-turbo
-                                    → cleanup temp file
-  ← { transcript: "..." }
+```bash
+npm run build              # production build of the frontend (frontend/dist)
+npm run lint               # ESLint on the frontend
 ```
 
-### 4. Product Order
+Local development uses the real `vaquah-react` Firebase project and whatever Razorpay keys you put in `backend/.env`. Use Razorpay test keys locally. The webhook does not reach localhost; orders are completed by the browser's verify call or the status check.
 
-```
-Frontend                          Backend
-────────                          ───────
-Add to cart (CartContext)
-  → /checkout page
-  → POST /api/payments/create-order
-     { amount, currency }
-                                  paymentController.createOrder()
-                                    → Razorpay orders.create()
-  ← { orderId, amount, currency }
+Quick checks:
 
-Razorpay checkout popup opens
-User pays → Razorpay callback
-  → POST /api/payments/verify
-     { razorpay_order_id, payment_id, signature }
-                                  paymentController.verifyPayment()
-                                    → HMAC-SHA256 signature verify
-  ← { success: true }
-
-Save order to Firestore (orders/)
+```bash
+curl http://localhost:5001/health
+curl http://localhost:5001/api/chat/status
+curl http://localhost:5001/api/voice/llm-status
 ```
 
-### 5. Admin Order Management
+Chat and voice need a signed-in user, so test them in the browser.
 
-```
-Admin Dashboard
-  → GET /api/admin/orders
-                                  adminAuth middleware
-                                    → verify Firebase ID token
-                                    → check isAdmin claim
-                                  → Firestore query orders/
-  ← [orders]
+## Edit the chat FAQ
 
-Update order status
-  → PATCH /api/admin/orders/:id
-     { status }
-                                  State machine validation:
-                                    pending → confirmed → shipped → delivered
-                                    pending → cancelled
-  ← { updated order }
-```
+The chat already knows everything on the live site and in the catalogue. Use `backend/content/faq.md` for questions the site does not answer.
 
-### 6. Health Monitoring
+1. Check Firestore → `chatMisses` for questions customers asked that the chat could not answer (`count` shows how often).
+2. Add an entry to `backend/content/faq.md`:
+   ```markdown
+   ## Do you service central air conditioning?
+   No, we currently service split and window ACs only.
+   ```
+   Each `## ` heading is the question; the text below it is the answer. Content inside `<!-- -->` is ignored.
+3. Open a pull request. When it is merged to `main`, the knowledge refresh workflow runs, rebuilds the index, runs the eval and commits the result. The backend redeploys about a minute later.
 
-```
-Every 60 seconds (server-side):
-  healthMonitor.runHealthCheck()
-    ├── getSystemMetrics()        (CPU, memory, uptime)
-    └── checkFirestore()          (write ping, measure latency)
-  → Store in rolling 60-entry array (1 hour)
+Changing site copy (for example a policy page) needs no FAQ edit: once the frontend is deployed, the next nightly crawl picks it up. Run the workflow manually to pick it up sooner.
 
-Endpoints:
-  GET /api/health/status    → { status: "healthy", timestamp }
-  GET /api/health/detailed  → full metrics + Firestore latency
-  GET /api/health/history   → last 60 checks array
-```
+## Run the knowledge refresh manually
 
----
+**On GitHub:** Actions → "Refresh chat knowledge base" → Run workflow (branch `main`). Manual runs are not strict, so a stale source does not fail the run.
 
-## Project Structure
+**Locally** (from the repo root):
 
-```
-VaquaH-main/
-├── backend/
-│   ├── server.js                  # Express entry point
-│   ├── package.json
-│   ├── .env                       # Secrets (not committed)
-│   ├── controllers/
-│   │   └── paymentController.js   # Razorpay logic
-│   ├── lib/
-│   │   └── firebaseAdmin.js       # Firebase Admin singleton
-│   ├── middleware/
-│   │   └── adminAuth.js           # Token + isAdmin check
-│   ├── routes/
-│   │   ├── chatbotRoutes.js       # POST /api/chat
-│   │   ├── voiceRoutes.js         # /api/voice/*
-│   │   ├── healthRoutes.js        # /api/health/*
-│   │   ├── paymentRoutes.js       # /api/payments/*
-│   │   ├── adminOrders.js         # /api/admin/orders
-│   │   ├── adminUsers.js          # /api/admin/users
-│   │   └── offersRoutes.js        # /api/offers
-│   └── services/
-│       ├── ragService.js          # Groq RAG orchestrator
-│       ├── embeddingService.js    # Local MiniLM embeddings
-│       ├── vectorStore.js         # In-memory vector search
-│       ├── ttsService.js          # Edge TTS synthesis
-│       ├── sttService.js          # Groq Whisper transcription
-│       ├── healthMonitor.js       # System health checks
-│       └── cleanupService.js      # Daily data cleanup
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx                # Router + lazy routes
-│   │   ├── main.jsx               # Entry point
-│   │   ├── components/            # Reusable UI components
-│   │   │   └── assistant/         # Voice assistant UI
-│   │   ├── context/               # React contexts
-│   │   ├── hooks/                 # Custom hooks
-│   │   ├── pages/                 # Route pages
-│   │   ├── services/              # API + voice + assistant
-│   │   ├── lib/                   # Firebase SDK init
-│   │   └── utils/                 # Helpers
-│   ├── .env                       # Frontend env vars
-│   └── vite.config.js
-├── SYSTEM_ARCHITECTURE.md
-├── WORKFLOW.md
-├── firestore.rules
-├── storage.rules
-└── firebase.json
+```bash
+# 1. Catalogue from Firestore (public web API key)
+FIREBASE_WEB_API_KEY=<web api key> node backend/scripts/fetch-catalog.js
+
+# 2. Crawl the live site (needs Playwright + Chromium once)
+npm install --no-save playwright@1.63.0
+npx playwright install chromium
+node backend/scripts/refresh-site.js                 # SITE_URL=http://localhost:8080 to crawl a local build
+
+# 3. Build the index (downloads the embedding model on first run)
+node backend/scripts/build-index.js                  # add --strict to fail on stale/missing sources
+
+# 4. Eval (see below), then commit backend/data/*.json
+node backend/scripts/eval.js
 ```
 
----
+If step 1 or 2 fails, the script keeps the previous snapshot and exits successfully; check its output.
 
-## Deployment Checklist
+## Run the eval
 
-1. **Environment**: Set all `.env` variables for production
-2. **CORS**: Update `corsOrigins` in `server.js` with production domain
-3. **Razorpay**: Switch from `rzp_test_*` to `rzp_live_*` keys
-4. **Firebase Rules**: Review `firestore.rules` and `storage.rules`
-5. **Embedding Model**: First deployment will download ~80MB model on startup
-6. **Health Check**: Verify `GET /api/health/status` returns `healthy`
-7. **TTS**: No API keys needed — Edge TTS is free and unlimited
+```bash
+node backend/scripts/eval.js
+```
+
+- Retrieval checks always run: the expected page must be among the top results.
+- Answer checks run when an LLM key is in the environment (`GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, or `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`). They look for required facts and make sure forbidden text (for example a hidden coupon code, markdown or URLs) is absent. Cases are skipped if every model is rate-limited.
+- The run fails if any `critical` case fails or the pass rate is below `EVAL_MIN_PASS_RATE` (default `0.8`).
+
+Add cases to `backend/eval/questions.json`:
+
+```json
+{ "id": "warranty", "q": "Do your services come with a warranty?",
+  "retrieval": { "anyUrl": ["^/warranty"] },
+  "answer": { "mustInclude": ["30"], "hasSources": true } }
+```
+
+Fields: `retrieval.anyUrl` / `anyTitle` (regex lists), `answer.mustInclude` (regex), `answer.mustNotInclude` (plain text), `answer.unanswered`, `answer.hasSources`, `critical`. The eval contains real prices and coupon codes; update it when those change in Firestore, or the nightly run will fail and stop publishing.
+
+## Change the service area
+
+Edit both `frontend/src/lib/serviceAreas.js` and `backend/lib/serviceAreas.js` (they must match). See [PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md#service-area).

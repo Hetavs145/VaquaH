@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useReducer, useRef } from 'react';
 import { useAuth } from './AuthContext';
+import { trackEvent } from '@/lib/analytics';
 
 const initialState = {
   cartItems: localStorage.getItem('cartItems')
@@ -154,6 +155,7 @@ export const CartProvider = ({ children }) => {
   }, [state.wishlist]);
 
   const addToCart = (product, qty) => {
+    trackEvent(product?.type === 'appointment' ? 'service_added_to_cart' : 'product_added_to_cart');
     dispatch({
       type: 'ADD_TO_CART',
       payload: { ...product, qty },

@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from '@/hooks/use-toast';
 import { Info } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
+import AddressFields from '@/components/AddressFields';
 
 const BookingDialog = ({ service, open, onOpenChange }) => {
     const { user } = useAuth();
@@ -17,6 +19,7 @@ const BookingDialog = ({ service, open, onOpenChange }) => {
     const { addToCart } = useCart();
     const [submitting, setSubmitting] = useState(false);
 
+    const [addressValid, setAddressValid] = useState(false);
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -30,7 +33,8 @@ const BookingDialog = ({ service, open, onOpenChange }) => {
         address: '',
         city: '',
         state: '',
-        zipCode: ''
+        zipCode: '',
+        area: ''
     });
 
     useEffect(() => {
@@ -105,6 +109,16 @@ const BookingDialog = ({ service, open, onOpenChange }) => {
             return;
         }
 
+        if (!addressValid) {
+            toast({
+                title: 'Check the address',
+                description: 'Please choose a valid Vadodara PIN code and area.',
+                variant: 'destructive'
+            });
+            setSubmitting(false);
+            return;
+        }
+
         const estCost = getEstimatedCost();
         const visitingCharge = getVisitingCharge();
 
@@ -129,11 +143,13 @@ const BookingDialog = ({ service, open, onOpenChange }) => {
                 city: formData.city,
                 state: formData.state,
                 zipCode: formData.zipCode,
+                area: formData.area,
                 estimatedCost: estCost,
                 visitingCharge: visitingCharge
             }
         };
 
+        trackEvent('booking_submitted');
         addToCart(appointmentItem, 1);
 
         toast({
@@ -157,7 +173,7 @@ const BookingDialog = ({ service, open, onOpenChange }) => {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto w-full mx-4 sm:mx-auto">
+            <DialogContent data-clarity-mask="true" className="max-w-2xl max-h-[90vh] overflow-y-auto w-full mx-4 sm:mx-auto">
                 <DialogHeader>
                     <DialogTitle>Book {service?.name}</DialogTitle>
                     <DialogDescription>
@@ -269,43 +285,17 @@ const BookingDialog = ({ service, open, onOpenChange }) => {
                             value={formData.address}
                             onChange={handleInputChange}
                             required
-                            placeholder="Enter complete address"
+                            placeholder="House / flat no., building, street, landmark"
                             rows={2}
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="city">City</Label>
-                            <Input
-                                id="city"
-                                name="city"
-                                value={formData.city}
-                                onChange={handleInputChange}
-                                required
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="state">State</Label>
-                            <Input
-                                id="state"
-                                name="state"
-                                value={formData.state}
-                                onChange={handleInputChange}
-                                required
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="zipCode">ZIP Code</Label>
-                            <Input
-                                id="zipCode"
-                                name="zipCode"
-                                value={formData.zipCode}
-                                onChange={handleInputChange}
-                                required
-                            />
-                        </div>
-                    </div>
+                    <AddressFields
+                        idPrefix="booking"
+                        value={formData}
+                        onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+                        onValidChange={setAddressValid}
+                    />
 
                     <div className="space-y-2">
                         <Label htmlFor="description">Issue Description</Label>

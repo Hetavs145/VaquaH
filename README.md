@@ -1,156 +1,88 @@
-# VaquaH Cooling Service (v3.0.0)
+# VaquaH
 
-A comprehensive web application for HVAC/Cooling services, enabling product purchases, service bookings, and annual maintenance contracts — now powered by **Groq AI**, **voice interaction**, **health monitoring**, and **production-ready Docker/Kubernetes infrastructure** with an AI-driven autoscaler.
+E-commerce site for air conditioners and AC services (installation, repair, gas refilling, jet/foam service, maintenance contracts) in Vadodara, Gujarat.
 
-## 🔄 Updates
+- Live site: https://www.vaquah.in (Vercel project `vaqua-h-frontend`)
+- API: https://vaqua-h-backend.vercel.app/api (Vercel project `vaqua-h-backend`)
+- Firebase project: `vaquah-react` (Auth, Firestore, Storage)
 
-All updates from v1.2.0 onwards are documented in `Update.md`. 📝  
+## Features
 
-Refer to it for the latest changes!😉
+**Shop and book**
+- Product catalogue, search, wishlist, cart with coupon codes.
+- Service booking: the visiting charge is paid online at booking; bookings go through the same cart and checkout as products.
+- Shipping: standard is free above ₹999 (after discount), otherwise ₹50; express is ₹150.
+- Payments with Razorpay. Prices are computed on the server, and each checkout can be paid and placed only once.
+- Cash on Delivery for products. If the cart also has a service, 25% of the product amount plus the visiting charges is paid online as an advance.
+- Service area: Vadodara only. Address forms offer State/City dropdowns, check the PIN code with India Post and list that PIN's localities. The server rejects addresses outside the service area.
+- Dashboard with orders and appointments; admin panel for products, services, offers, stock, orders, appointments and users.
 
-## 🚀 Key Features
+**AI assistant** (signed-in users only)
+- Chat: answers from a knowledge index built nightly from the live site, the Firestore catalogue and a hand-written FAQ. Streams the answer, shows source links and action buttons, keeps 30 days of chat history per account on the device.
+- Voice assistant: speech-to-text with Whisper, spoken replies, and site actions (navigate, search, add to cart, fill booking/checkout forms one question at a time, stop at the payment step).
+- Air Click: hand-gesture control through the webcam (virtual cursor, pinch to click, fist swipe to go back/forward).
+- Runs on free LLM tiers with automatic fallback: Groq, then Gemini, then Cloudflare Workers AI, then OpenRouter.
 
-### 🛒 E-Commerce Experience
-- **Product Catalog**: Browse AC units and parts with rich details, images, and specifications.
-- **Smart Search & Filtering**: Find products easily by category, price, or name.
-- **Shopping Cart**:
-  - Real-time total calculation.
-  - **Coupon System**: Apply discount codes (public or hidden).
-  - **Tiered Shipping**:
-    - **Standard**: Free for orders > ₹999 (on net total), else ₹50.
-    - **Express**: Flat ₹150 for urgent delivery.
-- **Wishlist**: Save favorite items for later.
-- **Secure Checkout**:
-  - Integrated **Razorpay** payment gateway.
-  - **Cash on Delivery (COD)** with partial advance payment logic for high-value orders (> ₹2000).
+**Privacy**
+- Cookie banner and preferences. Microsoft Clarity analytics load only after the visitor accepts; personal data on chat, voice, booking, checkout, dashboard and admin screens is masked.
+- Privacy Policy, Cookie Policy and Terms pages.
 
-### 🛠️ Services & Maintenance
-- **Appointment Booking**: Schedule installation, repair, or maintenance services.
-- **AMC Plans**: View and purchase Annual Maintenance Contracts (Basic, Gold, Platinum).
-- **Service Tracking**: Monitor appointment status (Pending, Confirmed, Completed) from the dashboard.
+## Tech stack
 
-### 👤 User Dashboard
-- **Profile Management**: Update personal details and avatars.
-- **Order History**: View past purchases and their delivery status.
-- **Appointment History**: Track current and past service requests.
+| Part | Technology |
+|------|-----------|
+| Frontend | React 18, Vite 6, Tailwind CSS, shadcn/ui (Radix), React Router 6, TanStack Query, Firebase Web SDK |
+| Backend | Node.js, Express 4, Firebase Admin SDK, Razorpay SDK, msedge-tts, Groq SDK (Whisper) |
+| Data | Firestore, Firebase Auth, Firebase Storage |
+| AI | OpenAI-compatible free LLM APIs (Groq, Gemini, Cloudflare, OpenRouter); `all-MiniLM-L6-v2` embeddings; MediaPipe Hands (gestures); in-browser Whisper fallback |
+| Hosting | Vercel (two projects), GitHub Actions (nightly knowledge refresh) |
 
-### 💬 AI-Powered Support
-- **RAG Chatbot**: Groq `llama-3.3-70b-versatile` with local vector embeddings (`all-MiniLM-L6-v2`) for context-aware responses about services, pricing, and policies.
-- **Voice Interaction**: Server-side TTS (`msedge-tts`, `en-IN-NeerjaNeural`) and STT (Groq Whisper `whisper-large-v3-turbo`) for conversational AI — speak to the chatbot and hear responses.
-- **Contact Center**: Direct click-to-call support and location details.
-- **Help Pages**: Comprehensive FAQs, Returns Policy, and Warranty information.
+## Repository layout
 
-### 🧠 Innovation: Hands-Free Experience
-- **Voice Control**: Navigate the site ("Go to Cart"), scroll, or ask questions just by speaking. Say "VaquaH" to wake up the assistant.
-- **Gesture Navigation**: Browse without touching your device.
-  - **Virtual Cursor**: Use your index finger as a mouse.
-  - **Pinch-to-Click**: Select items easily.
-  - **Swipe**: Navigate back or forward with a fist swipe.
-  - **Scroll**: Use 2 fingers to scroll up, 3 fingers to get down.
-
-### 🏥 Health Monitoring
-- **Real-Time System Metrics**: CPU, memory, uptime, and Firestore connectivity monitored every 60 seconds.
-- **Rolling History**: 60-entry health check history accessible via REST API.
-- **Endpoints**: `/api/health/status`, `/api/health/detailed`, `/api/health/history`.
-
-### 🐳 Docker & Kubernetes Production Infrastructure
-- **Multi-Stage Dockerfiles**: Optimized images for frontend (Nginx), backend (Node.js with pre-cached ML models), and AI scaler agent (Python).
-- **Docker Compose**: One-command deployment with Nginx reverse proxy, load-balanced backend (2 replicas), and AI scaler agent.
-- **Kubernetes Manifests**: Full K8s deployment with HPA (Horizontal Pod Autoscaler), RBAC, and service definitions.
-- **AI-Driven Autoscaler**: LangGraph-powered agent that collects real-time container/host metrics and uses Groq LLM to make intelligent scaling decisions with cooldown protection.
-
-## 💻 Tech Stack
-
-**Frontend:**
-- React 18.3 (Vite 6.2)
-- Tailwind CSS 3.4 & Shadcn UI
-- Framer Motion (Animations)
-- Lucide React (Icons)
-- React Router DOM 6.26
-- TanStack React Query v5
-- Google MediaPipe (Gesture Tracking via CDN)
-
-**Backend:**
-- Node.js 18 & Express 4.22
-- Firebase Admin 13.4 (Firestore & Auth)
-- Razorpay 2.9 Integration
-- Groq SDK (LLM — `llama-3.3-70b-versatile`)
-- @xenova/transformers (Local embeddings — `all-MiniLM-L6-v2`)
-- msedge-tts (Text-to-Speech)
-- Multer (File uploads for STT)
-
-**Infrastructure:**
-- Docker & Docker Compose
-- Nginx (Reverse Proxy & SPA Hosting)
-- Kubernetes (Deployments, Services, HPA, RBAC)
-- Python 3.11, FastAPI & LangGraph (AI Scaler Agent)
-- langchain-groq (Agent LLM Integration)
-
-## 🛠️ Local Development
-
-1. **Install dependencies**
-   ```bash
-   npm install
-   cd frontend && npm install
-   cd ../backend && npm install
-   ```
-
-2. **Set up environment variables**
-   ```bash
-   # frontend/.env
-   VITE_API_URL=http://localhost:5001/api
-   VITE_FIREBASE_API_KEY=...
-   # (see frontend/.env.example)
-
-   # backend/.env
-   GROQ_API_KEY=...
-   RAZORPAY_KEY_ID=...
-   # (see backend/.env.example)
-   ```
-
-3. **Start development servers**
-   ```bash
-   npm run dev
-   ```
-   Backend runs on `http://localhost:5001`, Frontend on `http://localhost:5173`.
-
-4. **Build for production**
-   ```bash
-   npm run build
-   ```
-
-## 🐳 Docker Deployment
-
-```bash
-# Copy and fill environment variables
-cp docker.env.example .env
-
-# Build and start all services
-docker compose up --build -d
-
-# Access the app at http://localhost (Nginx proxy)
-# AI Scaler dashboard at http://localhost/agent/status
+```
+frontend/          React app (Vercel project vaqua-h-frontend)
+  src/components/    UI, Chatbot, CookieConsent, AddressFields, assistant/ (voice + gestures)
+  src/pages/         Routes, including admin/
+  src/services/      API clients (api, chatClient, checkoutApi), voice/, Firestore services
+  src/lib/           firebase, consent, analytics, serviceAreas
+backend/           Express API (Vercel project vaqua-h-backend)
+  server.js          Entry point, route mounting
+  routes/            chat, voice, payments, offers, admin, health
+  services/          checkoutService, agentService (voice), tts/stt, conversation log
+  kb/                Chat agent: retrieval, prompt, streaming, intents
+  lib/               llm.js (LLM fallback chain), firebaseAdmin, serviceAreas
+  scripts/           Knowledge refresh: fetch-catalog, refresh-site, build-index, eval
+  content/faq.md     Hand-written chat answers
+  data/              Generated knowledge (index.json, website.json, catalog.json)
+  eval/              Chat regression questions
+.github/workflows/ refresh-kb.yml (nightly knowledge refresh)
+firestore.rules, firestore.indexes.json, storage.rules, firebase.json
+infra/, docker-compose.yml, public_html/, functions/   Legacy, not used in production
 ```
 
-## 🚀 Deployment
-- **Frontend**: Deploy `frontend/dist` to Vercel, Netlify, or AWS S3.
-- **Backend**: Deploy to Render, Railway, or AWS EC2. Ensure environment variables are set.
-- **Docker**: Use `docker-compose.yml` for single-server deployment (Hostinger VPS, DigitalOcean, etc.).
-- **Kubernetes**: Apply manifests from `infra/k8s/` to any K8s cluster.
+## Quick start
 
-## 🔒 Security
-- Environment variables used for all sensitive keys.
-- No secrets committed to the repository.
-- Input validation on Checkout and Cart.
-- Firebase Auth token validation with automatic refresh (55-min interval).
-- Helmet middleware for HTTP security headers.
-- CORS configured for frontend origin.
+Requires Node.js 20+ (CI uses 22, Vercel uses 24).
 
-## 🤝 Contributing
-Open issues or PRs with clear descriptions. Please follow the existing code style.
+```bash
+npm install                  # installs root, frontend and backend (npm workspaces)
+# create backend/.env and frontend/.env (see DEPLOYMENT.md for the variables)
+npm run dev                  # backend on http://localhost:5001, frontend on http://localhost:8080
+```
 
-## 📄 License
-All rights reserved. This project is proprietary. Unauthorized use, reproduction, or distribution without explicit permission is strictly prohibited.
+Details: [WORKFLOW.md](WORKFLOW.md).
 
----
-Built with ❤️ by Hetav Shah.
+## Documentation
+
+| File | Contents |
+|------|----------|
+| [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) | Components, data flows, Firestore collections |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Vercel projects, environment variables, GitHub Actions, Firebase, Razorpay, Clarity |
+| [WORKFLOW.md](WORKFLOW.md) | Local development, branches, FAQ edits, knowledge refresh, eval |
+| [PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md) | What must change before a real launch |
+| [Update.md](Update.md) | Changelog |
+| [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md) | Package notes |
+
+## License
+
+Proprietary. All rights reserved. See [LICENSE](LICENSE).

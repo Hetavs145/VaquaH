@@ -1,5 +1,6 @@
 import Razorpay from 'razorpay';
 import { db, AdminFieldValue } from '../lib/firebaseAdmin.js';
+import { serviceAreaProblem } from '../lib/serviceAreas.js';
 
 /*
  * Server-authoritative checkout.
@@ -83,7 +84,7 @@ export const priceCart = async ({ items, shippingMethod, couponCode, paymentMeth
           description: str(d.description, 1000), priority: str(d.priority, 20) || 'normal',
           fullName: str(d.fullName, 120), email: str(d.email, 160),
           contactPhone: str(d.contactPhone, 20), alternatePhone: str(d.alternatePhone, 20),
-          address: str(d.address, 500), city: str(d.city, 80), state: str(d.state, 80), zipCode: str(d.zipCode, 12),
+          address: str(d.address, 500), area: str(d.area, 80), city: str(d.city, 80), state: str(d.state, 80), zipCode: str(d.zipCode, 12),
           estimatedCost: Number(d.estimatedCost) || null,
         },
       });
@@ -129,8 +130,20 @@ export const priceCart = async ({ items, shippingMethod, couponCode, paymentMeth
 
 const cleanAddress = (a = {}) => ({
   firstName: str(a.firstName, 80), lastName: str(a.lastName, 80), email: str(a.email, 160), phone: str(a.phone, 20),
-  address: str(a.address, 500), city: str(a.city, 80), state: str(a.state, 80), zipCode: str(a.zipCode, 12),
+  address: str(a.address, 500), area: str(a.area, 80), city: str(a.city, 80), state: str(a.state, 80), zipCode: str(a.zipCode, 12),
 });
+
+// Every service visit and every delivery must be inside the service area (see lib/serviceAreas.js)
+const assertServiceable = (cart, pricing) => {
+  for (const s of pricing.items.filter((i) => i.type === 'appointment')) {
+    const problem = serviceAreaProblem(s.serviceDetails);
+    if (problem) throw new CheckoutError(400, `Service address for ${s.serviceDetails.service || 'your booking'}: ${problem}`);
+  }
+  if (pricing.items.some((i) => i.type === 'product')) {
+    const problem = serviceAreaProblem(cart.shippingAddress || {});
+    if (problem) throw new CheckoutError(400, `Delivery address: ${problem}`);
+  }
+};
 
 // ---------------------------------------------------------------------------
 // Online payment: create (or reuse) the Razorpay order for a checkout
@@ -138,6 +151,7 @@ const cleanAddress = (a = {}) => ({
 export const prepareOnlinePayment = async ({ uid, checkoutId, cart }) => {
   if (!isValidCheckoutId(checkoutId)) throw new CheckoutError(400, 'Invalid checkout id.');
   const pricing = await priceCart(cart);
+  assertServiceable(cart, pricing);
   if (pricing.payNow <= 0) throw new CheckoutError(400, 'Nothing to pay online for this order.');
   const amountPaise = Math.round(pricing.payNow * 100);
 
@@ -341,6 +355,7 @@ const refundDuplicate = async ({ razorpay, paymentId, checkoutId, orderId }) => 
 export const placeCodOrder = async ({ uid, checkoutId, cart }) => {
   if (!isValidCheckoutId(checkoutId)) throw new CheckoutError(400, 'Invalid checkout id.');
   const pricing = await priceCart({ ...cart, paymentMethod: 'cod' });
+  assertServiceable(cart, pricing);
   if (pricing.payNow > 0) throw new CheckoutError(400, 'This order needs an advance payment online.');
 
   const ref = db.collection(CHECKOUTS).doc(checkoutId);
