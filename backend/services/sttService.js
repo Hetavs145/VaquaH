@@ -1,25 +1,22 @@
+import { toFile } from 'groq-sdk';
 import { getGroq } from '../lib/llm.js';
-import fs from 'fs';
 
-export const transcribeAudio = async (filePath) => {
-  try {
-    const groq = getGroq();
-    if (!groq) throw new Error('GROQ_API_KEY not set (server STT unavailable; the browser uses local Whisper instead)');
-    const transcription = await groq.audio.transcriptions.create({
-      file: fs.createReadStream(filePath),
-      model: 'whisper-large-v3-turbo',
-      language: 'en',
-      response_format: 'json',
-    });
+const EXT = { 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a' };
 
-    // Clean up temp file
-    fs.unlink(filePath, () => {});
-
-    return transcription.text;
-  } catch (error) {
-    // Clean up temp file on error
-    fs.unlink(filePath, () => {});
-    console.error('STT error:', error.message);
-    throw error;
-  }
+/**
+ * Server-side Whisper (Groq free tier). Groq detects the format from the file
+ * name, so the upload must keep a real extension.
+ */
+export const transcribeAudio = async (buffer, mimetype = 'audio/wav') => {
+  const groq = getGroq();
+  if (!groq) throw new Error('GROQ_API_KEY not set (server STT unavailable)');
+  const type = (mimetype || 'audio/wav').split(';')[0];
+  const file = await toFile(buffer, `speech.${EXT[type] || 'wav'}`, { type });
+  const transcription = await groq.audio.transcriptions.create({
+    file,
+    model: process.env.GROQ_STT_MODEL || 'whisper-large-v3-turbo',
+    language: 'en',
+    response_format: 'json',
+  });
+  return transcription.text || '';
 };

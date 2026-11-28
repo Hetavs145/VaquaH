@@ -6,6 +6,7 @@ import api from './api';
 import { createMicVad } from './voice/micVad';
 import { transcribe, preloadStt, onSttStatus } from './voice/stt';
 import { collectPageElements, executeActions } from './voice/pageActions';
+import { setInputLevel, setOutputLevel } from './voice/levels';
 
 // ---------------------------------------------------------------------------
 // TTS: free Microsoft Edge neural voices via the backend (/api/voice/tts),
@@ -13,6 +14,52 @@ import { collectPageElements, executeActions } from './voice/pageActions';
 // ---------------------------------------------------------------------------
 let currentAudio = null;
 let serverTtsFailures = 0;
+let meterCtx = null;
+let meterRaf = 0;
+
+// Measure how loud the assistant's voice is so the orb can move with it.
+const meterAudio = (audio) => {
+  try {
+    meterCtx = meterCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (meterCtx.state !== 'running') meterCtx.resume();
+    if (meterCtx.state !== 'running') return false; // would play silently; skip metering
+    const src = meterCtx.createMediaElementSource(audio);
+    const analyser = meterCtx.createAnalyser();
+    analyser.fftSize = 512;
+    src.connect(analyser);
+    analyser.connect(meterCtx.destination);
+    const buf = new Uint8Array(analyser.fftSize);
+    const tick = () => {
+      analyser.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+      setOutputLevel(Math.min(1, Math.sqrt(sum / buf.length) * 4));
+      meterRaf = requestAnimationFrame(tick);
+    };
+    cancelAnimationFrame(meterRaf);
+    tick();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const stopMeter = () => {
+  cancelAnimationFrame(meterRaf);
+  setOutputLevel(0);
+};
+
+// For the browser voice we can't measure audio, so give the orb a gentle speaking rhythm.
+const fakeMeter = () => {
+  const start = performance.now();
+  const tick = (t) => {
+    const x = (t - start) / 1000;
+    setOutputLevel(0.25 + 0.2 * Math.abs(Math.sin(x * 7.3)) * Math.abs(Math.sin(x * 2.1)));
+    meterRaf = requestAnimationFrame(tick);
+  };
+  cancelAnimationFrame(meterRaf);
+  meterRaf = requestAnimationFrame(tick);
+};
 
 const speakWithBrowser = (text) =>
   new Promise((resolve) => {
@@ -22,8 +69,9 @@ const speakWithBrowser = (text) =>
     const voices = window.speechSynthesis.getVoices();
     u.voice = voices.find((v) => /en-IN/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang)) || null;
     u.rate = 1.05;
-    u.onend = resolve;
-    u.onerror = resolve;
+    u.onstart = fakeMeter;
+    u.onend = () => { stopMeter(); resolve(); };
+    u.onerror = () => { stopMeter(); resolve(); };
     window.speechSynthesis.speak(u);
   });
 
@@ -48,8 +96,10 @@ export const speakResponse = async (text) => {
       const audioUrl = URL.createObjectURL(response.data);
       const audio = new Audio(audioUrl);
       currentAudio = audio;
+      if (!meterAudio(audio)) fakeMeter();
       return await new Promise((resolve) => {
         const done = () => {
+          stopMeter();
           URL.revokeObjectURL(audioUrl);
           if (currentAudio === audio) currentAudio = null;
           resolve();
@@ -67,6 +117,7 @@ export const speakResponse = async (text) => {
 };
 
 export const stopSpeaking = () => {
+  stopMeter();
   if (currentAudio) {
     currentAudio.pause();
     currentAudio = null;
@@ -132,7 +183,14 @@ export const useVoiceRecognition = () => {
     setAssistantState('processing');
 
     try {
-      const text = await transcribe(audio);
+      let text;
+      try {
+        text = await transcribe(audio);
+      } catch (sttErr) {
+        console.error('[Assistant] speech recognition failed', sttErr);
+        await say("Sorry, I didn't catch that. Could you say it again?");
+        return;
+      }
       if (!text) return; // silence / noise
 
       setLastTranscript(text);
@@ -163,9 +221,11 @@ export const useVoiceRecognition = () => {
       if (closeRequested) closeAssistant();
     } catch (e) {
       console.error('[Assistant] turn failed', e);
-      const msg = e?.response ? "Sorry, something went wrong. Please try again." : "I couldn't reach the server right now.";
+      const msg = e?.response
+        ? 'Sorry, I had trouble answering that. Please try again.'
+        : "I can't reach the server right now. Please check your connection.";
       setLastResponse(msg);
-      setAssistantState('error');
+      setConversation((c) => [...c, { role: 'assistant', content: msg }]);
       await say(msg);
     } finally {
       busyRef.current = false;
@@ -178,7 +238,8 @@ export const useVoiceRecognition = () => {
     if (!isAssistantOpen) return undefined;
     let cancelled = false;
     historyRef.current = [];
-    preloadStt();
+    setAssistantState('connecting');
+    preloadStt(); // downloads quietly in the background; server STT is used meanwhile
 
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) {
@@ -190,11 +251,14 @@ export const useVoiceRecognition = () => {
         const mic = await createMicVad({
           onUtterance: handleUtterance,
           onSpeechChange: (speaking) => { if (speaking) { stopSpeaking(); setAssistantState('listening'); } },
+          onLevel: setInputLevel,
         });
         if (cancelled) { mic.stop(); return; }
         micRef.current = mic;
         updatePermission('microphone', 'granted');
-        await say('Hi, I am VaquaH. How can I help you?');
+        const greeting = 'Hi, I am VaquaH. How can I help you today?';
+        setConversation((c) => [...c, { role: 'assistant', content: greeting }]);
+        await say(greeting);
         if (!cancelled) resumeListening();
       } catch (e) {
         console.error('[Assistant] mic error', e);
@@ -210,6 +274,7 @@ export const useVoiceRecognition = () => {
       stopSpeaking();
       micRef.current?.stop();
       micRef.current = null;
+      setInputLevel(0);
       busyRef.current = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

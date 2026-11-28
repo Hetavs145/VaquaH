@@ -8,6 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 import { useAuth } from '@/context/AuthContext';
+import { useAssistant } from '@/context/AssistantContext';
 import api from '@/services/api';
 
 const BOT_AVATAR = "/bot-avatar.png";
@@ -15,6 +16,7 @@ const BOT_AVATAR = "/bot-avatar.png";
 const Chatbot = () => {
     const [isOpen, setIsOpen] = useState(false);
     const { user } = useAuth();
+    const { isAssistantOpen } = useAssistant() || {};
     const location = useLocation();
     const isAuthPage = ['/login', '/register'].includes(location.pathname);
 
@@ -109,7 +111,7 @@ const Chatbot = () => {
     return (
         <>
             {/* Floating Toggle Button */}
-            {!isOpen && (
+            {!isOpen && !isAssistantOpen && (
                 <Button
                     onClick={() => setIsOpen(true)}
                     className="fixed bottom-24 right-8 z-[100] rounded-full w-16 h-16 p-0 shadow-xl hover:scale-110 transition-all duration-300 animate-in fade-in zoom-in overflow-hidden border-2 border-white"
