@@ -37,7 +37,8 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.options(/(.*)/, cors(corsOptions));
 app.use(helmet());
-app.use(express.json());
+// Keep the raw body too: the Razorpay webhook signature is computed over it
+app.use(express.json({ limit: '1mb', verify: (req, _res, buf) => { req.rawBody = buf; } }));
 app.use(morgan('dev'));
 
 // Health

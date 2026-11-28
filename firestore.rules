@@ -40,13 +40,10 @@ service cloud.firestore {
         isAdminCombined()
       );
       
-      // Customers may only CREATE their own orders. Updating/deleting (status, isPaid,
-      // amountPaid, ...) is admin-only — owners could previously mark their own order as paid.
-      allow create: if isSignedIn() && (
-        isOwner(request.resource.data.userId) || 
-        isAdminCombined()
-      );
-      allow update, delete: if isAdminCombined();
+      // Orders are created by the backend (it prices the cart and verifies the payment) using
+      // the Admin SDK, which bypasses these rules. Browsers can't create or edit orders, so
+      // nobody can write a fake "paid" order or mark their own order as paid.
+      allow create, update, delete: if isAdminCombined();
       
       // Timeline subcollection
       match /timeline/{timelineDocId} {
@@ -65,8 +62,7 @@ service cloud.firestore {
       // Users can read their own appointments
       allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
       
-      // Users can create appointments for themselves
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      // Appointments are created by the backend after payment (Admin SDK); no client creates.
       
       // Timeline subcollection (Admins only)
       match /timeline/{timelineDocId} {
@@ -135,6 +131,17 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update, delete: if isSignedIn() && (isOwner(resource.data.userId) || isAdminCombined());
+    }
+
+    // Server-only bookkeeping for payments (checkouts, Razorpay order map, duplicate refunds)
+    match /checkouts/{docId} {
+      allow read, write: if isAdminCombined();
+    }
+    match /razorpayOrders/{docId} {
+      allow read, write: if isAdminCombined();
+    }
+    match /duplicatePayments/{docId} {
+      allow read, write: if isAdminCombined();
     }
   }
 }

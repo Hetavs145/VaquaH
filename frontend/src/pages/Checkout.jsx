@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
@@ -7,6 +7,7 @@ import PaymentGateway from '@/components/PaymentGateway';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 import { getDiscountAmount } from '@/utils/pricing';
+import { checkoutApi, buildCartPayload, getCheckoutId, clearCheckoutId, errorMessage } from '@/services/checkoutApi';
 import { useAuth } from '@/context/AuthContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -126,123 +127,57 @@ const Checkout = () => {
     });
   };
 
-  const createAppointmentFromItem = async (item, userId, extra) => {
-    const { appointmentService } = await import('@/services/firestoreService');
-    const d = item.serviceDetails || {};
-    await appointmentService.createAppointment({
-      ...d, // fullName, email, city, state, zipCode, visitingCharge, estimatedCost, ...
-      userId,
-      service: d.service,
-      serviceId: d.serviceId,
-      date: d.date,
-      time: d.time,
-      description: d.description || '',
-      priority: d.priority || 'normal',
-      contactPhone: d.contactPhone,
-      alternatePhone: d.alternatePhone || '',
-      address: d.address,
-      status: 'pending',
-      paymentStatus: extra.verified ? 'paid' : 'verification_pending',
-      paymentId: extra.paymentId,
-      orderId: extra.orderId,
-    });
+  // ---- Server-side checkout (prices, payment and order creation happen on the server) ----
+  const checkoutId = useMemo(() => getCheckoutId(true), []);
+
+  const cartPayload = () => buildCartPayload({
+    cartItems,
+    shippingMethod,
+    discount: getDiscountAmount(discount, productSubtotal) > 0 ? discount : null,
+    paymentMethod,
+    shippingAddress: { ...formData },
+  });
+
+  const finishOrder = async (orderId, { cod = false } = {}) => {
+    clearCart();
+    clearCheckoutId();
+    toast({ title: 'Order placed', description: cod ? 'Thank you! Please pay in cash on delivery.' : 'Thank you! Your payment was successful.' });
+    navigate('/dashboard', { replace: true, state: { placedOrderId: orderId } });
   };
 
-  const handlePaymentSuccess = async (paymentId, { verified = true, razorpayOrderId } = {}) => {
-    const { orderService } = await import('@/services/firestoreService');
-    const total = calculateTotal();
-    const shippingCost = calculateShipping();
+  const prepareOnlinePayment = async () => {
+    const order = await checkoutApi.prepare(checkoutId, cartPayload());
+    if (order?.amount && Math.abs(order.amount - payableAmount) > 1) {
+      toast({ title: 'Price updated', description: `The amount to pay is ₹${Number(order.amount).toFixed(2)} (current prices).` });
+    }
+    return order;
+  };
 
-    const discountAmount = getDiscountAmount(discount, productSubtotal);
-    const actualDiscount = Math.min(discountAmount, productSubtotal);
-
-    const isCOD = paymentMethod === 'cod';
-    const codAdvance = isCOD && hasServices;
-    const amountPaid = isCOD ? (codAdvance ? payableAmount : 0) : total;
-    const uid = user?.uid || 'guest';
-
-    const orderPayload = {
-      userId: uid,
-      items: cartItems.map(ci => ({
-        id: ci._id || ci.id,
-        name: ci.name,
-        price: ci.price,
-        qty: ci.qty,
-        type: ci.type || 'product',
-        image: ci.image || null
-      })),
-      // Where to deliver / whom to call (was never saved before)
-      shippingAddress: {
-        firstName: formData.firstName, lastName: formData.lastName,
-        email: formData.email, phone: formData.phone,
-        address: formData.address, city: formData.city, state: formData.state, zipCode: formData.zipCode,
-      },
-      shippingMethod,
-      shippingCost,
-      discount: getDiscountAmount(discount, productSubtotal) > 0 ? { code: discount.code, percent: Number(discount.percent) || 0, amount: actualDiscount } : null,
-      totalPrice: total,
-      isPaid: !isCOD && verified,
-      paymentId,
-      razorpayOrderId: razorpayOrderId || null,
-      paymentVerified: verified,
-      status: !verified ? 'payment_verification_pending' : (isCOD ? (codAdvance ? 'advance_paid' : 'cod_pending') : 'paid'),
-      paymentMethod: isCOD ? 'COD' : 'Razorpay',
-      advanceRequired: codAdvance,
-      advanceAmount: codAdvance ? amountPaid : 0,
-      amountPaid,
-    };
-
-    // Save the order first (retry once): the customer has already paid.
-    let order;
-    for (let attempt = 0; attempt < 2 && !order; attempt++) {
+  // If this checkout was already paid (e.g. the tab closed right after paying), finish it.
+  useEffect(() => {
+    let cancelled = false;
+    if (!user || !cartItems.length) return undefined;
+    (async () => {
       try {
-        order = await orderService.createOrder(orderPayload);
-      } catch (e) {
-        console.error('Failed to save order:', e);
-        if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
-      }
-    }
-    if (!order) {
-      try { localStorage.setItem(`vaquah_unsaved_order_${paymentId || Date.now()}`, JSON.stringify(orderPayload)); } catch { /* ignore */ }
-      toast(paymentId ? {
-        title: 'Payment received, but we could not save your order',
-        description: `Please don't pay again. Contact support with payment ID ${paymentId} and we'll complete your order.`,
-        variant: 'destructive',
-        duration: 60000,
-      } : {
-        title: 'We could not place your order',
-        description: 'Please check your connection and try again.',
-        variant: 'destructive',
-      });
-      return; // keep the cart so nothing is lost
-    }
+        const s = await checkoutApi.status(checkoutId);
+        if (!cancelled && s?.status === 'completed' && s.orderId) await finishOrder(s.orderId);
+      } catch { /* new checkout or offline: nothing to do */ }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid]);
 
-    // Then create the service appointments, linked to the order and payment.
-    const failedAppointments = [];
-    for (const item of cartItems.filter(ci => ci.type === 'appointment')) {
-      try {
-        await createAppointmentFromItem(item, uid, { verified, paymentId, orderId: order.id });
-      } catch (e) {
-        console.error('Error creating appointment from cart item:', e);
-        failedAppointments.push(item.name);
-      }
+  const placeCodOrder = async () => {
+    if (placingCod) return;
+    setPlacingCod(true);
+    try {
+      const { orderId } = await checkoutApi.cod(checkoutId, cartPayload());
+      await finishOrder(orderId, { cod: true });
+    } catch (e) {
+      toast({ title: 'We could not place your order', description: errorMessage(e), variant: 'destructive' });
+    } finally {
+      setPlacingCod(false);
     }
-    if (failedAppointments.length) {
-      toast({
-        title: 'Order saved, but a booking needs attention',
-        description: `We couldn't schedule: ${failedAppointments.join(', ')}. Our team will contact you (payment ID ${paymentId}).`,
-        variant: 'destructive',
-        duration: 30000,
-      });
-    } else {
-      toast({
-        title: 'Order placed',
-        description: !paymentId ? 'Thank you! Please pay in cash on delivery.'
-          : verified ? 'Thank you! Your payment was successful.' : 'Thank you! We are confirming your payment.',
-      });
-    }
-    clearCart();
-    navigate('/dashboard');
   };
 
   const handlePaymentCancel = () => {
@@ -546,10 +481,7 @@ const Checkout = () => {
                         type="button"
                         className="w-full bg-vaquah-blue hover:bg-vaquah-dark-blue"
                         disabled={shippingIncomplete || placingCod}
-                        onClick={async () => {
-                          setPlacingCod(true);
-                          try { await handlePaymentSuccess(null, { verified: true }); } finally { setPlacingCod(false); }
-                        }}
+                        onClick={placeCodOrder}
                       >
                         {placingCod ? 'Placing order...' : 'Place Order (Cash on Delivery)'}
                       </Button>
@@ -560,7 +492,9 @@ const Checkout = () => {
                   ) : (
                     <PaymentGateway
                       amount={payableAmount}
-                      onSuccess={handlePaymentSuccess}
+                      checkoutId={checkoutId}
+                      prepare={prepareOnlinePayment}
+                      onPaid={(orderId) => finishOrder(orderId)}
                       onCancel={handlePaymentCancel}
                       disabled={shippingIncomplete}
                       disabledReason={'Please fill all shipping details before proceeding.'}

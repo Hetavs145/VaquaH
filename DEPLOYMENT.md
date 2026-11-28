@@ -550,6 +550,7 @@ Same as [Section 4 above](#frontend--vercel). Use Render's backend URL for `VITE
 | `FIREBASE_PRIVATE_KEY` | ✅ | Service account private key (with `\n` line breaks) |
 | `RAZORPAY_KEY_ID` | ✅ | Razorpay key (test or live) |
 | `RAZORPAY_KEY_SECRET` | ✅ | Razorpay secret |
+| `RAZORPAY_WEBHOOK_SECRET` | ✅ (recommended) | Secret of the Razorpay webhook pointing to `https://<backend>/api/payments/razorpay/webhook` (events: `payment.captured`, `order.paid`). Completes orders even if the customer's browser closes right after paying. |
 | `GROQ_API_KEY` | ✅* | Groq (free) — first LLM in the chain, and server speech-to-text |
 | `GEMINI_API_KEY` | ✅* | Google AI Studio (free) — biggest free LLM pool |
 | `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN` | ❌ | Cloudflare Workers AI (free 10K neurons/day) — extra fallback |
