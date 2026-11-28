@@ -78,7 +78,7 @@ const Checkout = () => {
     if (!hasProducts) return 0; // No shipping for services only
 
     // Discount applies only to products
-    const discountAmount = discount?.amount || 0;
+    const discountAmount = discount?.percent ? (productSubtotal * Number(discount.percent)) / 100 : (discount?.amount || 0);
     const actualDiscount = Math.min(discountAmount, productSubtotal);
     const productTotalAfterDiscount = Math.max(0, productSubtotal - actualDiscount);
 
@@ -86,7 +86,7 @@ const Checkout = () => {
   };
 
   const calculateTotal = () => {
-    const discountAmount = discount?.amount || 0;
+    const discountAmount = discount?.percent ? (productSubtotal * Number(discount.percent)) / 100 : (discount?.amount || 0);
     const actualDiscount = Math.min(discountAmount, productSubtotal);
     const shippingCost = calculateShipping();
 
@@ -101,7 +101,7 @@ const Checkout = () => {
 
     if (paymentMethod === 'cod') {
       // Logic: 100% of Visiting Charge + 25% of (Product Total + Shipping)
-      const discountAmount = discount?.amount || 0;
+      const discountAmount = discount?.percent ? (productSubtotal * Number(discount.percent)) / 100 : (discount?.amount || 0);
       const actualDiscount = Math.min(discountAmount, productSubtotal);
       const shippingCost = calculateShipping();
       const productSideTotal = Math.max(0, productSubtotal - actualDiscount) + shippingCost;
@@ -149,7 +149,7 @@ const Checkout = () => {
       const shippingCost = calculateShipping();
 
       // Calculate split for tracking
-      const discountAmount = discount?.amount || 0;
+      const discountAmount = discount?.percent ? (productSubtotal * Number(discount.percent)) / 100 : (discount?.amount || 0);
       const actualDiscount = Math.min(discountAmount, productSubtotal);
       const productSideTotal = Math.max(0, productSubtotal - actualDiscount) + shippingCost;
 
@@ -175,6 +175,7 @@ const Checkout = () => {
         })),
         shippingMethod,
         shippingCost,
+        discount: discount?.code ? { code: discount.code, percent: Number(discount.percent) || 0, amount: actualDiscount } : null,
         totalPrice: total,
         isPaid: !isCOD, // fully paid only for online full payments
         paymentId,
@@ -310,7 +311,7 @@ const Checkout = () => {
                 {discount?.code && (
                   <div className="flex justify-between text-sm text-green-600 mt-1">
                     <span>Discount ({discount.code}):</span>
-                    <span>-₹{discount.amount.toFixed(2)}</span>
+                    <span>-₹{Math.min(discount?.percent ? (productSubtotal * Number(discount.percent)) / 100 : (discount?.amount || 0), productSubtotal).toFixed(2)}</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-lg mt-2 pt-2 border-t">

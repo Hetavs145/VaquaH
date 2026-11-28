@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import api from '@/services/api';
 import { Tag, X, Heart, ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 
@@ -53,8 +54,10 @@ const Cart = () => {
   const productSubtotal = productItems.reduce((total, item) => total + (item.price * item.qty), 0);
   const visitingChargesTotal = appointmentItems.reduce((total, item) => total + (item.price * item.qty), 0);
 
-  // Discount applies only to products
-  const discountAmount = discount?.amount || 0;
+  // Discount applies only to products; recompute from the percentage so it follows cart changes
+  const discountAmount = discount?.percent
+    ? (productSubtotal * Number(discount.percent)) / 100
+    : (discount?.amount || 0);
   // Ensure discount doesn't exceed product subtotal
   const actualDiscount = Math.min(discountAmount, productSubtotal);
 
@@ -78,26 +81,29 @@ const Cart = () => {
     if (!code) return;
 
     try {
-      // Validate via backend API to handle hidden codes and MOV securely
-      const response = await fetch('http://localhost:5001/api/offers/validate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, amount: productSubtotal })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
+      if (productSubtotal <= 0) {
         toast({
-          title: "Error",
-          description: data.message || "Failed to apply coupon",
+          title: "Coupon not applicable",
+          description: "Coupons apply to products only, not service visiting charges.",
           variant: "destructive"
         });
         return;
       }
 
-      const offer = data;
-      const discountVal = (productSubtotal * offer.discountPercent) / 100;
+      // Validate via backend API to handle hidden codes and MOV securely
+      let offer;
+      try {
+        ({ data: offer } = await api.post('/offers/validate', { code: code.trim(), amount: productSubtotal }));
+      } catch (err) {
+        toast({
+          title: "Error",
+          description: err?.response?.data?.message || "Failed to apply coupon",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      const discountVal = (productSubtotal * Number(offer.discountPercent)) / 100;
 
       applyDiscount({
         code: offer.code,

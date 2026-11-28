@@ -4,6 +4,7 @@ import { synthesizeSpeech, listVoices } from '../services/ttsService.js';
 import { transcribeAudio } from '../services/sttService.js';
 import { runAgent } from '../services/agentService.js';
 import { logTurn } from '../services/conversationLog.js';
+import { llmStatus } from '../lib/llm.js';
 
 const router = Router();
 
@@ -91,6 +92,9 @@ router.post('/agent', async (req, res) => {
     res.status(500).json({ message: 'Agent failed' });
   }
 });
+
+// GET /api/voice/llm-status — which free LLM providers are configured / cooling down (no secrets)
+router.get('/llm-status', (_req, res) => res.json(llmStatus()));
 
 // GET /api/voice/voices — List available TTS voices
 router.get('/voices', async (_req, res) => {

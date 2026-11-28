@@ -49,7 +49,7 @@ const VoiceOrb = ({ state = 'idle', size = 132 }) => {
 
       const amp = reduce ? 0.3 : 1;
       const orbScale = 1 + 0.1 * level * amp;
-      if (orbRef.current) orbRef.current.style.transform = `scale(${orbScale})`;
+      if (orbRef.current) orbRef.current.style.transform = `translateZ(0) scale(${orbScale})`;
       if (ringRef.current) {
         ringRef.current.style.transform = `scale(${1.04 + 0.32 * level * amp})`;
         ringRef.current.style.opacity = String(0.15 + 0.45 * level);
@@ -82,15 +82,28 @@ const VoiceOrb = ({ state = 'idle', size = 132 }) => {
       <div ref={ring2Ref} className="absolute rounded-full bg-sky-400/30 blur-md" style={{ width: size, height: size }} />
       <div ref={ringRef} className="absolute rounded-full border-2 border-sky-300/70" style={{ width: size, height: size }} />
 
+      {/* soft glow under the sphere (outside the clip so it isn't cut off) */}
+      <div className="absolute rounded-full shadow-[0_18px_50px_-12px_rgba(59,130,246,0.55)]" style={{ width: size, height: size }} />
+
       {/* sphere */}
       <div
         ref={orbRef}
-        className="relative overflow-hidden rounded-full shadow-[0_18px_50px_-12px_rgba(59,130,246,0.55)] transition-[filter] duration-500"
+        className="relative overflow-hidden rounded-full transition-[filter] duration-500"
         style={{
           width: size,
           height: size,
           background: 'radial-gradient(circle at 50% 60%, #dbeafe 0%, #bfdbfe 45%, #93c5fd 100%)',
           filter: muted ? 'saturate(0.35) brightness(1.05)' : 'none',
+          // overflow:hidden + border-radius stops clipping blurred/blended children while the
+          // parent is scaled (Chrome/Safari), which made the orb look square mid-pulse.
+          // A real circular clip + mask + isolation keeps it round in every browser.
+          clipPath: 'circle(50% at 50% 50%)',
+          WebkitClipPath: 'circle(50% at 50% 50%)',
+          WebkitMaskImage: '-webkit-radial-gradient(white, black)',
+          maskImage: 'radial-gradient(circle, #000 99%, transparent 100%)',
+          isolation: 'isolate',
+          willChange: 'transform',
+          transform: 'translateZ(0)',
         }}
       >
         {BLOBS.map((b, i) => (
