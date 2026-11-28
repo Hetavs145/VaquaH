@@ -1,62 +1,28 @@
 # VaquaH Frontend
 
-React-based frontend application for VaquaH Cooling Service.
-
-## 🚀 Quick Start
+React + Vite app for https://www.vaquah.in, deployed on Vercel as `vaqua-h-frontend`.
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
+npm install          # from the repo root (npm workspaces)
+npm run dev          # http://localhost:8080
+npm run build        # dist/
 npm run preview
+npm run lint
 ```
 
-## 📁 Structure
+Environment variables (`frontend/.env` locally, Vercel project settings in production) are listed in [../DEPLOYMENT.md](../DEPLOYMENT.md#frontend-environment-variables-vaqua-h-frontend). They are read at build time. Without the required Firebase variables the app shows a configuration error instead of rendering.
 
-- `src/` - Source code
-  - `components/` - Reusable UI components
-  - `pages/` - Page components
-  - `context/` - React context providers
-  - `services/` - API services
-  - `lib/` - Utility libraries (Firebase, etc.)
-  - `hooks/` - Custom React hooks
+## Layout
 
-## 🔧 Configuration
+| Path | Contents |
+|------|----------|
+| `src/App.jsx` | Routes, `ProtectedRoute`, `AdminRoute` |
+| `src/pages/` | Pages; `admin/` for the admin panel |
+| `src/components/` | UI, `Chatbot`, `CookieConsent`, `AddressFields`, `BookingDialog`, `PaymentGateway`, `LegalPage` |
+| `src/components/assistant/` | Voice assistant overlay, voice orb, Air Click gesture controller |
+| `src/context/` | Auth, cart, assistant state |
+| `src/services/` | `api.js` (adds the Firebase ID token), `chatClient.js`, `checkoutApi.js`, `voiceService.js`, `voice/`, Firestore services |
+| `src/lib/` | `firebase.js`, `consent.js`, `analytics.js` (Clarity), `serviceAreas.js` |
+| `vercel.json` | SPA rewrite so every route works on reload |
 
-- `vite.config.js` - Vite configuration
-- `tailwind.config.js` - Tailwind CSS configuration
-- `components.json` - UI component configuration
-
-## 🌐 Environment Variables
-
-Create a `.env` file in the root directory:
-
-```bash
-VITE_FIREBASE_API_KEY=your_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=123456789
-VITE_FIREBASE_APP_ID=your_app_id
-VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
-VITE_RAZORPAY_KEY_ID=rzp_test_your_key
-VITE_API_BASE_URL=http://localhost:5001/api
-```
-
-## 🎨 Tech Stack
-
-- **React 18** - UI framework
-- **Vite** - Build tool and dev server
-- **Tailwind CSS** - Utility-first CSS framework
-- **Radix UI** - Accessible component primitives
-- **Firebase** - Authentication and database
-- **React Router** - Client-side routing
-- **React Query** - Data fetching and caching
-
+Architecture: [../SYSTEM_ARCHITECTURE.md](../SYSTEM_ARCHITECTURE.md).

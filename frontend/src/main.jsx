@@ -36,6 +36,7 @@ if (missing.length > 0) {
     />
   );
 } else {
+  import('./lib/analytics.js').then((m) => m.initAnalytics()).catch(() => {});
   import('./App.jsx')
     .then(({ default: App }) => root.render(<App />))
     .catch((err) => {

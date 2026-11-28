@@ -102,6 +102,7 @@ const AssistantOverlay = () => {
         return (
             <div
                 data-assistant-overlay
+                data-clarity-mask="true"
                 role="dialog"
                 aria-label="VaquaH voice assistant"
                 style={{ pointerEvents: 'auto' }}
@@ -140,6 +141,7 @@ const AssistantOverlay = () => {
     return (
         <div
             data-assistant-overlay
+            data-clarity-mask="true"
             role="dialog"
             aria-label="VaquaH voice assistant"
             style={{ pointerEvents: 'auto' }}

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Instagram, Phone, Mail, MapPin } from 'lucide-react';
 import ScrollToTopButton from './ScrollToTopButton';
+import { openCookieSettings } from '@/lib/consent';
 
 const Footer = () => {
   return (
@@ -69,7 +70,7 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Payment and Trust badges */}
+        {/* Payment methods */}
         <div className="border-t border-gray-700 mt-8 pt-8">
           <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center space-y-6 lg:space-y-0">
             <div className="text-center lg:text-left">
@@ -81,23 +82,17 @@ const Footer = () => {
                 <div className="bg-white text-xs text-gray-800 px-3 py-2 rounded-md font-medium">MasterCard</div>
               </div>
             </div>
-            <div className="text-center lg:text-left">
-              <p className="text-sm font-medium mb-3">Certified By</p>
-              <div className="flex flex-wrap justify-center lg:justify-start gap-2">
-                <div className="bg-white text-xs text-gray-800 px-3 py-2 rounded-md font-medium">BEE</div>
-                <div className="bg-white text-xs text-gray-800 px-3 py-2 rounded-md font-medium">ISO 9001</div>
-                <div className="bg-white text-xs text-gray-800 px-3 py-2 rounded-md font-medium">ISI</div>
-              </div>
-            </div>
           </div>
         </div>
 
         {/* Copyright */}
         <div className="border-t border-gray-700 mt-8 pt-6 text-center">
-          <p className="text-sm mb-3">© 2025 VaquaH. All Rights Reserved.</p>
+          <p className="text-sm mb-3">© 2025–2027 VaquaH. All Rights Reserved.</p>
           <div className="flex flex-col sm:flex-row justify-center items-center space-y-2 sm:space-y-0 sm:space-x-4">
             <Link to="/privacy-policy" className="hover:text-white transition-colors text-sm">Privacy Policy</Link>
             <Link to="/terms" className="hover:text-white transition-colors text-sm">Terms of Service</Link>
+            <Link to="/cookie-policy" className="hover:text-white transition-colors text-sm">Cookie Policy</Link>
+            <button type="button" onClick={openCookieSettings} className="hover:text-white transition-colors text-sm">Cookie Settings</button>
           </div>
         </div>
       </div>

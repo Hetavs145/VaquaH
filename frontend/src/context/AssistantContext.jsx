@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
+import { trackEvent } from '@/lib/analytics';
 
 const AssistantContext = createContext();
 
@@ -37,6 +38,7 @@ export const AssistantProvider = ({ children }) => {
     };
 
     const openAssistant = () => {
+        trackEvent('voice_assistant_opened');
         if (!signedIn) return;
         setSessionId(`voice_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
         setConversation([]);

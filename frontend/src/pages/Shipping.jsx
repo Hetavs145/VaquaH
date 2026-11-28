@@ -75,16 +75,16 @@ const Shipping = () => {
                 </h3>
                 <ul className="space-y-3 text-gray-600">
                   <li className="flex justify-between border-b pb-2">
-                    <span>Metro Cities</span>
-                    <span className="font-semibold">2-4 Business Days</span>
+                    <span>Delivery area</span>
+                    <span className="font-semibold">Vadodara only</span>
                   </li>
                   <li className="flex justify-between border-b pb-2">
-                    <span>Rest of India</span>
-                    <span className="font-semibold">5-7 Business Days</span>
+                    <span>Standard Delivery</span>
+                    <span className="font-semibold">2-4 Business Days</span>
                   </li>
                   <li className="flex justify-between">
-                    <span>Remote Areas</span>
-                    <span className="font-semibold">7-10 Business Days</span>
+                    <span>Express Delivery</span>
+                    <span className="font-semibold">Faster, where available</span>
                   </li>
                 </ul>
               </CardContent>

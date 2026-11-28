@@ -32,6 +32,9 @@ import AppointmentNew from "./pages/AppointmentNew.jsx";
 import Services from "./pages/Services.jsx";
 import Search from "./pages/Search.jsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
+import CookiePolicy from "./pages/CookiePolicy.jsx";
+import CookieConsent from "./components/CookieConsent.jsx";
+import AnalyticsTags from "./components/AnalyticsTags.jsx";
 import Terms from "./pages/Terms.jsx";
 import About from "./pages/About.jsx";
 import Contact from "./pages/Contact.jsx";
@@ -84,7 +87,8 @@ const AdminRoute = ({ children }) => {
     return <Navigate to="/" />;
   }
 
-  return <>{children}</>;
+  // admin screens are never included in analytics recordings
+  return <div data-clarity-mask="true">{children}</div>;
 };
 
 // Main App Component
@@ -200,11 +204,14 @@ const AppContent = () => {
           <Route path="/track-order" element={<TrackOrder />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/cookie-policy" element={<CookiePolicy />} />
           <Route path="/guide" element={<Guide />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
         <Chatbot />
+        <CookieConsent />
+        <AnalyticsTags />
         <Suspense fallback={<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"><div className="text-white">Loading assistant...</div></div>}>
           <AssistantOverlay />
           {isGestureModeEnabled && <GestureController />}

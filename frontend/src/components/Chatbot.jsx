@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/context/AuthContext';
 import { useAssistant } from '@/context/AssistantContext';
 import { streamChat, fetchKnowledgeStatus } from '@/services/chatClient';
+import { trackEvent } from '@/lib/analytics';
 
 const BOT_AVATAR = '/bot-avatar.png';
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
@@ -267,7 +268,7 @@ const Chatbot = () => {
       {!isOpen && !isAssistantOpen && (
         <button
           type="button"
-          onClick={() => setIsOpen(true)}
+          onClick={() => { setIsOpen(true); trackEvent('chat_opened'); }}
           className="fixed bottom-24 right-6 sm:right-8 z-[100] w-16 h-16 rounded-full shadow-xl overflow-hidden border-2 border-white hover:scale-110 transition-transform duration-300 animate-in fade-in zoom-in"
           aria-label="Open chat"
         >
@@ -283,6 +284,7 @@ const Chatbot = () => {
         <section
           role="dialog"
           aria-label="VaquaH chat"
+          data-clarity-mask="true"
           className="fixed z-[100] inset-x-3 bottom-3 top-20 sm:inset-auto sm:bottom-24 sm:right-8 sm:w-[390px] sm:h-[min(600px,calc(100vh-8rem))] flex flex-col rounded-2xl overflow-hidden bg-white shadow-2xl border border-sky-100 animate-in slide-in-from-bottom-6 fade-in duration-300"
         >
           {/* header */}

@@ -20,6 +20,7 @@ export const SITE_PAGES = {
   '/shipping': 'shipping policy',
   '/returns': 'returns & refunds',
   '/privacy-policy': 'privacy policy',
+  '/cookie-policy': 'cookie policy and cookie settings',
   '/terms': 'terms',
   '/guide': 'how to use the site',
 };

@@ -10,11 +10,11 @@ const vaquahContext = [
     },
     {
         category: 'Contact',
-        content: "Contact Email: contact@vaquah.in. Contact Phone: +91 9999999999 (Headquarters in Vadodara, Gujarat - 390023). Operating hours: Mon-Sat, 9 AM - 6 PM. Location: Vadodara, Gujarat."
+        content: "Contact Email: contact@vaquah.in. Contact Phone: +91 9999999999 (Headquarters in Vadodara, Gujarat - 390023). Operating hours: Mon-Sat, 10 AM - 7 PM IST. Location: Vadodara, Gujarat."
     },
     {
         category: 'Services',
-        content: "We offer AC Installation, Repair, Maintenance (AMC), Jet Service, Foam Service, and Gas Refilling. Service Area: Greater Mumbai and suburbs."
+        content: "We offer AC Installation, Repair, Maintenance (AMC), Jet Service, Foam Service, and Gas Refilling. Service Area: Vadodara (Gujarat) only, including its suburbs."
     },
     {
         category: 'Products',
@@ -38,7 +38,7 @@ const vaquahContext = [
     },
     {
         category: 'Legal',
-        content: "Privacy: We collect basic info (Name, Email, Address) for orders. Payments via Razorpay. Terms: User must be 18+. Jurisdiction: Mumbai Courts."
+        content: "Privacy: We collect basic info (Name, Email, Address) for orders. Payments via Razorpay. Terms: User must be 18+. Jurisdiction: Vadodara courts."
     }
 ];
 

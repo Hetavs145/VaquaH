@@ -10,6 +10,8 @@ import { getDiscountAmount } from '@/utils/pricing';
 import { checkoutApi, buildCartPayload, getCheckoutId, clearCheckoutId, errorMessage } from '@/services/checkoutApi';
 import { useAuth } from '@/context/AuthContext';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { trackEvent } from '@/lib/analytics';
+import AddressFields from '@/components/AddressFields';
 
 const Checkout = () => {
   const { state, clearCart } = useCart();
@@ -22,6 +24,7 @@ const Checkout = () => {
   const initialShippingMethod = location.state?.shippingMethod || 'standard';
   const [shippingMethod, setShippingMethod] = useState(initialShippingMethod);
 
+  const [addressValid, setAddressValid] = useState(false);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -30,7 +33,8 @@ const Checkout = () => {
     address: '',
     city: '',
     state: '',
-    zipCode: ''
+    zipCode: '',
+    area: ''
   });
 
   // Separate items
@@ -54,7 +58,8 @@ const Checkout = () => {
         address: details.address || prev.address,
         city: details.city || prev.city,
         state: details.state || prev.state,
-        zipCode: details.zipCode || prev.zipCode
+        zipCode: details.zipCode || prev.zipCode,
+        area: details.area || prev.area
       }));
     } else if (user) {
       // Just user basics if no service
@@ -181,6 +186,7 @@ const Checkout = () => {
   };
 
   const handlePaymentCancel = () => {
+    trackEvent('payment_cancelled');
     navigate('/cart');
   };
 
@@ -201,7 +207,8 @@ const Checkout = () => {
       formData.address &&
       formData.city &&
       formData.state &&
-      formData.zipCode
+      formData.zipCode &&
+      addressValid
     );
   };
 
@@ -320,7 +327,7 @@ const Checkout = () => {
                 {(!hasProducts && hasServices) ? "Contact Details" : "Shipping Details"}
               </h2>
 
-              <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+              <form data-clarity-mask="true" className="space-y-4" onSubmit={(e) => e.preventDefault()}>
                 {(!hasProducts && hasServices) ? (
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
                     <p className="text-sm text-blue-800 mb-4">
@@ -330,7 +337,7 @@ const Checkout = () => {
                       <div><span className="font-medium">Name:</span> {formData.firstName} {formData.lastName}</div>
                       <div><span className="font-medium">Phone:</span> {formData.phone}</div>
                       <div className="col-span-2"><span className="font-medium">Email:</span> {formData.email}</div>
-                      <div className="col-span-2"><span className="font-medium">Address:</span> {formData.address}, {formData.city}, {formData.state} {formData.zipCode}</div>
+                      <div className="col-span-2"><span className="font-medium">Address:</span> {formData.address}{formData.area ? `, ${formData.area}` : ''}, {formData.city}, {formData.state} {formData.zipCode}</div>
                     </div>
                   </div>
                 ) : (
@@ -393,45 +400,17 @@ const Checkout = () => {
                         value={formData.address}
                         onChange={handleInputChange}
                         required
+                        placeholder="House / flat no., building, street, landmark"
                         className="w-full border rounded px-3 py-2 text-sm sm:text-base"
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium mb-1">City</label>
-                        <input
-                          type="text"
-                          name="city"
-                          value={formData.city}
-                          onChange={handleInputChange}
-                          required
-                          className="w-full border rounded px-3 py-2 text-sm sm:text-base"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium mb-1">State</label>
-                        <input
-                          type="text"
-                          name="state"
-                          value={formData.state}
-                          onChange={handleInputChange}
-                          required
-                          className="w-full border rounded px-3 py-2 text-sm sm:text-base"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium mb-1">ZIP Code</label>
-                        <input
-                          type="text"
-                          name="zipCode"
-                          value={formData.zipCode}
-                          onChange={handleInputChange}
-                          required
-                          className="w-full border rounded px-3 py-2 text-sm sm:text-base"
-                        />
-                      </div>
-                    </div>
+                    <AddressFields
+                      idPrefix="checkout"
+                      value={formData}
+                      onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+                      onValidChange={setAddressValid}
+                    />
                   </>
                 )}
 
