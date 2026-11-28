@@ -106,27 +106,25 @@ const transcribeLocally = async (audio) => {
   });
 };
 
+let serverFailures = 0;
+
 /**
  * Transcribe 16 kHz mono Float32 PCM. Returns '' for silence/noise.
- * Uses the in-browser Whisper model once it has finished downloading; until then
- * (or if it fails on this device) the server's Whisper is used, so the user never
- * has to wait for the first-time download.
+ * Server Whisper (Groq free tier) answers in ~0.5s, so it goes first. The
+ * open-source in-browser Whisper is the fallback: it is only downloaded (quietly,
+ * in the background) once the server fails, and is used after that.
  */
 export const transcribe = async (audio) => {
-  if (status.state === 'ready') {
+  if (serverFailures < 2) {
     try {
-      return clean(await transcribeLocally(audio));
+      const text = await transcribeOnServer(audio);
+      serverFailures = 0;
+      return clean(text);
     } catch (e) {
-      console.warn('[STT] local Whisper failed, using server:', e.message);
+      serverFailures += 1;
+      console.warn('[STT] server STT failed, using in-browser Whisper:', e.message);
+      preloadStt();
     }
   }
-  try {
-    return clean(await transcribeOnServer(audio));
-  } catch (e) {
-    // Server STT unavailable: fall back to waiting for the local model.
-    if (status.state === 'error' || workerBroken) throw e;
-    console.warn('[STT] server STT failed, waiting for local Whisper:', e.message);
-    preloadStt();
-    return clean(await transcribeLocally(audio));
-  }
+  return clean(await transcribeLocally(audio));
 };

@@ -4,7 +4,7 @@ import { useAssistant } from '../context/AssistantContext';
 import { useAuth } from '../context/AuthContext';
 import api from './api';
 import { createMicVad } from './voice/micVad';
-import { transcribe, preloadStt, onSttStatus } from './voice/stt';
+import { transcribe, onSttStatus } from './voice/stt';
 import { collectPageElements, executeActions } from './voice/pageActions';
 import { setInputLevel, setOutputLevel } from './voice/levels';
 
@@ -239,7 +239,6 @@ export const useVoiceRecognition = () => {
     let cancelled = false;
     historyRef.current = [];
     setAssistantState('connecting');
-    preloadStt(); // downloads quietly in the background; server STT is used meanwhile
 
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) {
