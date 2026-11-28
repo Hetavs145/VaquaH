@@ -220,3 +220,81 @@ export const chatComplete = async (messages, opts = {}) => {
     throw e;
   }
 };
+
+// ---------------------------------------------------------------------------
+// Streaming (OpenAI-compatible SSE). Falls through providers/models until the
+// first token arrives; after that an error ends the reply (partial = true).
+// ---------------------------------------------------------------------------
+const streamModel = async (p, model, messages, { maxTokens, temperature, onToken }) => {
+  const body = { model, messages, max_tokens: maxTokens, temperature, stream: true };
+  if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
+  const res = await fetch(p.url, {
+    method: 'POST',
+    signal: AbortSignal.timeout(Math.max(TIMEOUT_MS, 45000)),
+    headers: { Authorization: `Bearer ${p.key}`, 'Content-Type': 'application/json', Accept: 'text/event-stream', ...(p.extraHeaders || {}) },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 400)}`);
+  const ctype = res.headers.get('content-type') || '';
+  if (!ctype.includes('event-stream')) {
+    // provider ignored stream:true -> plain JSON
+    const data = await res.json();
+    const content = data.choices?.[0]?.message?.content ?? data.result?.response;
+    if (!content) throw new Error('empty response');
+    onToken(content);
+    return content;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+  let full = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf('\n')) !== -1) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line.startsWith('data:')) continue;
+      const payload = line.slice(5).trim();
+      if (payload === '[DONE]') continue;
+      try {
+        const j = JSON.parse(payload);
+        const t = j.choices?.[0]?.delta?.content ?? j.response ?? '';
+        if (t) { full += t; onToken(t); }
+      } catch { /* keep-alive / partial line */ }
+    }
+  }
+  if (!full) throw new Error('empty response');
+  return full;
+};
+
+export const chatStream = async (messages, { onToken, maxTokens = 450, temperature = 0.4 } = {}) => {
+  const errors = [];
+  let emitted = false;
+  const emit = (t) => { emitted = true; onToken(t); };
+  for (const p of providerOrder()) {
+    let models = p.models;
+    if (p.rotate && models.length > 1) {
+      const r = rotation++ % models.length;
+      models = [...models.slice(r), ...models.slice(0, r)];
+    }
+    for (const model of models) {
+      const key = `${p.name}/${model}`;
+      if (isCooling(key)) continue;
+      try {
+        return await streamModel(p, model, messages, { maxTokens, temperature, onToken: emit });
+      } catch (e) {
+        if (emitted) { const err = new Error(`stream interrupted: ${e.message}`); err.partial = true; throw err; }
+        if (/HTTP 429/.test(e.message)) coolDown(key, e.message);
+        else if (/HTTP 404|model_not_found|does not exist|decommissioned/i.test(e.message)) cooldownUntil.set(key, Date.now() + 3600e3);
+        else if (/HTTP 5\d\d|timeout|aborted/i.test(e.message)) cooldownUntil.set(key, Date.now() + 10e3);
+        errors.push(`${key}: ${e.message.slice(0, 200)}`);
+      }
+    }
+  }
+  const err = new Error(errors.length ? errors.join(' | ') : 'No LLM available');
+  err.allCooling = !errors.length;
+  throw err;
+};

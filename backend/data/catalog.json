@@ -1,0 +1,138 @@
+{
+  "fetchedAt": "2026-11-28T22:08:12.815Z",
+  "products": [
+    {
+      "id": "TmaiQnGexJGghniUoDMZ",
+      "name": "Daikin Fixed Speed Split AC ",
+      "brand": "Daikin",
+      "category": "Split AC",
+      "price": 25500,
+      "inStock": true,
+      "description": "The Daikin FTL28U 0.8 Ton 3-Star Split Air Conditioner is designed to deliver efficient and dependable cooling for compact living spaces. Powered by an inverter compressor, it ensures consistent temperature control while optimizing energy consumption for daily use.\nWith a low indoor noise level of 32 dB, this air conditioner maintains a quiet and comfortable environment. Features like fast cooling, dry mode, and a built-in dehumidifier help adapt cooling performance to different weather conditions. Integrated air purification and dust filters support cleaner indoor air alongside effective cooling.\nBuilt using durable materials and supplied with essential installation accessories, the Daikin FTL28U offers a practical combination of performance, efficiency, and reliability—making it a suitable choice for modern homes.",
+      "features": [
+        "Inverter Compressor",
+        "Dry Mode",
+        "Self- Diagnosis",
+        "Air Purification Filter",
+        "Dehumidifier",
+        "Dust Filter",
+        "Fast Cooling"
+      ],
+      "specifications": {
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Country of Origin": "India",
+        "Form Factor": "Mini-Split",
+        "Control Console": "Remote Control",
+        "Item Weight": "36 Kg",
+        "Voltage": "230 V",
+        "Batteries Included": "No",
+        "Certification": "Energy Star",
+        "Battery Cell Type": "Zinc",
+        "Capacity": "1 Ton",
+        "Model‎": "FTL28U",
+        "Colour": "White",
+        "Brand": "Daikin",
+        "Installation Type": "Split System",
+        "Noise Level": "32 dB",
+        "Batteries Required": "Yes",
+        "Wattage": "709 W",
+        "Annual Power Consumption": "548.84 kWh/year",
+        "Cooling Power Input": "709 W",
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Energy Rating": "3 Star"
+      },
+      "rating": 5,
+      "numReviews": 3
+    }
+  ],
+  "services": [
+    {
+      "id": "ACqxz1SjWXYwitFezP8j",
+      "name": "Split AC Installation",
+      "category": "Split AC",
+      "price": 2000,
+      "visitingCharge": "150",
+      "description": "Our AC Installation service ensures your air conditioner is installed safely, correctly, and efficiently. From precise unit placement to secure wiring and piping, trained technicians handle the entire setup to ensure optimal cooling performance and long-term reliability from day one.",
+      "features": [
+        "Professional indoor & outdoor unit mounting",
+        "Proper copper piping & insulation setup",
+        "Secure electrical connections & testing",
+        "Performance check after installation",
+        "Clean and damage-free installation"
+      ],
+      "rating": 5,
+      "numReviews": 1
+    },
+    {
+      "id": "M3gFlzFwxNxfdlaRKdtE",
+      "name": "AC Gas Refilling",
+      "category": "AC",
+      "price": 2500,
+      "visitingCharge": "100",
+      "description": "Low gas levels can severely affect your AC’s cooling. Our AC Gas Refilling service checks for leaks, restores refrigerant levels, and ensures proper pressure balance—bringing your AC back to peak cooling performance safely and efficiently.",
+      "features": [
+        "Gas pressure check & leakage test",
+        "Safe refrigerant refilling",
+        "Cooling efficiency restoration",
+        "Compatible gas handling",
+        "Post-service performance testing"
+      ]
+    },
+    {
+      "id": "rC8JPbrz2PRpa4DIh0GM",
+      "name": "AC Foam Service",
+      "category": "AC",
+      "price": 700,
+      "visitingCharge": "100",
+      "description": "Foam Service provides deep internal cleaning using professional-grade foam that penetrates coils and filters. It removes germs, mold, and odor-causing particles—making it ideal for improving indoor air quality and maintaining hygienic cooling.",
+      "features": [
+        "Specialized foam-based coil cleaning",
+        "Eliminates bacteria, mold & odor",
+        "Gentle on AC components",
+        "Enhances air quality & cooling",
+        "Recommended for homes with allergies"
+      ]
+    },
+    {
+      "id": "uIH3KuiY8qaunjD7SQLX",
+      "name": "AC Jet Service",
+      "category": "AC",
+      "price": 600,
+      "visitingCharge": "100",
+      "description": "Jet Service uses high-pressure water to deeply clean your AC’s indoor unit. This service removes stubborn dirt buildup that regular cleaning can’t, restoring cooling efficiency and ensuring fresh, healthy airflow inside your space.",
+      "features": [
+        "High-pressure water jet cleaning",
+        "Deep cleaning of indoor unit coils & filters",
+        "Removal of dirt, dust & blockages",
+        "Improved airflow & cooling efficiency",
+        "Eco-friendly cleaning process"
+      ]
+    },
+    {
+      "id": "xoGILwFUmfmraG0AKLCE",
+      "name": "AC Repair",
+      "category": "AC",
+      "price": 2000,
+      "visitingCharge": "100",
+      "description": "If your AC isn’t cooling properly or shows unexpected issues, our AC Repair service provides fast and reliable solutions. Skilled technicians diagnose the root cause accurately and repair only what’s necessary—saving time, cost, and preventing future breakdowns.",
+      "features": [
+        "Diagnosis of cooling, noise & power issues",
+        "Compressor, PCB & electrical fault repair",
+        "Leakage and drainage issue fixing",
+        "Replacement of faulty components",
+        "Quick response & transparent pricing"
+      ],
+      "rating": 5,
+      "numReviews": 1
+    }
+  ],
+  "offers": [
+    {
+      "code": "SAVE20",
+      "title": "Diwali Offer",
+      "discountPercent": 15,
+      "minOrderValue": "1"
+    }
+  ]
+}
