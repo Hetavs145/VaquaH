@@ -71,12 +71,12 @@ export const initializeRAG = async () => {
     }
 };
 
-export const retrieveContext = async (query) => {
+export const retrieveContext = async (query, k = 5) => {
     if (getDocumentCount() === 0) {
         // Fallback: return all context if index not ready
-        return vaquahContext.map(doc => doc.content).join('\n\n');
+        return vaquahContext.slice(0, k + 3).map(doc => doc.content).join('\n\n');
     }
-    return await vectorSearch(query, 5);
+    return await vectorSearch(query, k);
 };
 
 export const generateResponse = async (query, context, history = [], user = null) => {

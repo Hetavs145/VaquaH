@@ -204,7 +204,7 @@ export const useVoiceRecognition = () => {
         const now = new Date();
         const { data } = await api.post('/voice/agent', {
           ...payload,
-          history: historyRef.current.slice(-16),
+          history: historyRef.current.slice(-10),
           page: window.location.pathname + window.location.search,
           pageElements: ctx.elements,
           formFields: ctx.form,
