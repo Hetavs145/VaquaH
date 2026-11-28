@@ -1,6 +1,6 @@
 {
   "url": "https://www.vaquah.in",
-  "fetchedAt": "2026-11-28T22:27:14.356Z",
+  "fetchedAt": "2026-11-28T23:11:25.218Z",
   "pages": [
     {
       "url": "/",
@@ -8,15 +8,15 @@
       "sections": [
         {
           "heading": "Beat the Heat with Premium Split ACs",
-          "text": "Experience ultimate cooling comfort with energy-efficient split air conditioners. Get expert installation and maintenance services.\nEnergy Efficient\n🛡️\n5 Year Warranty\n24/7 Support"
+          "text": "Experience ultimate cooling comfort with energy-efficient split air conditioners. Get expert installation and maintenance services.\nEnergy Efficient\n🛡️\n30-Day Service Warranty\nSupport Mon–Sat"
         },
         {
           "heading": "Professional AC Installation & Service",
-          "text": "Expert technicians for installation, maintenance, and repair of all AC brands. 24/7 emergency service available.\nEnergy Efficient\n🛡️\n5 Year Warranty\n24/7 Support"
+          "text": "Expert technicians for installation, maintenance, and repair of all AC brands across Vadodara.\nEnergy Efficient\n🛡️\n30-Day Service Warranty\nSupport Mon–Sat"
         },
         {
           "heading": "Energy Efficient Cooling Solutions",
-          "text": "Save on electricity bills with our range of inverter ACs. Eco-friendly and cost-effective cooling for your home.\nEnergy Efficient\n🛡️\n5 Year Warranty\n24/7 Support"
+          "text": "Save on electricity bills with our range of inverter ACs. Eco-friendly and cost-effective cooling for your home.\nEnergy Efficient\n🛡️\n30-Day Service Warranty\nSupport Mon–Sat"
         },
         {
           "heading": "Featured Products",
@@ -85,16 +85,16 @@
           "text": "Get your AC serviced with a warranty and follow-up support."
         },
         {
-          "heading": "Certified Technicians",
-          "text": "All our technicians are fully certified and receive regular training."
+          "heading": "Trained Technicians",
+          "text": "Experienced technicians who work on all major AC brands."
         },
         {
           "heading": "Genuine Spare Parts",
           "text": "We use only genuine spare parts with proper warranty."
         },
         {
-          "heading": "90-Day Service Warranty",
-          "text": "All our repair work comes with a 90-day service warranty."
+          "heading": "30-Day Service Warranty",
+          "text": "All our repair and installation work comes with a 30-day service warranty."
         },
         {
           "heading": "Transparent Pricing",
@@ -272,7 +272,7 @@
         },
         {
           "heading": "Delivery Timelines",
-          "text": "Metro Cities2-4 Business Days\nRest of India5-7 Business Days\nRemote Areas7-10 Business Days"
+          "text": "Delivery areaVadodara only\nStandard Delivery2-4 Business Days\nExpress DeliveryFaster, where available"
         }
       ]
     },
@@ -311,48 +311,52 @@
       "title": "Privacy Policy",
       "sections": [
         {
-          "heading": "Introduction",
-          "text": "VaquaH (\"we,\" \"our,\" or \"us\") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website, use our mobile application, or engage with our AC services and products."
+          "heading": "1.Who we are",
+          "text": "VaquaH (\"VaquaH\", \"we\", \"us\") sells air conditioners and provides AC installation, repair and maintenance services in Vadodara, Gujarat, through www.vaquah.in.\nThis policy explains what personal data we collect, why, who we share it with, how long we keep it and the choices you have. It is written to meet India's Digital Personal Data Protection Act, 2023 (DPDP Act) and the Information Technology Act, 2000."
         },
         {
-          "heading": "Personal Information",
-          "text": "Name, email address, and phone number\nBilling and shipping addresses\nPayment information (processed securely through Razorpay)\nService appointment details and preferences\nAC specifications and installation requirements"
+          "heading": "2.What we collect",
+          "text": "Information you give us\nAccount details: name, email address and, if you sign in with Google, your profile photo.\nOrder and booking details: name, phone number, delivery or service address (street, area, city, state, PIN code), preferred date and time, and notes about your AC.\nMessages to our AI assistant (typed chat and voice commands) and messages you send through the contact form.\nReviews and ratings you post.\nInformation collected automatically\nTechnical data needed to run the site: IP address, browser and device type, and error logs.\nOnly if you accept analytics cookies: how you use our pages (clicks, taps, scrolling and mouse movement), collected by Microsoft Clarity. See section 5.\nPayments are handled by Razorpay. We never see or store your card number, UPI PIN, CVV or net-banking password. We keep only the payment reference, amount and status."
         },
         {
-          "heading": "Technical Information",
-          "text": "IP address and device information\nBrowser type and version\nPages visited and time spent on our website\nCookies and similar tracking technologies"
+          "heading": "3.How we use it",
+          "text": "To create and secure your account.\nTo process orders, collect payments, deliver products and send technicians to your address.\nTo contact you about your order or booking (calls, SMS, email or WhatsApp).\nTo answer your questions through the AI assistant and to improve its answers.\nWith your consent, to understand which parts of the site are confusing so we can improve them.\nTo prevent fraud and misuse, and to meet legal, tax and accounting duties."
         },
         {
-          "heading": "How We Use Your Information",
-          "text": "Process and fulfill your orders for AC products and services\nSchedule and manage service appointments\nProvide customer support and technical assistance\nSend order confirmations, updates, and service reminders\nImprove our website, products, and services\nSend marketing communications (with your consent)\nComply with legal obligations and protect our rights"
+          "heading": "4.AI chat and voice assistant",
+          "text": "The chat and voice assistant is available after you sign in.\nYour messages are sent to third-party AI model providers (such as Groq, Cloudflare Workers AI and OpenRouter) to generate a reply. We send only your message and recent conversation, not your account details.\nVoice commands are sent as audio to a speech-to-text service (Groq Whisper) to convert them to text. We do not keep the audio.\nConversation text is stored in our database, linked to your account, so we can provide support and improve the assistant. Questions it could not answer are kept so we can add the missing information.\nYour recent chats are also saved on your own device for 30 days so you can continue them. You can delete them at any time from the chat history panel.\nAir Click (hands-free gesture mode) processes your camera image entirely in your browser. No camera images leave your device.\nDo not share card details, OTPs or passwords in the chat. The assistant will never ask for them."
         },
         {
-          "heading": "Information Sharing",
-          "text": "We do not sell, trade, or rent your personal information to third parties. We may share your information in the following circumstances:\nService Providers: With trusted partners who assist in operating our website, processing payments, and delivering services\nLegal Requirements: When required by law or to protect our rights and safety\nBusiness Transfers: In connection with a merger, acquisition, or sale of assets\nConsent: With your explicit consent for specific purposes"
+          "heading": "5.Cookies and analytics",
+          "text": "We use strictly necessary storage (for sign-in, your cart and your cookie choice) without asking, because the site cannot work without it.\nWith your permission only, we use Microsoft Clarity to see heatmaps and anonymous session replays of how pages are used. Text you type, addresses, chats, your dashboard and admin pages are masked and not recorded. Clarity data is not used for advertising. Microsoft processes this data under its own privacy statement.\nYou can change your choice at any time: . Details are in our Cookie Policy."
         },
         {
-          "heading": "Data Security",
-          "text": "We implement appropriate technical and organizational measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. These measures include:\nEncryption of sensitive data in transit and at rest\nRegular security assessments and updates\nAccess controls and authentication measures\nEmployee training on data protection practices\nSecure payment processing through Razorpay"
+          "heading": "6.Who we share it with",
+          "text": "We do not sell your personal data. We share it only as needed with:\nOur technicians and delivery partners, who need your name, phone number and address to do the job.\nService providers acting on our behalf: Google Firebase (accounts and database), Vercel (website hosting), Razorpay (payments), AI model and speech providers (assistant), and Microsoft Clarity (analytics, only with consent).\nGovernment authorities, when the law requires it.\nSome of these providers may store data outside India. Where they do, they are bound by contract to protect it."
         },
         {
-          "heading": "Cookies and Tracking Technologies",
-          "text": "We use cookies and similar technologies to enhance your browsing experience, analyze website traffic, and personalize content. You can control cookie settings through your browser preferences."
+          "heading": "7.How long we keep it",
+          "text": "Account data: while your account is active, and deleted within 90 days after you ask us to close it.\nOrders, invoices and payment records: as long as tax and accounting laws require (generally up to 8 years).\nAssistant conversations: while your account is active. You can ask us to delete them at any time.\nAnalytics (only with consent): session replays for about 30 days and aggregated heatmaps for up to 13 months, as set by Microsoft Clarity."
         },
         {
-          "heading": "Your Rights",
-          "text": "You have the right to:\nAccess and review your personal information\nCorrect inaccurate or incomplete information\nRequest deletion of your personal information\nWithdraw consent for marketing communications\nObject to processing of your personal information\nRequest data portability"
+          "heading": "8.Your rights",
+          "text": "Under the DPDP Act you can:\nAsk what personal data we hold about you and how we use it.\nAsk us to correct, complete, update or delete it.\nWithdraw consent at any time (for example, turn off analytics in cookie settings). This does not affect anything done before you withdrew it.\nNominate someone to exercise these rights for you if you are unable to.\nComplain to our Grievance Officer, and if you are not satisfied, to the Data Protection Board of India.\nTo make a request, email contact@vaquah.in from the address on your account. We reply within 30 days."
         },
         {
-          "heading": "Children's Privacy",
-          "text": "Our services are not intended for children under 13 years of age. We do not knowingly collect personal information from children under 13. If you believe we have collected information from a child under 13, please contact us immediately."
+          "heading": "9.Security",
+          "text": "We use HTTPS everywhere, sign-in through Google Firebase, server-side checks on every order and payment, and access controls on our database. No method is completely secure, so please keep your password private and tell us straight away if you notice anything suspicious."
         },
         {
-          "heading": "Changes to This Privacy Policy",
-          "text": "We may update this Privacy Policy from time to time. We will notify you of any material changes by posting the new Privacy Policy on this page and updating the \"Last updated\" date. We encourage you to review this Privacy Policy periodically."
+          "heading": "10.Children",
+          "text": "Our services are meant for adults. If you are under 18, please use the site with a parent or guardian. We do not knowingly collect data from children without verifiable parental consent."
         },
         {
-          "heading": "Contact Us",
-          "text": "If you have any questions about this Privacy Policy or our data practices, please contact us:\nPhone: +91 9999999999\nHours: Mon-Sat: 10AM - 7PM IST\nAddress: Vadodara Gujarat -390023, India"
+          "heading": "11.Changes to this policy",
+          "text": "If we change this policy, we will update the date at the top of this page. If a change affects how we use data you have already given us, we will tell you on the site or by email before it takes effect."
+        },
+        {
+          "heading": "12.Contact and grievances",
+          "text": "Grievance Officer, VaquaHVadodara, Gujarat 390023, IndiaEmail: contact@vaquah.inPhone: +91 99999 99999\nWe acknowledge complaints within 48 hours and aim to resolve them within 30 days.\nRelated policies"
         }
       ]
     },
@@ -533,6 +537,32 @@
         {
           "heading": "What's Included?",
           "text": "Specialized foam-based coil cleaning\nEliminates bacteria, mold & odor\nGentle on AC components\nEnhances air quality & cooling\nRecommended for homes with allergies\nVisiting Charge\n₹100\nService Type\nSecure upfront payment of visiting charge required"
+        }
+      ]
+    },
+    {
+      "url": "/cookie-policy",
+      "title": "Cookie Policy",
+      "sections": [
+        {
+          "heading": "1.What cookies are",
+          "text": "Cookies are small files a website stores in your browser. Sites also use similar browser storage (local storage and IndexedDB). In this policy, \"cookies\" means all of these."
+        },
+        {
+          "heading": "2.Strictly necessary (always on)",
+          "text": "These make the site work, so they don't need your consent. You can block them in your browser, but sign-in, the cart and checkout will then stop working.\nName\nSet by\nPurpose\nKept for\nfirebase:authUser…\nVaquaH (Google Firebase)\nKeeps you signed in\nUntil you sign out\ncartItems, wishlist, cartDiscount, shippingAddress\nVaquaH\nYour cart, wishlist, coupon and address during checkout\nUntil the order is placed or you clear them\nvaquah_checkout_id\nVaquaH\nStops the same order being charged or placed twice\nUntil the order completes\nvaquah_chat_sessions_…\nVaquaH\nYour AI chat history on this device\n30 days\nvaquah_consent\nVaquaH\nRemembers your cookie choice\n12 months\nRazorpay cookies\nRazorpay\nFraud checks and the payment window, only while you pay\nSet by Razorpay"
+        },
+        {
+          "heading": "3.Analytics (only with your consent)",
+          "text": "If you choose Accept, we load Microsoft Clarity. It records how pages are used (clicks, taps, scrolling and mouse movement) to produce heatmaps and session replays, and flags problems like \"rage clicks\" on buttons that don't respond. We use this only to improve the design of the site.\nText you type, addresses, chats, your dashboard and admin pages are masked before anything leaves your browser.\nWe tag sessions only as \"signed in\" or \"guest\" and by page type. We never send your name, email or account id.\nNot used for advertising, and ad storage is always switched off.\nName\nSet by\nPurpose\nKept for\n_clck\nMicrosoft Clarity\nRemembers an anonymous Clarity user id\n1 year\n_clsk\nMicrosoft Clarity\nGroups page views into one session\n1 day\nCLID, MUID, ANONCHK, MR, SM\nMicrosoft (clarity.ms)\nIdentify the browser across Clarity sessions and check cookie support\nUp to 1 year"
+        },
+        {
+          "heading": "4.Your choices",
+          "text": "You can accept or reject analytics in the banner, and change your mind at any time: (also linked in the footer). Turning analytics off deletes the Clarity cookies on this site and reloads the page.\nIf your browser sends a Global Privacy Control or Do Not Track signal, we treat it as \"reject\" and don't show the banner."
+        },
+        {
+          "heading": "5.More information",
+          "text": "See our Privacy Policy for how we handle personal data, or email contact@vaquah.in.\nRelated policies"
         }
       ]
     },
