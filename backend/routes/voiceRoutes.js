@@ -1,7 +1,5 @@
 import { Router } from 'express';
 import multer from 'multer';
-import os from 'os';
-import path from 'path';
 import { synthesizeSpeech, listVoices } from '../services/ttsService.js';
 import { transcribeAudio } from '../services/sttService.js';
 import { runAgent } from '../services/agentService.js';
@@ -9,9 +7,9 @@ import { logTurn } from '../services/conversationLog.js';
 
 const router = Router();
 
-// Multer for audio upload (temp dir, 10MB limit)
+// Multer for audio upload (kept in memory, 10MB limit)
 const upload = multer({
-  dest: os.tmpdir(),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (file.mimetype.startsWith('audio/')) return cb(null, true);
@@ -48,7 +46,7 @@ router.post('/stt', upload.single('audio'), async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ message: 'audio file is required' });
     }
-    const transcript = await transcribeAudio(req.file.path);
+    const transcript = await transcribeAudio(req.file.buffer, req.file.mimetype);
     res.json({ transcript });
   } catch (error) {
     console.error('STT route error:', error.message);

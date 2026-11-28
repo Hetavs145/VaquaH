@@ -96,20 +96,37 @@ const transcribeOnServer = async (audio) => {
   return data.transcript || '';
 };
 
-/** Transcribe 16 kHz mono Float32 PCM. Returns '' for silence/noise. */
-export const transcribe = async (audio) => {
+const transcribeLocally = async (audio) => {
   const w = getWorker();
-  if (w) {
+  if (!w) throw new Error('local Whisper unavailable');
+  const id = ++reqId;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    w.postMessage({ type: 'transcribe', id, audio });
+  });
+};
+
+/**
+ * Transcribe 16 kHz mono Float32 PCM. Returns '' for silence/noise.
+ * Uses the in-browser Whisper model once it has finished downloading; until then
+ * (or if it fails on this device) the server's Whisper is used, so the user never
+ * has to wait for the first-time download.
+ */
+export const transcribe = async (audio) => {
+  if (status.state === 'ready') {
     try {
-      const id = ++reqId;
-      const text = await new Promise((resolve, reject) => {
-        pending.set(id, { resolve, reject });
-        w.postMessage({ type: 'transcribe', id, audio });
-      });
-      return clean(text);
+      return clean(await transcribeLocally(audio));
     } catch (e) {
       console.warn('[STT] local Whisper failed, using server:', e.message);
     }
   }
-  return clean(await transcribeOnServer(audio));
+  try {
+    return clean(await transcribeOnServer(audio));
+  } catch (e) {
+    // Server STT unavailable: fall back to waiting for the local model.
+    if (status.state === 'error' || workerBroken) throw e;
+    console.warn('[STT] server STT failed, waiting for local Whisper:', e.message);
+    preloadStt();
+    return clean(await transcribeLocally(audio));
+  }
 };
