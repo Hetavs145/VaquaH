@@ -107,7 +107,7 @@ const fallbackIntent = (message) => {
 
 const EVENT_MESSAGES = {
   page_updated: '(System: your previous actions are done and the page above is the updated page. If the user\'s request needs more steps (e.g. opening a booking form, then asking the first question), continue now. If the request is already complete, return an empty reply and no actions. Do not repeat what you already said.)',
-  action_failed: '(System: some of your previous actions failed because the element or field was not found on the page above. Fix them using the exact labels/keys listed, or tell the user briefly.)',
+  action_failed: '(System: some of your previous actions failed — the reason is in the previous message (e.g. element not found, or required fields still empty). Fix it: use the exact labels/keys listed above, or ask the user for the missing details one at a time.)',
 };
 
 export const runAgent = async ({ message, event, history = [], page, pageElements, formFields, dialog, today, user }) => {
@@ -145,7 +145,8 @@ export const runAgent = async ({ message, event, history = [], page, pageElement
     try {
       result = await attempt(0.2);
     } catch (e) {
-      console.warn('Agent: unusable LLM output, retrying:', e.message);
+      if (/HTTP 429/.test(e.message)) throw e; // quota exhausted: retrying now only burns more of it
+      console.warn('Agent: unusable LLM output, retrying:', e.message.slice(0, 300));
       result = await attempt(0.4);
     }
     // A real user message always deserves an answer: retry once if the model said nothing.
@@ -157,7 +158,12 @@ export const runAgent = async ({ message, event, history = [], page, pageElement
     }
     return result;
   } catch (e) {
-    console.error('Agent LLM error:', e.message);
-    return event ? { reply: '', actions: [], observe: false } : fallbackIntent(message);
+    console.error('Agent LLM error:', e.message.slice(0, 500));
+    if (event) return { reply: '', actions: [], observe: false };
+    const fb = fallbackIntent(message);
+    if (!fb.actions.length && /HTTP 429/.test(e.message)) {
+      fb.reply = "Sorry, I'm getting a lot of requests right now. Please say that again in a few seconds.";
+    }
+    return fb;
   }
 };

@@ -336,6 +336,11 @@ export const executeActions = async (actions = [], { navigate }) => {
             const el = findClickable(a.text, a.within);
             if (!el || BLOCKED.test(labelOf(el))) { failed.push(a.text); break; }
             const isPayment = PAYMENT.test(labelOf(el));
+            // Don't submit a form with empty required fields: tell the agent what's missing instead.
+            if (el.type === 'submit' || el.closest('form')?.contains(el) && /submit|add to cart|book|confirm|save|send/i.test(labelOf(el))) {
+              const missing = getFields().filter((f) => f.required && !String(f.value || '').trim()).map((f) => f.key);
+              if (missing.length) { failed.push(`${a.text} (required fields still empty: ${missing.join(', ')})`); break; }
+            }
             el.scrollIntoView({ block: 'center', behavior: 'smooth' });
             await wait(times > 1 ? 120 : 300);
             el.click();

@@ -239,7 +239,6 @@ export const useVoiceRecognition = () => {
         }
         if (failed.length) {
           historyRef.current.push({ role: 'user', content: `(System: these actions failed: ${failed.join(', ')})` });
-          if (reply) await say(reply);
           setAssistantState('processing');
           data = await ask({ event: 'action_failed', failed });
           continue;

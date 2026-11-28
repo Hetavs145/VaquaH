@@ -87,7 +87,7 @@ const callModel = async (p, model, messages, { json, maxTokens, temperature }) =
       ...(json ? { response_format: { type: 'json_object' } } : {}),
     }),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 400)}`);
   const data = await res.json();
   const content = data.choices?.[0]?.message?.content;
   if (!content) throw new Error('empty response');
@@ -95,7 +95,25 @@ const callModel = async (p, model, messages, { json, maxTokens, temperature }) =
 };
 
 /** OpenAI-style chat completion with provider/model fallback. Returns the content string. */
-export const chatComplete = async (messages, { json = false, maxTokens = 500, temperature = 0.4 } = {}) => {
+export const chatComplete = async (messages, opts = {}) => {
+  try {
+    return await chatCompleteOnce(messages, opts);
+  } catch (e) {
+    // Every model was rate-limited per minute (e.g. Groq's free tokens-per-minute quota).
+    // Groq says when the quota frees up ("try again in 4.2s"): wait that long once, then retry.
+    const waits = [...String(e.message).matchAll(/try again in (?:(\d+)m)?([\d.]+)s/gi)]
+      .map((m) => (Number(m[1] || 0) * 60 + Number(m[2])) * 1000);
+    const wait = waits.length ? Math.min(...waits) : 0;
+    if (/HTTP 429/.test(e.message) && wait > 0 && wait <= 8000) {
+      console.warn(`[LLM] all models rate-limited; retrying in ${Math.round(wait)}ms`);
+      await new Promise((r) => setTimeout(r, wait + 250));
+      return chatCompleteOnce(messages, opts);
+    }
+    throw e;
+  }
+};
+
+const chatCompleteOnce = async (messages, { json = false, maxTokens = 500, temperature = 0.4 } = {}) => {
   const errors = [];
   for (const p of providers()) {
     if (!p.key) continue;
