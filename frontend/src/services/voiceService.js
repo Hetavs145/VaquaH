@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import api from './api';
 import { createMicVad } from './voice/micVad';
 import { transcribe, onSttStatus } from './voice/stt';
-import { collectPageElements, executeActions } from './voice/pageActions';
+import { collectPageContext, executeActions, waitForPageToSettle } from './voice/pageActions';
 import { setInputLevel, setOutputLevel } from './voice/levels';
 
 // ---------------------------------------------------------------------------
@@ -196,29 +196,65 @@ export const useVoiceRecognition = () => {
       setLastTranscript(text);
       setConversation((c) => [...c, { role: 'user', content: text }]);
 
-      const { user: u, pathname, sessionId } = latest.current;
-      const { data } = await api.post('/voice/agent', {
-        message: text,
-        history: historyRef.current.slice(-8),
-        page: pathname,
-        pageElements: collectPageElements(),
-        sessionId,
-        user: u ? { id: u.uid, name: u.name || u.displayName, email: u.email } : null,
-      }, { timeout: 30000 });
+      // Ask the agent. After it acts (e.g. opens the booking form) it can ask to
+      // look at the updated page ("observe") so it can continue, e.g. ask the first question.
+      const ask = async (payload) => {
+        const ctx = collectPageContext();
+        const { user: u, sessionId } = latest.current;
+        const now = new Date();
+        const { data } = await api.post('/voice/agent', {
+          ...payload,
+          history: historyRef.current.slice(-16),
+          page: window.location.pathname + window.location.search,
+          pageElements: ctx.elements,
+          formFields: ctx.form,
+          dialog: ctx.dialog,
+          today: `${now.toLocaleDateString('en-CA')} (${now.toLocaleDateString('en-US', { weekday: 'long' })})`,
+          sessionId,
+          user: u ? { id: u.uid, name: u.name || u.displayName, email: u.email } : null,
+        }, { timeout: 30000 });
+        return data || {};
+      };
 
-      const reply = data?.reply || '';
-      const actions = data?.actions || [];
-      historyRef.current.push({ role: 'user', content: text }, { role: 'assistant', content: reply });
-      setLastResponse(reply);
-      setConversation((c) => [...c, { role: 'assistant', content: reply, actions }]);
+      historyRef.current.push({ role: 'user', content: text });
+      let data = await ask({ message: text });
 
-      const { closeRequested, failed } = await executeActions(actions, { navigate: latest.current.navigate });
-      if (failed.length) {
-        await say("Sorry, I couldn't do that on this page. You may need to do it yourself.");
-      } else {
-        await say(reply);
+      for (let step = 0; step < 4; step++) {
+        const reply = data.reply || '';
+        const actions = data.actions || [];
+        const did = actions.length
+          ? ` [actions: ${actions.map((a) => [a.type, a.path || a.query || a.text || a.field, a.value].filter(Boolean).join(' ')).join('; ')}]`
+          : '';
+        historyRef.current.push({ role: 'assistant', content: reply + did });
+        setLastResponse(reply);
+        if (reply || actions.length) setConversation((c) => [...c, { role: 'assistant', content: reply, actions }]);
+
+        const { closeRequested, handoff, failed } = await executeActions(actions, { navigate: latest.current.navigate });
+
+        if (handoff) {
+          // Payment gateway is open: hand over to the user and stay out of the way.
+          await say(reply || 'Opening the secure payment page. Please complete your payment there.');
+          closeAssistant();
+          return;
+        }
+        if (failed.length) {
+          historyRef.current.push({ role: 'user', content: `(System: these actions failed: ${failed.join(', ')})` });
+          if (reply) await say(reply);
+          setAssistantState('processing');
+          data = await ask({ event: 'action_failed', failed });
+          continue;
+        }
+        if (reply) await say(reply);
+        if (closeRequested) { closeAssistant(); return; }
+        // Look at the page again after acting, unless the agent is now waiting for the user's answer.
+        const changedPage = actions.some((a) => ['navigate', 'search', 'click', 'back'].includes(a.type));
+        if (!data.observe && !(changedPage && !/\?\s*$/.test(reply))) break;
+
+        micRef.current?.pause();
+        setAssistantState('processing');
+        await waitForPageToSettle(); // let data load / the dialog render
+        data = await ask({ event: 'page_updated' });
       }
-      if (closeRequested) closeAssistant();
     } catch (e) {
       console.error('[Assistant] turn failed', e);
       const msg = e?.response

@@ -106,6 +106,11 @@ export const chatComplete = async (messages, { json = false, maxTokens = 500, te
       try {
         return await callModel(p, model, messages, { json, maxTokens, temperature });
       } catch (e) {
+        // Free tiers are often briefly rate-limited: wait a moment and retry once.
+        if (/HTTP 429/.test(e.message)) {
+          await new Promise((r) => setTimeout(r, 1200));
+          try { return await callModel(p, model, messages, { json, maxTokens, temperature }); } catch { /* fall through */ }
+        }
         if (/HTTP 404|model_not_found|does not exist|decommissioned/i.test(e.message)) missingModel = true;
         errors.push(`${p.name}/${model}: ${e.message}`);
         console.warn(`[LLM] ${p.name}/${model} failed: ${e.message}`);
