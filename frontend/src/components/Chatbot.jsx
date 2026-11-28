@@ -108,6 +108,9 @@ const Chatbot = () => {
 
     if (isAuthPage) return null;
 
+    // The chat assistant is for signed-in users only
+    if (!user) return null;
+
     return (
         <>
             {/* Floating Toggle Button */}

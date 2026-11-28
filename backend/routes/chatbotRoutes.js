@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { retrieveContext, generateResponse } from '../services/ragService.js';
 import { logTurn } from '../services/conversationLog.js';
+import { requireUser, perUserLimit } from '../middleware/userAuth.js';
 
 const router = Router();
 
@@ -15,11 +16,13 @@ const GREETING_RESPONSES = [
     "Greetings! ❄️ Ready to help you with all things AC. Ask away!"
 ];
 
-router.post('/', async (req, res) => {
+// The chat assistant is for signed-in users only (also protects the free AI quotas)
+router.post('/', requireUser, perUserLimit({ max: 30, name: 'chat messages' }), async (req, res) => {
     // Log every reply sent from this route to Firestore (non-blocking)
     const originalJson = res.json.bind(res);
     res.json = (body) => {
-        const { message, user, sessionId } = req.body || {};
+        const { message, sessionId } = req.body || {};
+        const user = { id: req.user.uid, email: req.user.email || null, name: req.body?.user?.name || req.user.name || null };
         if (message && body?.response) {
             logTurn({
                 sessionId,

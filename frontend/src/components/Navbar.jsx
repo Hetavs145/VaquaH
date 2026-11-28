@@ -23,10 +23,6 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  if (user) {
-    console.log("Navbar User:", user);
-  }
-
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
@@ -97,22 +93,27 @@ const Navbar = () => {
               Contact
             </NavLink>
 
-            {/* Assistant Controls */}
-            <button
-              onClick={openAssistant}
-              className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isListening ? 'text-vaquah-blue bg-blue-50 animate-pulse' : 'text-gray-600'}`}
-              title="Voice Assistant"
-            >
-              <Mic size={20} />
-            </button>
+            {/* Assistant Controls (signed-in users only) */}
+            {user && (
+              <>
+                <button
+                  onClick={openAssistant}
+                  className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isListening ? 'text-vaquah-blue bg-blue-50 animate-pulse' : 'text-gray-600'}`}
+                  title="Voice Assistant"
+                >
+                  <Mic size={20} />
+                </button>
 
-            <button
-              onClick={toggleGestureMode}
-              className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isGestureModeEnabled ? 'text-green-500 bg-green-50' : 'text-gray-600'}`}
-              title="Enable Gestures"
-            >
-              <Hand size={20} />
-            </button>
+                <button
+                  onClick={toggleGestureMode}
+                  className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isGestureModeEnabled ? 'text-green-500 bg-green-50' : 'text-gray-600'}`}
+                  title={isGestureModeEnabled ? 'Turn off Air Click' : 'Air Click'}
+                  aria-label="Air Click"
+                >
+                  <Hand size={20} />
+                </button>
+              </>
+            )}
 
             {user && (
               <Link to="/cart" className="relative p-2">
@@ -146,7 +147,7 @@ const Navbar = () => {
 
                   <DropdownMenuItem onClick={() => navigate('/guide')} className="cursor-pointer hover:bg-blue-50 hover:text-vaquah-blue focus:bg-blue-50 focus:text-vaquah-blue rounded-lg px-3 py-2.5 transition-colors duration-200 mb-1">
                     <BookOpen className="h-4 w-4 mr-2.5" />
-                    <span>Voice & Gesture Guide</span>
+                    <span>Voice & Air Click Guide</span>
                   </DropdownMenuItem>
 
                   {user.isAdmin && (
@@ -270,21 +271,25 @@ const Navbar = () => {
               Contact
             </NavLink>
 
-            <button
-              onClick={openAssistant}
-              className={`flex items-center w-full text-left py-2 px-4 ${isListening ? 'text-vaquah-blue bg-blue-50' : 'text-gray-600'} hover:bg-vaquah-light-blue`}
-            >
-              <Mic size={18} className="mr-2" />
-              Voice Assistant
-            </button>
+            {user && (
+              <>
+                <button
+                  onClick={openAssistant}
+                  className={`flex items-center w-full text-left py-2 px-4 ${isListening ? 'text-vaquah-blue bg-blue-50' : 'text-gray-600'} hover:bg-vaquah-light-blue`}
+                >
+                  <Mic size={18} className="mr-2" />
+                  Voice Assistant
+                </button>
 
-            <button
-              onClick={toggleGestureMode}
-              className={`flex items-center w-full text-left py-2 px-4 ${isGestureModeEnabled ? 'text-green-500 bg-green-50' : 'text-gray-600'} hover:bg-vaquah-light-blue`}
-            >
-              <Hand size={18} className="mr-2" />
-              {isGestureModeEnabled ? 'Disable Gestures' : 'Enable Gestures'}
-            </button>
+                <button
+                  onClick={toggleGestureMode}
+                  className={`flex items-center w-full text-left py-2 px-4 ${isGestureModeEnabled ? 'text-green-500 bg-green-50' : 'text-gray-600'} hover:bg-vaquah-light-blue`}
+                >
+                  <Hand size={18} className="mr-2" />
+                  {isGestureModeEnabled ? 'Turn off Air Click' : 'Air Click'}
+                </button>
+              </>
+            )}
 
             {user ? (
               <>

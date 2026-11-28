@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 
 const AssistantContext = createContext();
 
@@ -36,6 +37,7 @@ export const AssistantProvider = ({ children }) => {
     };
 
     const openAssistant = () => {
+        if (!signedIn) return;
         setSessionId(`voice_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
         setConversation([]);
         setLastTranscript('');
@@ -57,8 +59,22 @@ export const AssistantProvider = ({ children }) => {
     };
 
     const toggleGestureMode = () => {
+        if (!signedIn) return; // Air Click is for signed-in users only
         setIsGestureModeEnabled(prev => !prev);
     };
+
+    // Voice, Air Click and the wake word are for signed-in users only:
+    // signing out closes everything.
+    const { user } = useAuth() || {};
+    const signedIn = !!user;
+    useEffect(() => {
+        if (!signedIn) {
+            setIsAssistantOpen(false);
+            setIsListening(false);
+            setIsGestureModeEnabled(false);
+            setAssistantState('idle');
+        }
+    }, [signedIn]);
 
     const value = {
         isAssistantOpen,
@@ -66,7 +82,7 @@ export const AssistantProvider = ({ children }) => {
         closeAssistant,
         isListening,
         setIsListening,
-        isWakeWordListening,
+        isWakeWordListening: isWakeWordListening && signedIn,
         setIsWakeWordListening,
         isGestureModeEnabled,
         toggleGestureMode,

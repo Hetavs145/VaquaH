@@ -38,7 +38,7 @@ const VoiceOrb = ({ state = 'idle', size = 132 }) => {
       let spin;
       if (s === 'listening') { target = levels.input * 1.6; spin = 0.6; }
       else if (s === 'speaking') { target = levels.output * 1.2; spin = 0.9; }
-      else if (s === 'processing') { target = 0.18 + 0.08 * Math.sin(t * 6); spin = 2.6; }
+      else if (s === 'processing' || s === 'acting') { target = 0.18 + 0.08 * Math.sin(t * 6); spin = 2.6; }
       else if (s === 'connecting') { target = 0.12 + 0.12 * Math.sin(t * 2.4); spin = 0.5; }
       else { target = 0.05 + 0.04 * Math.sin(t * 1.6); spin = 0.25; } // idle / paused / error
       target = Math.min(1, Math.max(0, target));

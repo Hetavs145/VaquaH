@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { auth } from '@/lib/firebase';
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || (
   typeof window !== 'undefined' && /localhost|127\.0\.0\.1/.test(window.location.host)
@@ -14,12 +15,15 @@ const api = axios.create({
   },
 });
 
-// Add a request interceptor to add auth token
+// Add a request interceptor to add auth token: the signed-in user's Firebase ID token
+// (the backend verifies it), falling back to a legacy stored token.
 api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('userToken');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+  async (config) => {
+    if (!config.headers.Authorization) {
+      let token = null;
+      try { token = await auth.currentUser?.getIdToken(); } catch { /* signed out / offline */ }
+      if (!token) token = localStorage.getItem('userToken');
+      if (token) config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },

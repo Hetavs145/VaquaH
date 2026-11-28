@@ -16,6 +16,8 @@ export const transcribeAudio = async (buffer, mimetype = 'audio/wav') => {
     file,
     model: process.env.GROQ_STT_MODEL || 'whisper-large-v3-turbo',
     language: 'en',
+    // Vocabulary hint so Whisper writes our brand and service names correctly
+    prompt: 'VaquaH, AC, split AC, window AC, gas refilling, jet service, foam service, AMC, Daikin, Mumbai',
     response_format: 'json',
   });
   return transcription.text || '';
