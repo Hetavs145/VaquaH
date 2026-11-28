@@ -110,7 +110,10 @@ service cloud.firestore {
 
     // Offers/Discounts collection
     match /offers/{docId} {
-      allow read: if true; // public can read available offers
+      // Only public offers can be read by visitors. Hidden codes are checked by the backend
+      // (/api/offers/validate, Admin SDK) and are readable by admins only. Client queries must
+      // filter on isHidden == false (the cart does).
+      allow read: if resource.data.isHidden == false || (isSignedIn() && isAdminCombined());
       allow write: if isSignedIn() && isAdminCombined(); // only admins can manage
     }
 

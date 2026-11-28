@@ -55,16 +55,16 @@ const Services = () => {
 
   const whyChooseUs = [
     {
-      title: 'Certified Technicians',
-      description: 'All our technicians are fully certified and receive regular training.'
+      title: 'Trained Technicians',
+      description: 'Experienced technicians who work on all major AC brands.'
     },
     {
       title: 'Genuine Spare Parts',
       description: 'We use only genuine spare parts with proper warranty.'
     },
     {
-      title: '90-Day Service Warranty',
-      description: 'All our repair work comes with a 90-day service warranty.'
+      title: '30-Day Service Warranty',
+      description: 'All our repair and installation work comes with a 30-day service warranty.'
     },
     {
       title: 'Transparent Pricing',

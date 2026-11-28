@@ -12,6 +12,8 @@ import voiceRoutes from './routes/voiceRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 
 const app = express();
+// Behind Vercel's proxy: req.ip = the visitor's address (Vercel sets X-Forwarded-For itself), used by per-IP limits
+app.set('trust proxy', true);
 
 const corsOrigins = [
   'http://localhost:3000',
@@ -22,13 +24,19 @@ const corsOrigins = [
   'http://127.0.0.1:8080',
   'http://localhost:8081',
   'http://127.0.0.1:8081',
+  'https://www.vaquah.in',
+  'https://vaquah.in',
+  'https://vaqua-h-frontend.vercel.app',
+  ...String(process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
 ];
+// Vercel preview deployments of the frontend project
+const PREVIEW_ORIGIN = /^https:\/\/vaqua-h-frontend-[a-z0-9-]+-hetavs-projects-846b5c6c\.vercel\.app$/;
+const isAllowedOrigin = (origin) => corsOrigins.includes(origin) || PREVIEW_ORIGIN.test(origin);
 
 const corsOptions = {
-  origin: (origin, cb) => {
-    if (!origin || corsOrigins.includes(origin)) return cb(null, true);
-    return cb(null, true); // dev-friendly
-  },
+  // Only our own sites may call the API from a browser. Requests without an Origin header
+  // (Razorpay webhooks, server-to-server, curl) aren't affected by CORS.
+  origin: (origin, cb) => cb(null, !origin || isAllowedOrigin(origin)),
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: false,
