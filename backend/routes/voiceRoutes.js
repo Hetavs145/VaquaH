@@ -57,33 +57,33 @@ router.post('/stt', upload.single('audio'), async (req, res) => {
 // POST /api/voice/agent — Voice agent: answers + returns website actions to execute
 router.post('/agent', async (req, res) => {
   try {
-    const { message, history, page, pageElements, user, sessionId } = req.body || {};
-    if (!message || typeof message !== 'string' || !message.trim()) {
+    const { message, event, history, page, pageElements, formFields, dialog, today, user, sessionId } = req.body || {};
+    const hasMessage = typeof message === 'string' && message.trim();
+    if (!hasMessage && !['page_updated', 'action_failed'].includes(event)) {
       return res.status(400).json({ message: 'message is required' });
     }
-    if (message.length > 2000) {
+    if (hasMessage && message.length > 2000) {
       return res.status(400).json({ message: 'message must be under 2000 characters' });
     }
+    const strList = (v, n, len) => (Array.isArray(v) ? v.filter((e) => typeof e === 'string').slice(0, n).map((e) => e.slice(0, len)) : []);
 
     const result = await runAgent({
-      message: message.trim(),
+      message: hasMessage ? message.trim() : '',
+      event: hasMessage ? undefined : event,
       history,
       page: typeof page === 'string' ? page.slice(0, 200) : '/',
-      pageElements: Array.isArray(pageElements) ? pageElements.filter(e => typeof e === 'string').map(e => e.slice(0, 80)) : [],
+      pageElements: strList(pageElements, 80, 140),
+      formFields: strList(formFields, 40, 300),
+      dialog: typeof dialog === 'string' ? dialog.slice(0, 80) : null,
+      today: typeof today === 'string' ? today.slice(0, 40) : undefined,
       user,
     });
 
     // Log asynchronously; don't make the user wait on Firestore
-    logTurn({
-      sessionId,
-      channel: 'voice',
-      user,
-      page,
-      messages: [
-        { role: 'user', content: message.trim() },
-        { role: 'assistant', content: result.reply, actions: result.actions },
-      ],
-    });
+    const turn = [];
+    if (hasMessage) turn.push({ role: 'user', content: message.trim() });
+    if (result.reply || result.actions.length) turn.push({ role: 'assistant', content: result.reply, actions: result.actions });
+    logTurn({ sessionId, channel: 'voice', user, page, messages: turn });
 
     res.json(result);
   } catch (error) {
