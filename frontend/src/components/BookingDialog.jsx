@@ -37,8 +37,8 @@ const BookingDialog = ({ service, open, onOpenChange }) => {
         if (user && open) {
             setFormData(prev => ({
                 ...prev,
-                firstName: user.displayName?.split(' ')[0] || '',
-                lastName: user.displayName?.split(' ')[1] || '',
+                firstName: (user.displayName || user.name || '').split(' ')[0] || '',
+                lastName: (user.displayName || user.name || '').split(' ').slice(1).join(' ') || '',
                 email: user.email || ''
             }));
         }
@@ -146,11 +146,13 @@ const BookingDialog = ({ service, open, onOpenChange }) => {
         setSubmitting(false);
     };
 
-    const getMinDate = () => new Date().toISOString().split('T')[0];
+    // Local date (toISOString is UTC: before 05:30 IST it would allow yesterday)
+    const localDate = (d) => d.toLocaleDateString('en-CA');
+    const getMinDate = () => localDate(new Date());
     const getMaxDate = () => {
         const d = new Date();
         d.setMonth(d.getMonth() + 1);
-        return d.toISOString().split('T')[0];
+        return localDate(d);
     };
 
     return (

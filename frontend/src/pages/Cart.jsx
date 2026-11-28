@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import api from '@/services/api';
+import { getDiscountAmount } from '@/utils/pricing';
 import { Tag, X, Heart, ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 
@@ -52,22 +53,19 @@ const Cart = () => {
   const appointmentItems = cartItems.filter(item => item.type === 'appointment');
 
   const productSubtotal = productItems.reduce((total, item) => total + (item.price * item.qty), 0);
-  const visitingChargesTotal = appointmentItems.reduce((total, item) => total + (item.price * item.qty), 0);
+  const visitingChargesTotal = appointmentItems.reduce((total, item) => total + Number(item.price), 0);
 
   // Discount applies only to products; recompute from the percentage so it follows cart changes
-  const discountAmount = discount?.percent
-    ? (productSubtotal * Number(discount.percent)) / 100
-    : (discount?.amount || 0);
+  const discountAmount = getDiscountAmount(discount, productSubtotal);
   // Ensure discount doesn't exceed product subtotal
   const actualDiscount = Math.min(discountAmount, productSubtotal);
 
   const productTotalAfterDiscount = Math.max(0, productSubtotal - actualDiscount);
 
   const calculateShipping = () => {
+    if (productItems.length === 0) return 0; // no shipping for service-only carts (express included)
     if (shippingMethod === 'express') return 150;
     // Standard: Free above 999 on the POST-DISCOUNT PRODUCT amount
-    // If no products, shipping logic might depend on business rule. Assuming standard logic applies to physical goods.
-    if (productItems.length === 0) return 0;
     return productTotalAfterDiscount > 999 ? 0 : 50;
   };
 
@@ -108,7 +106,8 @@ const Cart = () => {
       applyDiscount({
         code: offer.code,
         amount: discountVal,
-        percent: offer.discountPercent
+        percent: Number(offer.discountPercent) || 0,
+        minOrderValue: Number(offer.minOrderValue) || 0,
       });
 
       toast({
@@ -174,6 +173,9 @@ const Cart = () => {
                 <div className="flex-1 text-center sm:text-left">
                   <h3 className="font-semibold">{item.name}</h3>
                   <p className="text-gray-600">₹{item.price}</p>
+                  {item.type === 'appointment' ? (
+                    <p className="text-xs text-gray-500 mt-2">Service visit · {item.serviceDetails?.date} {item.serviceDetails?.time}</p>
+                  ) : (
                   <div className="flex items-center justify-center sm:justify-start gap-2 mt-2">
                     <label className="text-sm">Qty:</label>
                     <Select
@@ -192,6 +194,7 @@ const Cart = () => {
                       </SelectContent>
                     </Select>
                   </div>
+                  )}
                 </div>
                 <button
                   onClick={() => removeFromCart(item._id)}
@@ -281,6 +284,11 @@ const Cart = () => {
                 </div>
 
                 {/* Applied Discount Display */}
+                {discount.code && actualDiscount === 0 && productSubtotal > 0 && (
+                  <p className="text-xs text-amber-600 mt-1">
+                    {discount.code} needs a product subtotal of at least ₹{discount.minOrderValue || 0} — add more to use it.
+                  </p>
+                )}
                 {discount.code && (
                   <div className="bg-green-50 border border-green-200 rounded p-3 flex justify-between items-center text-sm text-green-700">
                     <div className="flex items-center gap-2">

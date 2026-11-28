@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useReducer } from 'react';
+import React, { createContext, useContext, useReducer, useRef } from 'react';
+import { useAuth } from './AuthContext';
 
 const initialState = {
   cartItems: localStorage.getItem('cartItems')
@@ -8,11 +9,11 @@ const initialState = {
     ? JSON.parse(localStorage.getItem('shippingAddress') || 'null')
     : null,
   paymentMethod: localStorage.getItem('paymentMethod') || null,
-  discount: {
-    code: null,
-    amount: 0,
-    percent: 0
-  },
+  // Persisted so a reload on checkout doesn't silently drop the coupon
+  discount: (() => {
+    try { return JSON.parse(localStorage.getItem('cartDiscount')) || { code: null, amount: 0, percent: 0 }; }
+    catch { return { code: null, amount: 0, percent: 0 }; }
+  })(),
   wishlist: localStorage.getItem('wishlist')
     ? JSON.parse(localStorage.getItem('wishlist') || '[]')
     : []
@@ -25,19 +26,23 @@ const cartReducer = (state, action) => {
         (item) => item._id === action.payload._id
       );
 
+      const isAppointment = action.payload.type === 'appointment';
+      const payload = isAppointment ? { ...action.payload, qty: 1 } : action.payload;
       if (existItem) {
         return {
           ...state,
           cartItems: state.cartItems.map((item) =>
-            item._id === existItem._id ? action.payload : item
+            item._id === existItem._id
+              // products: add to the existing quantity (max 5); bookings: replace with the new details
+              ? (isAppointment ? payload : { ...item, ...payload, qty: Math.min((Number(item.qty) || 0) + (Number(payload.qty) || 1), 5) })
+              : item
           ),
         };
-      } else {
-        return {
-          ...state,
-          cartItems: [...state.cartItems, action.payload],
-        };
       }
+      return {
+        ...state,
+        cartItems: [...state.cartItems, payload],
+      };
     }
     case 'REMOVE_FROM_CART':
       return {
@@ -49,7 +54,7 @@ const cartReducer = (state, action) => {
         ...state,
         cartItems: state.cartItems.map((item) =>
           item._id === action.payload.id
-            ? { ...item, qty: action.payload.qty }
+            ? { ...item, qty: item.type === 'appointment' ? 1 : action.payload.qty }
             : item
         ),
       };
@@ -119,6 +124,30 @@ export const CartProvider = ({ children }) => {
     }
   }, [state.paymentMethod]);
 
+  // Persist the applied coupon
+  React.useEffect(() => {
+    try { localStorage.setItem('cartDiscount', JSON.stringify(state.discount)); } catch { /* ignore */ }
+  }, [state.discount]);
+
+  // The cart lives in this browser: clear it when the user logs out, or when a different
+  // account signs in, so nobody inherits someone else's cart (bookings hold their address/phone).
+  const { user } = useAuth() || {};
+  const prevUid = useRef(undefined);
+  React.useEffect(() => {
+    const uid = user?.uid || null;
+    let owner = null;
+    try { owner = localStorage.getItem('cartOwner'); } catch { /* ignore */ }
+    if (uid) {
+      if (owner && owner !== uid) dispatch({ type: 'CLEAR_CART' });
+      try { localStorage.setItem('cartOwner', uid); } catch { /* ignore */ }
+    } else if (prevUid.current) {
+      // was signed in a moment ago -> logged out
+      dispatch({ type: 'CLEAR_CART' });
+      try { localStorage.removeItem('cartOwner'); } catch { /* ignore */ }
+    }
+    prevUid.current = uid;
+  }, [user?.uid]);
+
   // Persist wishlist whenever it changes
   React.useEffect(() => {
     localStorage.setItem('wishlist', JSON.stringify(state.wishlist));
@@ -162,6 +191,7 @@ export const CartProvider = ({ children }) => {
   const clearCart = () => {
     dispatch({ type: 'CLEAR_CART' });
     localStorage.removeItem('cartItems');
+    localStorage.removeItem('cartDiscount');
   };
 
   const applyDiscount = (discountData) => {
