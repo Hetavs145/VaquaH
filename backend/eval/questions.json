@@ -153,7 +153,11 @@
       },
       "answer": {
         "mustInclude": [
-          "@vaquah"
+          "help"
+        ],
+        "mustNotInclude": [
+          "@vaquah",
+          "9999"
         ]
       }
     },
@@ -195,12 +199,12 @@
       "q": "connect to customer service",
       "answer": {
         "mustInclude": [
-          "@vaquah",
-          "Monday"
+          "help"
         ],
         "mustNotInclude": [
-          "sources",
-          "Book a service"
+          "@vaquah",
+          "9999",
+          "sources"
         ]
       }
     }

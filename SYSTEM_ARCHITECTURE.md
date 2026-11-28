@@ -63,9 +63,11 @@ Chatbot.jsx ──POST /api/chat {messages, sessionId}  (Accept: text/event-stre
                requireUser → perUserLimit(30/min)
                kb/answer.js
                  1. fast reply for greetings/thanks (no LLM)
+                    customer-care rule: requests for a person/phone/email get an "I can help here"
+                    reply until the 5th such request in the chat, then phone, email and hours
                  2. LRU cache (100 entries) for repeated questions
                  3. kb/retrieve.js: keyword (IDF) ranking, optional semantic ranking, fused (RRF), top 6
-                    + pinned contact chunks for "how do I reach you" questions
+                    (contact-page chunks are removed from the prompt until the customer qualifies)
                  4. kb/prompt.js: answer only from numbered sources, end with [[sources: n]] or [[unanswered]]
                  5. lib/llm.js chatStream → tokens streamed as SSE "token" events
                  6. "done" event: {message, sources, actions, unanswered}
@@ -75,7 +77,8 @@ Chatbot.jsx ──POST /api/chat {messages, sessionId}  (Accept: text/event-stre
 - **Knowledge index**: `backend/data/index.json`, loaded once per server instance (`kb/store.js`). It is a static JSON import so Vercel bundles it with the function.
 - **Retrieval**: keyword search by default. Set `KB_RUNTIME_EMBEDDINGS=1` to also embed the question at runtime with `all-MiniLM-L6-v2` (`@xenova/transformers`); the index always carries int8 vectors built at build time, so no rebuild is needed to switch it on.
 - **Responses**: SSE with a 15 s heartbeat. Clients that do not send `Accept: text/event-stream` get JSON. Errors are reported as `busy` (all models rate-limited) or `failed`.
-- **Action chips**: links to Services, Products, Dashboard, Contact, and Call/Email using the phone and email found in the index (`meta.contact`).
+- **Action chips**: links to Services, Products and Dashboard. Call/Email chips (phone and email from `meta.contact`) and Contact appear only after escalation.
+- **Customer-care escalation** (`kb/intents.js`, `ESCALATE_AFTER = 5`): the business wants customers kept in the AI chat. A message asking for a person, customer care, a phone number or an email counts as a contact request. Requests 1–4 in a chat get a holding reply that offers to solve the problem and links to My orders / Book a service; the AI prompt then contains no contact details and tells the model not to share any. The 5th request gets the phone, email, hours and Call/Email/Contact actions. The Contact page and footer always show contact details.
 - **Status**: `GET /api/chat/status` returns chunk count, build time and source freshness (no auth).
 - **Frontend**: history per account in `localStorage` for 30 days, history panel, new chat, stop, retry, resume after reload (the question is saved before the answer arrives), source chips and action buttons. Hidden for signed-out users and on `/login` and `/register`.
 - **Legacy path**: `POST /api/chat` with `{message}` (no `messages` array) still runs the older `services/ragService.js` flow. The current frontend does not use it.
@@ -120,9 +123,14 @@ AssistantOverlay / VoiceOrb (signed-in users only)
 - Forms (booking, checkout, contact) are filled one question at a time. The agent clicks the Pay button, which opens Razorpay, and stops there; it never asks for card, UPI or OTP details.
 - While a dialog is open, the assistant panel docks beside it so the user can see both.
 - If no LLM is reachable, a keyword fallback still handles basic navigation.
-- Pronunciation of brand words in speech: `VAQUAH_PRONUNCIATION` or `TTS_PRONUNCIATIONS` (JSON map).
+- Pronunciation of brand words in speech: "VaquaH" is spoken as "Vay-kwah" (two syllables, stress on the first, taken from the owner's recording). Override with `VAQUAH_PRONUNCIATION` or `TTS_PRONUNCIATIONS` (JSON map) on the server; the browser fallback voice uses the same respelling (`services/voiceService.js`).
 - Knowledge for voice answers comes from `services/ragService.js` (a hard-coded context plus `marketingAssets/services`), not from the chat index.
-- Air Click (`components/assistant/GestureController.jsx`) loads MediaPipe Hands from a CDN and runs entirely in the browser.
+- Air Click (`components/assistant/GestureController.jsx`, `gestureMath.js`, `gestureDom.js`) loads MediaPipe Hands `@0.4.1675469240` (pinned) from jsDelivr and runs entirely in the browser; the camera frame never leaves the device.
+  - Point: index fingertip, One Euro filter, central 60% of the frame mapped to the screen (mirrored).
+  - Pinch to click: thumb–index distance divided by hand size, press below 0.28 / release above 0.42, 70 ms hold, 450 ms cooldown; the aim freezes at pinch start and snaps to the nearest interactive element within 24 px. Hovered targets get a cool-blue outline.
+  - Two fingers up (index + middle) to scroll: speed grows with distance from the start point, with a dead zone.
+  - Swipe an open hand or fist sideways: back / forward (1.2 s cooldown).
+  - Pauses and releases the camera when the tab is hidden; first-time gesture guide, status chip, and clear errors for blocked/missing camera or CDN failure, each with Try again.
 - Optional wake word "VaquaH" uses the browser's speech recognition where available.
 - All voice endpoints except `llm-status` and `voices` require sign-in and are rate-limited to 40 requests per minute per user.
 

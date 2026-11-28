@@ -132,3 +132,17 @@ Fields: `retrieval.anyUrl` / `anyTitle` (regex lists), `answer.mustInclude` (reg
 ## Change the service area
 
 Edit both `frontend/src/lib/serviceAreas.js` and `backend/lib/serviceAreas.js` (they must match). See [PRODUCTION_CHECKLIST.md](PRODUCTION_CHECKLIST.md#service-area).
+
+## Rebuild the brand kit
+
+Everything in `brand/vaquah-logo-kit/` is generated; edit `build.py`, not the outputs.
+
+```bash
+cd brand/vaquah-logo-kit && pip install shapely fonttools uharfbuzz pillow && python3 build.py
+```
+
+It downloads the fonts into a git-ignored `fonts/` folder and renders PNGs and the PDF with Playwright. Copy changed web icons into `frontend/public/` (and `frontend/public/brand/`) and bump the `?v=` query in `frontend/index.html`.
+
+## Change the customer-care rule
+
+`ESCALATE_AFTER` in `backend/kb/intents.js` sets how many requests for a person the chat waits for before showing the phone and email (currently 5). The holding replies are the `HOLD` list in the same file. Update `backend/eval/questions.json` if you change the behaviour.

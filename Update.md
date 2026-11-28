@@ -2,7 +2,22 @@
 
 Newest first. Dates are when the change reached `main` (or the working tree, for unreleased changes).
 
-## Unreleased (28 Nov 2026)
+## Unreleased (29 Nov 2026)
+
+**Brand and design**
+- Calm Home redesign: warm paper, ink and Cool (#0A7EA8) colours, Newsreader headlines with Inter text, ink pill buttons; new navbar, footer, home page, shared page header, restyled legal, services and dashboard pages.
+- Louvre logo kit and Vane assistant kit (`brand/vaquah-logo-kit/`), installed as favicons, app icons, manifest, social image, and the chat/voice assistant icon.
+- Reviews show only real written reviews, each once.
+
+**Assistant**
+- Chat keeps customers in the AI conversation; customer-care phone and email appear only after 5 requests for a person in the same chat (`ESCALATE_AFTER`). The chat never mentions "sources" and no longer shows the knowledge date.
+- "VaquaH" is spoken as "Vay-kwah" by the server and browser voices.
+- Air Click rewritten: smoothed cursor, reliable pinch click with snapping and hover outline, two-finger scroll, robust swipe, pinned MediaPipe, gesture guide and error states.
+
+**Deploys**
+- Regenerated `backend/package-lock.json`, which was out of sync and made every Render deploy of VaquaH-Backend fail at `npm ci`.
+
+## 28 Nov 2026
 
 **Privacy and analytics**
 - Cookie consent banner and preferences (`CookieConsent.jsx`, `lib/consent.js`). Global Privacy Control / Do Not Track count as "reject". Footer has Cookie Policy and Cookie Settings links.

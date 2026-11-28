@@ -92,3 +92,9 @@ The site serves **Vadodara only** (state Gujarat, PIN prefixes 390 and 391).
 - [ ] Remove legacy files not used in production: `public_html/`, `functions/`, `backend/functions/`, `infra/`, `docker-compose.yml`, `docker.env.example`, `.env.template` (mentions MongoDB and port 5000), and the empty root files `vite` and `vaquah-cooling-service@0.0.0`.
 - [ ] Footer "Track Your Order" links to `/dashboard`; a `/track-order` page exists. Pick one.
 - [ ] Add `/cookie-policy` to `SITE_PAGES` in `backend/services/agentService.js` so the voice assistant can open it.
+
+## Hosting
+
+- [ ] Decide whether the Render service **VaquaH-Backend** is still needed (Vercel serves production). If yes, give it the same environment variables as Vercel and keep `backend/package-lock.json` in sync (see DEPLOYMENT.md, "Render"). If not, suspend it in the Render dashboard.
+- [ ] Review the customer-care rule (`ESCALATE_AFTER = 5` in `backend/kb/intents.js`) against consumer-protection expectations before launch; the Contact page and footer must keep showing a working phone and email.
+

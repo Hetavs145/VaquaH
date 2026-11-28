@@ -65,7 +65,8 @@ const speakWithBrowser = (text) =>
   new Promise((resolve) => {
     if (!('speechSynthesis' in window)) return resolve();
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    // say the brand name the way the owner does (same respelling as the server voice)
+    const u = new SpeechSynthesisUtterance(String(text).replace(/\bvaquah\b/gi, 'Vay-kwah'));
     const voices = window.speechSynthesis.getVoices();
     u.voice = voices.find((v) => /en-IN/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang)) || null;
     u.rate = 1.05;
