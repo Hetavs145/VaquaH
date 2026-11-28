@@ -302,10 +302,10 @@ const Dashboard = () => {
                             {notifications.map((notification) => (
                                 <div
                                     key={notification.id}
-                                    className="bg-white border-l-4 border-blue-500 shadow-sm rounded-r-lg p-4 flex items-center gap-4 animate-in slide-in-from-top-2 duration-300"
+                                    className="bg-white border-l-4 border-cool shadow-sm rounded-r-lg p-4 flex items-center gap-4 animate-in slide-in-from-top-2 duration-300"
                                 >
-                                    <div className="p-2 bg-blue-50 rounded-full">
-                                        <AlertCircle className="w-5 h-5 text-blue-600" />
+                                    <div className="p-2 bg-cool-tint rounded-full">
+                                        <AlertCircle className="w-5 h-5 text-cool-dark" />
                                     </div>
                                     <div>
                                         <p className="font-medium text-gray-900">Order Update</p>
@@ -318,15 +318,14 @@ const Dashboard = () => {
 
                     {user && (
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-                            <Card className="border-none shadow-md hover:shadow-xl transition-all duration-300 bg-gradient-to-br from-blue-500 to-blue-600 text-white overflow-hidden relative group">
-                                <div className="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -mr-10 -mt-10 blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
-                                <CardHeader className="flex flex-row items-center justify-between pb-2 relative z-10">
-                                    <CardTitle className="text-blue-100 font-medium text-sm uppercase tracking-wider">Profile</CardTitle>
-                                    <User className="h-5 w-5 text-blue-100" />
+                            <Card className="border-none shadow-md hover:shadow-xl transition-all duration-300 bg-ink text-white overflow-hidden relative group">
+                                                                <CardHeader className="flex flex-row items-center justify-between pb-2 relative z-10">
+                                    <CardTitle className="text-white/70 font-medium text-sm uppercase tracking-wider">Profile</CardTitle>
+                                    <User className="h-5 w-5 text-white/70" />
                                 </CardHeader>
                                 <CardContent className="relative z-10">
                                     <div className="text-2xl font-bold truncate">{user.name}</div>
-                                    <p className="text-blue-100 text-sm mt-1 truncate opacity-90">{user.email}</p>
+                                    <p className="text-white/70 text-sm mt-1 truncate">{user.email}</p>
                                 </CardContent>
                             </Card>
 
@@ -363,13 +362,13 @@ const Dashboard = () => {
                             <TabsList className="bg-white p-1 shadow-sm border rounded-xl w-full sm:w-auto inline-flex">
                                 <TabsTrigger
                                     value="appointments"
-                                    className="rounded-lg px-6 data-[state=active]:bg-blue-600 data-[state=active]:text-white transition-all"
+                                    className="rounded-lg px-6 data-[state=active]:bg-ink data-[state=active]:text-white transition-all"
                                 >
                                     Appointments
                                 </TabsTrigger>
                                 <TabsTrigger
                                     value="orders"
-                                    className="rounded-lg px-6 data-[state=active]:bg-blue-600 data-[state=active]:text-white transition-all"
+                                    className="rounded-lg px-6 data-[state=active]:bg-ink data-[state=active]:text-white transition-all"
                                 >
                                     Orders
                                 </TabsTrigger>
@@ -425,7 +424,7 @@ const Dashboard = () => {
                                 <CardContent className="p-0">
                                     {appointmentsLoading ? (
                                         <div className="flex justify-center py-12">
-                                            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600"></div>
+                                            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-cool"></div>
                                         </div>
                                     ) : filteredAppointments.length === 0 ? (
                                         <div className="text-center py-16 px-4">
@@ -434,7 +433,7 @@ const Dashboard = () => {
                                             </div>
                                             <h3 className="text-lg font-semibold text-gray-900">No appointments found</h3>
                                             <p className="text-gray-500 mt-2 mb-6 max-w-sm mx-auto">None in this time range.</p>
-                                            <Button onClick={() => navigate('/appointments/new')} className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-8 shadow-lg shadow-blue-200">
+                                            <Button onClick={() => navigate('/appointments/new')} className="bg-ink hover:bg-ink/85 text-white rounded-full px-8 shadow-lg shadow-blue-200">
                                                 Schedule Service
                                             </Button>
                                         </div>
@@ -475,7 +474,7 @@ const Dashboard = () => {
 
                                                     const statusStyles = {
                                                         completed: 'bg-green-100 text-green-700 border-green-200',
-                                                        confirmed: 'bg-blue-100 text-blue-700 border-blue-200',
+                                                        confirmed: 'bg-cool-tint text-cool-dark border-cool/30',
                                                         in_progress: 'bg-purple-100 text-purple-700 border-purple-200',
                                                         cancelled: 'bg-red-100 text-red-700 border-red-200',
                                                         rescheduled: 'bg-orange-100 text-orange-700 border-orange-200',
@@ -538,7 +537,7 @@ const Dashboard = () => {
                                                             {/* Actions */}
                                                             <div className="col-span-1 text-right">
                                                                 <a href="tel:+919999999999" className="inline-block">
-                                                                    <Button variant="outline" size="sm" className="text-blue-600 border-blue-200 hover:bg-blue-50 hover:text-blue-700 gap-2">
+                                                                    <Button variant="outline" size="sm" className="text-cool-dark border-cool/30 hover:bg-cool-tint hover:text-cool-dark gap-2">
                                                                         <Phone className="w-3 h-3" /> Contact
                                                                     </Button>
                                                                 </a>
@@ -561,7 +560,7 @@ const Dashboard = () => {
                                 <CardContent className="p-0">
                                     {ordersLoading ? (
                                         <div className="flex justify-center py-12">
-                                            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600"></div>
+                                            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-cool"></div>
                                         </div>
                                     ) : filteredOrders.length === 0 ? (
                                         <div className="text-center py-16 px-4">
@@ -570,7 +569,7 @@ const Dashboard = () => {
                                             </div>
                                             <h3 className="text-lg font-semibold text-gray-900">No orders found</h3>
                                             <p className="text-gray-500 mt-2 mb-6 max-w-sm mx-auto">None in this time range.</p>
-                                            <Button onClick={() => navigate('/products')} className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-8 shadow-lg shadow-blue-200">
+                                            <Button onClick={() => navigate('/products')} className="bg-ink hover:bg-ink/85 text-white rounded-full px-8 shadow-lg shadow-blue-200">
                                                 Start Shopping
                                             </Button>
                                         </div>
@@ -593,9 +592,9 @@ const Dashboard = () => {
                                                 const statusStyles = {
                                                     success: 'bg-green-100 text-green-700 border-green-200',
                                                     delivered: 'bg-green-100 text-green-700 border-green-200',
-                                                    paid: 'bg-blue-100 text-blue-700 border-blue-200',
-                                                    advance_paid: 'bg-blue-100 text-blue-700 border-blue-200',
-                                                    cod_pending: 'bg-blue-100 text-blue-700 border-blue-200',
+                                                    paid: 'bg-cool-tint text-cool-dark border-cool/30',
+                                                    advance_paid: 'bg-cool-tint text-cool-dark border-cool/30',
+                                                    cod_pending: 'bg-cool-tint text-cool-dark border-cool/30',
                                                     payment_verification_pending: 'bg-amber-100 text-amber-700 border-amber-200',
                                                     shipping: 'bg-purple-100 text-purple-700 border-purple-200',
                                                     out_for_delivery: 'bg-purple-100 text-purple-700 border-purple-200',

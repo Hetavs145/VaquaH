@@ -31,28 +31,28 @@ const LegalPage = ({ title, updated, summary, sections, path }) => {
   }, [sections, title]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-paper">
       <Navbar />
-      <header className="border-b border-slate-200 bg-slate-50">
+      <header className="border-b border-line bg-paper">
         <div className="container-custom py-12 md:py-16">
-          <p className="text-sm font-medium uppercase tracking-wider text-sky-700">Legal</p>
-          <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-slate-900">{title}</h1>
-          <p className="mt-3 text-sm text-slate-500">Last updated {updated}</p>
-          {summary && <p className="mt-5 max-w-3xl text-base leading-relaxed text-slate-700">{summary}</p>}
+          <p className="text-[13px] uppercase tracking-[0.12em] text-mute">Legal</p>
+          <h1 className="mt-3 text-[40px] leading-[1.05] text-ink sm:text-[56px]">{title}</h1>
+          <p className="mt-4 text-sm text-mute">Last updated {updated}</p>
+          {summary && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-mute">{summary}</p>}
         </div>
       </header>
 
-      <div className="container-custom flex-1 py-10 md:py-14">
+      <div className="flex-1 bg-white"><div className="container-custom py-12 md:py-16">
         <div className="grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
           <nav aria-label="On this page" className="hidden lg:block">
-            <div className="sticky top-24">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">On this page</p>
-              <ol className="space-y-1 border-l border-slate-200">
+            <div className="sticky top-32">
+              <p className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-mute">On this page</p>
+              <ol className="space-y-1 border-l border-line">
                 {sections.map((s, i) => (
                   <li key={s.id}>
                     <a
                       href={`#${s.id}`}
-                      className={`-ml-px block border-l-2 py-1 pl-4 text-sm transition-colors ${active === s.id ? 'border-sky-700 font-medium text-sky-800' : 'border-transparent text-slate-600 hover:text-slate-900'}`}
+                      className={`-ml-px block border-l-2 py-1 pl-4 text-sm transition-colors ${active === s.id ? 'border-ink font-medium text-ink' : 'border-transparent text-mute hover:text-ink'}`}
                     >
                       {i + 1}. {s.title}
                     </a>
@@ -64,25 +64,25 @@ const LegalPage = ({ title, updated, summary, sections, path }) => {
 
           <article className="max-w-3xl">
             {sections.map((s, i) => (
-              <section key={s.id} id={s.id} className="scroll-mt-24 border-b border-slate-100 pb-8 mb-8 last:border-0">
-                <h2 className="text-xl font-semibold text-slate-900">
-                  <span className="mr-2 text-slate-400">{i + 1}.</span>{s.title}
+              <section key={s.id} id={s.id} className="scroll-mt-32 border-b border-line pb-9 mb-9 last:border-0">
+                <h2 className="text-[28px] leading-tight text-ink">
+                  <span className="mr-2 text-mute">{i + 1}.</span>{s.title}
                 </h2>
-                <div className="legal-body mt-3 space-y-3 text-[15px] leading-7 text-slate-700">{s.body}</div>
+                <div className="legal-body mt-3 space-y-3 text-base leading-7 text-ink/85">{s.body}</div>
               </section>
             ))}
 
-            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-5">
-              <p className="text-sm font-medium text-slate-900">Related policies</p>
+            <div className="mt-4 rounded-sm border border-line bg-paper p-5">
+              <p className="text-sm font-medium text-ink">Related policies</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {RELATED.filter(([to]) => to !== path).map(([to, label]) => (
-                  <Link key={to} to={to} className="rounded-full border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 hover:border-sky-400 hover:text-sky-800">{label}</Link>
+                  <Link key={to} to={to} className="rounded-full border border-ink/20 bg-white px-3.5 py-1.5 text-sm text-ink hover:border-ink">{label}</Link>
                 ))}
               </div>
             </div>
           </article>
         </div>
-      </div>
+      </div></div>
       <Footer />
     </div>
   );

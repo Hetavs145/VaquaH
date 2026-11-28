@@ -199,7 +199,7 @@ const ServiceRatesAdmin = () => {
             <div className="container-custom py-4 sm:py-8 flex-1">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                        <Wrench className="w-6 h-6 sm:w-8 sm:h-8 text-cyan-600" />
+                        <Wrench className="w-6 h-6 sm:w-8 sm:h-8 text-cool-dark" />
                         <h1 className="text-2xl sm:text-3xl font-bold">Update Service Rates</h1>
                         <Badge className="bg-green-100 text-green-800 border-green-200 w-fit">Admin</Badge>
                     </div>
@@ -361,7 +361,7 @@ const ServiceRatesAdmin = () => {
                     <CardContent>
                         {loading ? (
                             <div className="flex justify-center py-8">
-                                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-cyan-600"></div>
+                                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-cool"></div>
                             </div>
                         ) : services.length === 0 ? (
                             <div className="text-center py-8 text-gray-500">No services found</div>
@@ -385,7 +385,7 @@ const ServiceRatesAdmin = () => {
                                         <CardContent className="p-4">
                                             <div className="flex justify-between items-start mb-2">
                                                 <h3 className="font-semibold text-lg">{service.name}</h3>
-                                                <span className="font-bold text-cyan-600">₹{Number(service.price).toFixed(2)}</span>
+                                                <span className="font-bold text-cool-dark">₹{Number(service.price).toFixed(2)}</span>
                                             </div>
                                             <p className="text-sm text-gray-500 mb-2">{service.category}</p>
                                             <p className="text-sm text-gray-600 line-clamp-2 mb-4">{service.description}</p>

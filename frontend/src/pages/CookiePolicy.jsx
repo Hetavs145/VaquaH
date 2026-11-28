@@ -65,7 +65,7 @@ const sections = [
     title: 'Your choices',
     body: (
       <>
-        <p>You can accept or reject analytics in the banner, and change your mind at any time: <button type="button" onClick={openCookieSettings} className="font-medium text-sky-700 underline underline-offset-2">open cookie settings</button> (also linked in the footer). Turning analytics off deletes the Clarity cookies on this site and reloads the page.</p>
+        <p>You can accept or reject analytics in the banner, and change your mind at any time: <button type="button" onClick={openCookieSettings} className="font-medium text-cool-dark underline underline-offset-2">open cookie settings</button> (also linked in the footer). Turning analytics off deletes the Clarity cookies on this site and reloads the page.</p>
         <p>If your browser sends a Global Privacy Control or Do Not Track signal, we treat it as "reject" and don't show the banner.</p>
       </>
     ),
@@ -73,7 +73,7 @@ const sections = [
   {
     id: 'more',
     title: 'More information',
-    body: <p>See our <Link to="/privacy-policy" className="font-medium text-sky-700 underline underline-offset-2">Privacy Policy</Link> for how we handle personal data, or email <a href="mailto:contact@vaquah.in" className="font-medium text-sky-700 underline underline-offset-2">contact@vaquah.in</a>.</p>,
+    body: <p>See our <Link to="/privacy-policy" className="font-medium text-cool-dark underline underline-offset-2">Privacy Policy</Link> for how we handle personal data, or email <a href="mailto:contact@vaquah.in" className="font-medium text-cool-dark underline underline-offset-2">contact@vaquah.in</a>.</p>,
   },
 ];
 

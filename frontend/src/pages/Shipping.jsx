@@ -3,6 +3,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Card, CardContent } from '@/components/ui/card';
 import { Truck, Package, Clock, MapPin } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
 
 const Shipping = () => {
   return (
@@ -10,14 +11,9 @@ const Shipping = () => {
       <Navbar />
       <div className="flex-1">
         {/* Hero Section */}
-        <div className="bg-vaquah-blue text-white py-20 animate-fade-in">
-          <div className="container-custom text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 animate-slide-up">Shipping & Delivery</h1>
-            <p className="text-xl max-w-2xl mx-auto opacity-90 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              Fast, reliable, and transparent delivery for all your orders.
-            </p>
-          </div>
-        </div>
+        <PageHeader title="Shipping & Delivery">
+          Fast, reliable, and transparent delivery for all your orders.
+        </PageHeader>
 
         <div className="container-custom section-padding">
           {/* Delivery Steps */}

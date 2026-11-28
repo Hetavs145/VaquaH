@@ -8,9 +8,10 @@ const DEFAULT_VOICE = 'en-IN-NeerjaNeural'; // Indian English female
 
 // How brand/product words should be SPOKEN (the text shown on screen is unchanged).
 // Override without a code change via the TTS_PRONUNCIATIONS env var, e.g.
-//   TTS_PRONUNCIATIONS={"VaquaH":"Vaa-kwaa","AMC":"A M C"}
+//   TTS_PRONUNCIATIONS={"VaquaH":"Vay-kwah","AMC":"A M C"}
 const DEFAULT_PRONUNCIATIONS = {
-  VaquaH: process.env.VAQUAH_PRONUNCIATION || 'VaquaH',
+  // Owner's recording (Nov 2026): two syllables, stress on the first: "VAY-kwah".
+  VaquaH: process.env.VAQUAH_PRONUNCIATION || 'Vay-kwah',
 };
 const pronunciations = () => {
   let custom = {};

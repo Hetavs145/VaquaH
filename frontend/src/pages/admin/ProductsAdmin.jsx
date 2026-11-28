@@ -543,7 +543,7 @@ const ProductsAdmin = () => {
                                 <X className="w-4 h-4" />
                               </button>
                               {index === 0 && (
-                                <div className="absolute bottom-1 left-1 bg-blue-500 text-white text-xs px-1 rounded">
+                                <div className="absolute bottom-1 left-1 bg-ink text-white text-xs px-1 rounded">
                                   Main
                                 </div>
                               )}
@@ -556,7 +556,7 @@ const ProductsAdmin = () => {
                     <div className="space-y-3">
                       <p className="text-sm text-gray-600">
                         Current images: {imagePreviews.length} |
-                        <span className="text-blue-600"> First image is the main product image</span>
+                        <span className="text-cool-dark"> First image is the main product image</span>
                       </p>
                       {imagePreviews.length > 0 && (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
@@ -568,7 +568,7 @@ const ProductsAdmin = () => {
                                 className="w-full h-24 object-cover rounded-lg border"
                               />
                               {index === 0 && (
-                                <div className="absolute bottom-1 left-1 bg-blue-500 text-white text-xs px-1 rounded">
+                                <div className="absolute bottom-1 left-1 bg-ink text-white text-xs px-1 rounded">
                                   Main
                                 </div>
                               )}

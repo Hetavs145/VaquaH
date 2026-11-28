@@ -224,7 +224,7 @@ const Cart = () => {
                   </SelectContent>
                 </Select>
                 {shippingMethod === 'standard' && productTotalAfterDiscount <= 999 && productItems.length > 0 && (
-                  <p className="text-xs text-blue-600 mt-1">
+                  <p className="text-xs text-cool-dark mt-1">
                     Add ₹{(1000 - productTotalAfterDiscount).toFixed(2)} more for free delivery
                   </p>
                 )}
@@ -336,7 +336,7 @@ const Cart = () => {
 
               <Button
                 onClick={handleCheckout}
-                className="w-full mt-6 bg-vaquah-blue hover:bg-blue-700"
+                className="w-full mt-6 bg-ink hover:bg-ink/85"
               >
                 Proceed to Checkout
               </Button>

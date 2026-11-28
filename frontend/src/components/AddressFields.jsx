@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { STATES, citiesFor, cityInfo, pinLooksValid, lookupPin, SERVICE_AREA_LABEL } from '@/lib/serviceAreas';
 
-const field = 'w-full rounded-md border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-200 focus:border-sky-400 disabled:bg-slate-50';
+const field = 'w-full rounded-md border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cool/20 focus:border-cool disabled:bg-slate-50';
 const label = 'block text-sm font-medium mb-1';
 
 /**

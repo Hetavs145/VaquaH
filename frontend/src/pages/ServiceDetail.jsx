@@ -136,7 +136,7 @@ const ServiceDetail = () => {
                 <div className="flex-grow flex flex-col items-center justify-center p-4">
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">Service Not Found</h2>
                     <p className="text-gray-600 mb-6">The service you are looking for does not exist or has been removed.</p>
-                    <Button onClick={() => navigate('/appointments/new')} className="bg-vaquah-blue hover:bg-vaquah-dark-blue">
+                    <Button onClick={() => navigate('/appointments/new')} className="bg-ink hover:bg-ink/85">
                         <ArrowLeft className="mr-2 h-4 w-4" /> Back to Services
                     </Button>
                 </div>
@@ -176,7 +176,7 @@ const ServiceDetail = () => {
                             {/* Quick Info Cards */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-start gap-3">
-                                    <div className="bg-blue-50 p-2 rounded-full">
+                                    <div className="bg-cool-tint p-2 rounded-full">
                                         <Shield className="h-5 w-5 text-vaquah-blue" />
                                     </div>
                                     <div>
@@ -231,11 +231,11 @@ const ServiceDetail = () => {
                                 </ul>
                             </div>
 
-                            <div className="bg-blue-50 border border-blue-100 rounded-xl p-6">
+                            <div className="bg-cool-tint border border-cool/30 rounded-xl p-6">
                                 <div className="flex justify-between items-end mb-4">
                                     <div>
-                                        <p className="text-sm text-blue-600 font-medium mb-1">Visiting Charge</p>
-                                        <p className="text-3xl font-bold text-blue-900">₹{service.visitingCharge || 100}</p>
+                                        <p className="text-sm text-cool-dark font-medium mb-1">Visiting Charge</p>
+                                        <p className="text-3xl font-bold text-cool-dark">₹{service.visitingCharge || 100}</p>
                                     </div>
                                     <div className="text-right">
                                         <p className="text-sm text-gray-500 mb-1">Service Type</p>
@@ -245,12 +245,12 @@ const ServiceDetail = () => {
                                     </div>
                                 </div>
                                 <Button
-                                    className="w-full h-12 text-lg bg-vaquah-blue hover:bg-vaquah-dark-blue shadow-md transition-all hover:shadow-lg"
+                                    className="w-full h-12 text-lg bg-ink hover:bg-ink/85 shadow-md transition-all hover:shadow-lg"
                                     onClick={() => setIsDialogOpen(true)}
                                 >
                                     Book Service Now
                                 </Button>
-                                <p className="text-center text-xs text-blue-600/80 mt-3">
+                                <p className="text-center text-xs text-cool-dark/80 mt-3">
                                     Secure upfront payment of visiting charge required
                                 </p>
                             </div>

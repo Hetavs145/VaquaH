@@ -39,7 +39,7 @@ const Guide = () => {
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
-                                    <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                                    <div className="bg-cool-tint p-4 rounded-lg border border-cool/30">
                                         <h3 className="font-semibold text-lg mb-2">Activation</h3>
                                         <p className="text-gray-700">
                                             Just say <span className="font-bold text-vaquah-blue">"VaquaH"</span> or <span className="font-bold text-vaquah-blue">"Start Assistant"</span> anywhere on the site.
@@ -51,7 +51,7 @@ const Guide = () => {
                                     <h3 className="font-semibold text-lg mt-6 mb-4">Available Commands</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <CommandCard
-                                            icon={<Home className="h-6 w-6 text-blue-500" />}
+                                            icon={<Home className="h-6 w-6 text-cool" />}
                                             command='"Go Home"'
                                             description="Navigates to the homepage."
                                         />

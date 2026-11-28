@@ -3,7 +3,7 @@ import { retrieve } from './retrieve.js';
 import { getStore } from './store.js';
 import { buildMessages } from './prompt.js';
 import { parseTrailer, createStreamFilter } from './citations.js';
-import { fastReply, actionsFor, pinsFor } from './intents.js';
+import { fastReply, actionsFor, pinsFor, CONTACT, contactRequests, ESCALATE_AFTER, isContactOnly, holdReply, contactReply } from './intents.js';
 import { chatStream } from '../lib/llm.js';
 import { db, AdminFieldValue } from '../lib/firebaseAdmin.js';
 
@@ -68,17 +68,29 @@ export const answer = async ({ messages, user, onToken = () => {} }) => {
   const history = turns.slice(0, -1);
   const { meta } = getStore();
 
-  const fast = fastReply(question);
+  const fast = fastReply(question, meta.contact || {});
   if (fast) { onToken(fast.message); return { ...fast, sources: [], unanswered: false, cached: false }; }
 
+  // Customer care is offered only after ESCALATE_AFTER requests for it in this chat (see intents.js)
+  const asks = contactRequests(turns);
+  const wantsPerson = CONTACT.test(question);
+  const escalate = wantsPerson && asks >= ESCALATE_AFTER;
+  if (wantsPerson && (escalate || isContactOnly(question))) {
+    const r = escalate ? contactReply(meta.contact || {}) : holdReply(asks);
+    onToken(r.message);
+    return { ...r, sources: [], unanswered: false, cached: false, escalated: escalate };
+  }
+
   const prevUser = [...history].reverse().find((m) => m.role === 'user')?.content || '';
-  const cacheKey = `${prevUser.toLowerCase()}|${question.toLowerCase()}`;
+  const cacheKey = `${escalate ? 'E|' : ''}${prevUser.toLowerCase()}|${question.toLowerCase()}`;
   const hit = cacheGet(cacheKey);
   if (hit) { onToken(hit.message); return { ...hit, cached: true }; }
 
-  const blocks = await retrieve(searchQuery(question, history), { pinKinds: pinsFor(question) });
+  let blocks = await retrieve(searchQuery(question, history), { pinKinds: pinsFor(question, { allowContact: escalate }) });
+  // until the customer qualifies for customer care, keep phone/email pages out of the prompt
+  if (!escalate) blocks = blocks.filter((b) => b.kind !== 'contact');
   const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
-  const llmMessages = buildMessages({ question, history, blocks, user, today });
+  const llmMessages = buildMessages({ question, history, blocks, user, today, contact: meta.contact || {}, shareContact: escalate });
 
   const run = async () => {
     const filter = createStreamFilter(onToken);
@@ -94,13 +106,13 @@ export const answer = async ({ messages, user, onToken = () => {} }) => {
   const result = {
     message: parsed.message,
     sources: parsed.unanswered ? [] : sourcesFrom(blocks, parsed.used),
-    actions: actionsFor(question, meta.contact || {}),
+    actions: actionsFor(question, meta.contact || {}, { allowContact: escalate }),
     unanswered: parsed.unanswered,
     cached: false,
   };
   if (parsed.unanswered) {
     logMiss(question, user?.id);
-    if (!result.actions.some((a) => a.url === '/contact')) result.actions.push({ type: 'link', label: 'Contact us', url: '/contact' });
+    if (escalate && !result.actions.some((a) => a.url === '/contact')) result.actions.push({ type: 'link', label: 'Contact us', url: '/contact' });
   } else {
     cacheSet(cacheKey, result);
   }

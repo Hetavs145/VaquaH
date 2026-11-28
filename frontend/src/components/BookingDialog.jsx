@@ -326,16 +326,16 @@ const BookingDialog = ({ service, open, onOpenChange }) => {
                         </Select>
                     </div>
 
-                    <div className="bg-blue-50 p-4 rounded-lg flex items-start gap-3">
-                        <Info className="text-blue-600 mt-1 flex-shrink-0" size={20} />
-                        <div className="text-sm text-blue-800">
+                    <div className="bg-cool-tint p-4 rounded-lg flex items-start gap-3">
+                        <Info className="text-cool-dark mt-1 flex-shrink-0" size={20} />
+                        <div className="text-sm text-cool-dark">
                             <p className="font-semibold">Estimated Total Service Cost: ₹{getEstimatedCost().toFixed(2)}</p>
                             <p className="font-bold mt-1 text-base">Visiting Charge (Payable Now): ₹{getVisitingCharge().toFixed(2)}</p>
                             <p className="text-xs mt-1 opacity-80">This charge confirms your booking.</p>
                         </div>
                     </div>
 
-                    <Button type="submit" className="w-full bg-vaquah-blue hover:bg-vaquah-dark-blue" disabled={submitting}>
+                    <Button type="submit" className="w-full bg-ink hover:bg-ink/85" disabled={submitting}>
                         {submitting ? 'Processing...' : `Add to Cart (₹${getVisitingCharge().toFixed(2)})`}
                     </Button>
                 </form>

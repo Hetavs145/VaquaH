@@ -273,7 +273,7 @@ const Checkout = () => {
                     </SelectContent>
                   </Select>
                   {shippingMethod === 'standard' && (productSubtotal - getDiscountAmount(discount, productSubtotal)) <= 999 && hasProducts && (
-                    <p className="text-xs text-blue-600 mt-1">
+                    <p className="text-xs text-cool-dark mt-1">
                       Add ₹{(1000 - (productSubtotal - getDiscountAmount(discount, productSubtotal))).toFixed(2)} more for free delivery
                     </p>
                   )}
@@ -290,7 +290,7 @@ const Checkout = () => {
                   <span>₹{productSubtotal.toFixed(2)}</span>
                 </div>
                 {hasServices && (
-                  <div className="flex justify-between font-semibold text-base sm:text-lg text-blue-800">
+                  <div className="flex justify-between font-semibold text-base sm:text-lg text-cool-dark">
                     <span>Visiting Charges:</span>
                     <span>₹{visitingChargesTotal.toFixed(2)}</span>
                   </div>
@@ -329,8 +329,8 @@ const Checkout = () => {
 
               <form data-clarity-mask="true" className="space-y-4" onSubmit={(e) => e.preventDefault()}>
                 {(!hasProducts && hasServices) ? (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
-                    <p className="text-sm text-blue-800 mb-4">
+                  <div className="bg-cool-tint border border-cool/30 rounded-lg p-6 mb-6">
+                    <p className="text-sm text-cool-dark mb-4">
                       Your contact details have been captured from your appointment booking.
                     </p>
                     <div className="grid grid-cols-2 gap-2 text-sm text-gray-700">
@@ -458,7 +458,7 @@ const Checkout = () => {
                       <p className="text-gray-600">Pay <b>₹{calculateTotal().toFixed(2)}</b> in cash when your order is delivered.</p>
                       <Button
                         type="button"
-                        className="w-full bg-vaquah-blue hover:bg-vaquah-dark-blue"
+                        className="w-full bg-ink hover:bg-ink/85"
                         disabled={shippingIncomplete || placingCod}
                         onClick={placeCodOrder}
                       >

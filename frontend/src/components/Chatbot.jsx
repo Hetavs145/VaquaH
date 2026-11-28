@@ -4,13 +4,11 @@ import {
   MessageCircle, X, Send, Plus, History, Trash2, Square, RotateCcw, Bot, Globe, Package,
   Wrench, Tag, Phone, Mail, HelpCircle, ArrowRight, WifiOff, ChevronLeft,
 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/context/AuthContext';
 import { useAssistant } from '@/context/AssistantContext';
-import { streamChat, fetchKnowledgeStatus } from '@/services/chatClient';
+import { streamChat } from '@/services/chatClient';
 import { trackEvent } from '@/lib/analytics';
 
-const BOT_AVATAR = '/bot-avatar.png';
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_SESSIONS = 40;
 const HISTORY_TURNS = 12; // messages sent as context (server caps at 24)
@@ -67,7 +65,6 @@ const Chatbot = () => {
   const [draft, setDraft] = useState(null); // text streaming in
   const [showHistory, setShowHistory] = useState(false);
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
-  const [kbDate, setKbDate] = useState(null);
 
   const abortRef = useRef(null);
   const scrollRef = useRef(null);
@@ -118,10 +115,13 @@ const Chatbot = () => {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // other parts of the page (e.g. the home page's assistant section) can open the chat
   useEffect(() => {
-    if (!isOpen || kbDate) return;
-    fetchKnowledgeStatus().then((s) => s?.builtAt && setKbDate(s.builtAt));
-  }, [isOpen, kbDate]);
+    const open = () => { setIsOpen(true); trackEvent('chat_opened'); };
+    window.addEventListener('vaquah:open-chat', open);
+    return () => window.removeEventListener('vaquah:open-chat', open);
+  }, []);
+
 
   useEffect(() => {
     if (!showHistory && scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -269,14 +269,11 @@ const Chatbot = () => {
         <button
           type="button"
           onClick={() => { setIsOpen(true); trackEvent('chat_opened'); }}
-          className="fixed bottom-24 right-6 sm:right-8 z-[100] w-16 h-16 rounded-full shadow-xl overflow-hidden border-2 border-white hover:scale-110 transition-transform duration-300 animate-in fade-in zoom-in"
+          className="fixed bottom-24 right-6 sm:right-8 z-[100] w-16 h-16 rounded-full shadow-xl bg-ink grid place-items-center hover:scale-105 transition-transform duration-300 animate-in fade-in zoom-in"
           aria-label="Open chat"
         >
-          <Avatar className="w-full h-full">
-            <AvatarImage src={BOT_AVATAR} className="object-cover" />
-            <AvatarFallback className="bg-vaquah-blue text-white"><MessageCircle className="w-8 h-8" /></AvatarFallback>
-          </Avatar>
-          {busy && <span className="absolute top-1 right-1 w-3 h-3 rounded-full bg-cyan-400 ring-2 ring-white animate-pulse" />}
+          <img src="/brand/vane-dark.svg" alt="" className="w-full h-full rounded-full" />
+          {busy && <span className="absolute top-1 right-1 w-3 h-3 rounded-full bg-cool-on-dark ring-2 ring-ink animate-pulse" />}
         </button>
       )}
 
@@ -285,28 +282,24 @@ const Chatbot = () => {
           role="dialog"
           aria-label="VaquaH chat"
           data-clarity-mask="true"
-          className="fixed z-[100] inset-x-3 bottom-3 top-20 sm:inset-auto sm:bottom-24 sm:right-8 sm:w-[390px] sm:h-[min(600px,calc(100vh-8rem))] flex flex-col rounded-2xl overflow-hidden bg-white shadow-2xl border border-sky-100 animate-in slide-in-from-bottom-6 fade-in duration-300"
+          className="fixed z-[100] inset-x-3 bottom-3 top-20 sm:inset-auto sm:bottom-24 sm:right-8 sm:w-[390px] sm:h-[min(600px,calc(100vh-8rem))] flex flex-col rounded-2xl overflow-hidden bg-white shadow-2xl border border-line animate-in slide-in-from-bottom-6 fade-in duration-300"
         >
           {/* header */}
-          <header className="relative px-4 py-3 text-white bg-gradient-to-br from-sky-600 via-vaquah-blue to-cyan-500 flex items-center gap-3">
+          <header className="relative px-4 py-3 text-white bg-ink flex items-center gap-3">
             {showHistory ? (
               <button type="button" onClick={() => setShowHistory(false)} className="p-1.5 -ml-1 rounded-lg hover:bg-white/15" aria-label="Back to chat">
                 <ChevronLeft className="w-5 h-5" />
               </button>
             ) : (
-              <Avatar className="w-10 h-10 border-2 border-white/30">
-                <AvatarImage src={BOT_AVATAR} />
-                <AvatarFallback className="bg-white/10 text-white"><Bot className="w-5 h-5" /></AvatarFallback>
-              </Avatar>
+              <img src="/brand/vane-dark.svg" alt="" className="w-10 h-10 rounded-full" />
             )}
             <div className="min-w-0 flex-1">
-              <h2 className="font-semibold leading-tight">{showHistory ? 'Your chats' : 'VaquaH Assistant'}</h2>
+              <h2 className="font-sans font-semibold leading-tight tracking-normal">{showHistory ? 'Your chats' : 'VaquaH Assistant'}</h2>
               <p className="text-[11px] text-white/80 truncate flex items-center gap-1">
                 {!online ? <><WifiOff className="w-3 h-3" /> Offline</>
                   : busy ? 'Typing…'
                   : showHistory ? 'Kept on this device for 30 days'
-                  : kbDate ? `Knows the site as of ${new Date(kbDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
-                  : 'Answers from vaquah.in'}
+                  : 'Ask about services, prices or your orders'}
               </p>
             </div>
             {!showHistory && (
@@ -323,41 +316,41 @@ const Chatbot = () => {
           </header>
 
           {showHistory ? (
-            <div className="flex-1 overflow-y-auto bg-slate-50 p-3">
+            <div className="flex-1 overflow-y-auto bg-paper p-3">
               {sessions.length === 0 ? (
-                <p className="text-sm text-slate-500 text-center mt-10">No saved chats yet.</p>
+                <p className="text-sm text-mute text-center mt-10">No saved chats yet.</p>
               ) : (
                 <>
                   <ul className="space-y-1.5">
                     {sessions.map((s) => (
-                      <li key={s.id} className={`group flex items-center gap-2 rounded-xl border bg-white px-3 py-2.5 ${s.id === sessionId ? 'border-sky-300 ring-1 ring-sky-200' : 'border-slate-200 hover:border-sky-200'}`}>
+                      <li key={s.id} className={`group flex items-center gap-2 rounded-xl border bg-white px-3 py-2.5 ${s.id === sessionId ? 'border-ink/40 ring-1 ring-ink/10' : 'border-line hover:border-ink/30'}`}>
                         <button type="button" onClick={() => openSession(s)} className="min-w-0 flex-1 text-left">
-                          <p className="text-sm text-slate-800 truncate">{s.title}</p>
-                          <p className="text-[11px] text-slate-400">{relTime(s.updatedAt)} · {s.messages.length} messages</p>
+                          <p className="text-sm text-ink truncate">{s.title}</p>
+                          <p className="text-[11px] text-mute/70">{relTime(s.updatedAt)} · {s.messages.length} messages</p>
                         </button>
-                        <button type="button" onClick={() => deleteSession(s.id)} className="p-1.5 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50" aria-label={`Delete chat ${s.title}`}>
+                        <button type="button" onClick={() => deleteSession(s.id)} className="p-1.5 rounded-md text-mute/70 hover:text-red-500 hover:bg-red-50" aria-label={`Delete chat ${s.title}`}>
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </li>
                     ))}
                   </ul>
-                  <button type="button" onClick={clearAll} className="mt-4 w-full text-xs text-slate-500 hover:text-red-600 py-2">Clear all chats</button>
+                  <button type="button" onClick={clearAll} className="mt-4 w-full text-xs text-mute hover:text-red-600 py-2">Clear all chats</button>
                 </>
               )}
             </div>
           ) : (
-            <div ref={scrollRef} className="flex-1 overflow-y-auto bg-slate-50 px-3 py-4 space-y-3" aria-live="polite">
+            <div ref={scrollRef} className="flex-1 overflow-y-auto bg-paper px-3 py-4 space-y-3" aria-live="polite">
               {messages.length === 0 && (
                 <div className="px-1 pt-2">
-                  <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-                    <p className="text-slate-800 font-medium">Hi{firstName ? ` ${firstName}` : ''}! I'm the VaquaH assistant.</p>
-                    <p className="text-sm text-slate-500 mt-1">Ask me about AC services, prices, products, offers, delivery or returns. I answer from the VaquaH website and show where each answer came from.</p>
+                  <div className="rounded-2xl bg-white border border-line p-4">
+                    <p className="text-ink font-medium">Hi{firstName ? ` ${firstName}` : ''}! I'm the VaquaH assistant.</p>
+                    <p className="text-sm text-mute mt-1">Ask me about AC services, prices, products, offers, delivery or returns. I answer from the VaquaH website and show where each answer came from.</p>
                   </div>
-                  <p className="text-[11px] uppercase tracking-wide text-slate-400 mt-5 mb-2 px-1">Try asking</p>
+                  <p className="text-[11px] uppercase tracking-wide text-mute/70 mt-5 mb-2 px-1">Try asking</p>
                   <div className="flex flex-col gap-2">
                     {SUGGESTIONS.map((s) => (
                       <button key={s} type="button" onClick={() => send(s)} disabled={busy}
-                        className="text-left text-sm rounded-xl border border-sky-100 bg-white px-3 py-2 text-sky-800 hover:border-sky-300 hover:bg-sky-50 transition-colors">
+                        className="text-left text-sm rounded-xl border border-line bg-white px-3 py-2 text-ink hover:border-ink/40 transition-colors">
                         {s}
                       </button>
                     ))}
@@ -367,13 +360,13 @@ const Chatbot = () => {
 
               {messages.map((m) => (m.role === 'user' ? (
                 <div key={m.id} className="flex justify-end">
-                  <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-vaquah-blue text-white px-3.5 py-2 text-sm shadow-sm">{m.content}</p>
+                  <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-ink text-white px-3.5 py-2 text-sm">{m.content}</p>
                 </div>
               ) : (
                 <div key={m.id} className="flex justify-start">
-                  <div className={`max-w-[88%] rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-sm shadow-sm ${m.error ? 'bg-amber-50 border-amber-200' : 'bg-white border-slate-200'}`}>
-                    {m.content && <p className="whitespace-pre-wrap break-words text-slate-800">{m.content}</p>}
-                    {m.stopped && <p className="text-[11px] text-slate-400 mt-1">Stopped</p>}
+                  <div className={`max-w-[88%] rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-sm ${m.error ? 'bg-amber-50 border-amber-200' : 'bg-cool-tint border-transparent'}`}>
+                    {m.content && <p className="whitespace-pre-wrap break-words text-ink">{m.content}</p>}
+                    {m.stopped && <p className="text-[11px] text-mute/70 mt-1">Stopped</p>}
                     {m.error && (
                       <div className={m.content ? 'mt-2 pt-2 border-t border-amber-200' : ''}>
                         <p className="text-amber-800">{m.content ? 'The connection dropped before I finished.' : m.error.text}</p>
@@ -391,7 +384,7 @@ const Chatbot = () => {
                           const Icon = SOURCE_ICON[s.type] || Globe;
                           return (
                             <button key={`${s.url}-${s.label}`} type="button" onClick={() => go(s.url)} title={s.url}
-                              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-600 hover:border-sky-300 hover:text-sky-700">
+                              className="inline-flex items-center gap-1 rounded-md border border-ink/10 bg-white px-2 py-0.5 text-[11px] text-mute hover:border-ink/30 hover:text-ink">
                               <Icon className="w-3 h-3" aria-hidden="true" /> <span className="max-w-[160px] truncate">{s.label}</span>
                             </button>
                           );
@@ -404,7 +397,7 @@ const Chatbot = () => {
                           const Icon = ACTION_ICON[a.type] || ArrowRight;
                           return (
                             <button key={a.url} type="button" onClick={() => go(a.url)}
-                              className="inline-flex items-center gap-1.5 rounded-full bg-sky-600 px-3 py-1 text-xs font-medium text-white hover:bg-sky-700">
+                              className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1 text-xs font-medium text-white hover:bg-ink/85">
                               <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {a.label}
                             </button>
                           );
@@ -417,12 +410,12 @@ const Chatbot = () => {
 
               {busy && (
                 <div className="flex justify-start">
-                  <div className="max-w-[88%] rounded-2xl rounded-bl-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm shadow-sm">
+                  <div className="max-w-[88%] rounded-2xl rounded-bl-md bg-cool-tint px-3.5 py-2.5 text-sm">
                     {draft ? (
-                      <p className="whitespace-pre-wrap break-words text-slate-800">{draft}<span className="inline-block w-1.5 h-4 -mb-0.5 ml-0.5 bg-sky-500 animate-pulse" /></p>
+                      <p className="whitespace-pre-wrap break-words text-ink">{draft}<span className="inline-block w-1.5 h-4 -mb-0.5 ml-0.5 bg-cool animate-pulse" /></p>
                     ) : (
                       <span className="flex gap-1 py-1" aria-label="Thinking">
-                        {[0, 150, 300].map((d) => <span key={d} className="w-2 h-2 rounded-full bg-sky-400 animate-bounce" style={{ animationDelay: `${d}ms` }} />)}
+                        {[0, 150, 300].map((d) => <span key={d} className="w-2 h-2 rounded-full bg-cool animate-bounce" style={{ animationDelay: `${d}ms` }} />)}
                       </span>
                     )}
                   </div>
@@ -431,9 +424,9 @@ const Chatbot = () => {
 
               {interrupted && (
                 <div className="flex justify-start">
-                  <div className="rounded-2xl rounded-bl-md border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-600 shadow-sm">
+                  <div className="rounded-2xl rounded-bl-md border border-line bg-white px-3.5 py-2.5 text-sm text-mute">
                     This question didn't get an answer.
-                    <button type="button" onClick={retry} className="ml-2 inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:underline">
+                    <button type="button" onClick={retry} className="ml-2 inline-flex items-center gap-1 text-xs font-medium text-cool-dark hover:underline">
                       <RotateCcw className="w-3.5 h-3.5" /> Ask again
                     </button>
                   </div>
@@ -444,7 +437,7 @@ const Chatbot = () => {
 
           {!showHistory && (
             <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t border-slate-200 bg-white p-2.5">
-              <div className="flex items-end gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 focus-within:border-sky-300 focus-within:ring-2 focus-within:ring-sky-100">
+              <div className="flex items-end gap-2 rounded-xl border border-line bg-paper px-2 py-1.5 focus-within:border-ink/40 focus-within:ring-2 focus-within:ring-cool/15">
                 <textarea
                   ref={inputRef}
                   rows={1}
@@ -453,7 +446,7 @@ const Chatbot = () => {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
                   placeholder={online ? 'Ask about services, prices, offers…' : 'You are offline'}
-                  className="flex-1 resize-none bg-transparent text-sm text-slate-800 placeholder:text-slate-400 outline-none max-h-28 py-1.5 px-1"
+                  className="flex-1 resize-none bg-transparent text-sm text-ink placeholder:text-mute/70 outline-none max-h-28 py-1.5 px-1"
                   aria-label="Message"
                 />
                 {busy ? (
@@ -461,12 +454,12 @@ const Chatbot = () => {
                     <Square className="w-3.5 h-3.5 fill-current" />
                   </button>
                 ) : (
-                  <button type="submit" disabled={!input.trim() || !online} className="shrink-0 w-9 h-9 grid place-items-center rounded-lg bg-vaquah-blue text-white hover:bg-sky-700 disabled:opacity-40" aria-label="Send">
+                  <button type="submit" disabled={!input.trim() || !online} className="shrink-0 w-9 h-9 grid place-items-center rounded-lg bg-ink text-white hover:bg-ink/85 disabled:opacity-40" aria-label="Send">
                     <Send className="w-4 h-4" />
                   </button>
                 )}
               </div>
-              <p className="text-[10px] text-slate-400 text-center mt-1.5">Answers can be wrong. Check prices on the product or service page before paying.</p>
+              <p className="text-[10px] text-mute/70 text-center mt-1.5">Answers can be wrong. Check prices on the product or service page before paying.</p>
             </form>
           )}
         </section>

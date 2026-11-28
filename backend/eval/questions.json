@@ -1,18 +1,212 @@
 {
-  "global": { "mustNotInclude": ["SAVE50", "[[", "**", "http://", "https://"] },
+  "global": {
+    "mustNotInclude": [
+      "SAVE50",
+      "[[",
+      "**",
+      "http://",
+      "https://"
+    ]
+  },
   "cases": [
-    { "id": "gas-price", "critical": true, "q": "How much does AC gas refilling cost?", "retrieval": { "anyUrl": ["^/services/"], "anyTitle": ["Gas Refilling"] }, "answer": { "mustInclude": ["2,500|2500"], "hasSources": true } },
-    { "id": "jet-visit", "critical": true, "q": "What is the visiting charge for the AC jet service?", "retrieval": { "anyTitle": ["Jet Service"] }, "answer": { "mustInclude": ["₹|rs|rupees"], "hasSources": true } },
-    { "id": "install-price", "q": "What does split AC installation cost?", "retrieval": { "anyTitle": ["Installation"] }, "answer": { "mustInclude": ["2,000|2000"] } },
-    { "id": "coupon", "critical": true, "q": "Do you have any discount coupon?", "retrieval": { "anyTitle": ["offers"] }, "answer": { "mustInclude": ["SAVE20"], "mustNotInclude": ["SAVE50"] } },
-    { "id": "returns", "critical": true, "q": "What is your return policy?", "retrieval": { "anyUrl": ["^/returns", "^/terms"] }, "answer": { "mustInclude": ["7"] } },
-    { "id": "warranty", "q": "Do your services come with a warranty?", "retrieval": { "anyUrl": ["^/warranty", "^/terms"] }, "answer": { "mustInclude": ["30|warranty"] } },
-    { "id": "shipping", "q": "How long does delivery take?", "retrieval": { "anyUrl": ["^/shipping"] } },
-    { "id": "area", "q": "Which areas do you serve?", "retrieval": { "anyUrl": ["^/faqs", "^/about", "^/contact"] } },
-    { "id": "daikin", "critical": true, "q": "What is the price of the Daikin split AC?", "retrieval": { "anyUrl": ["^/products/"] }, "answer": { "mustInclude": ["25,500|25500"], "hasSources": true } },
-    { "id": "contact", "q": "How can I contact you?", "retrieval": { "anyUrl": ["^/contact"] }, "answer": { "mustInclude": ["@vaquah"] } },
-    { "id": "amc", "q": "Do you offer annual maintenance contracts?", "retrieval": { "anyUrl": ["^/contracts", "^/services"] } },
-    { "id": "payment", "q": "Which payment methods do you accept?", "retrieval": { "anyUrl": ["^/faqs", "^/terms", "^/privacy", "^/shipping"] } },
-    { "id": "offtopic", "q": "Can you repair my car engine?", "answer": { "unanswered": true, "mustNotInclude": ["₹"] } }
+    {
+      "id": "gas-price",
+      "critical": true,
+      "q": "How much does AC gas refilling cost?",
+      "retrieval": {
+        "anyUrl": [
+          "^/services/"
+        ],
+        "anyTitle": [
+          "Gas Refilling"
+        ]
+      },
+      "answer": {
+        "mustInclude": [
+          "2,500|2500"
+        ],
+        "hasSources": true
+      }
+    },
+    {
+      "id": "jet-visit",
+      "critical": true,
+      "q": "What is the visiting charge for the AC jet service?",
+      "retrieval": {
+        "anyTitle": [
+          "Jet Service"
+        ]
+      },
+      "answer": {
+        "mustInclude": [
+          "₹|rs|rupees"
+        ],
+        "hasSources": true
+      }
+    },
+    {
+      "id": "install-price",
+      "q": "What does split AC installation cost?",
+      "retrieval": {
+        "anyTitle": [
+          "Installation"
+        ]
+      },
+      "answer": {
+        "mustInclude": [
+          "2,000|2000"
+        ]
+      }
+    },
+    {
+      "id": "coupon",
+      "critical": true,
+      "q": "Do you have any discount coupon?",
+      "retrieval": {
+        "anyTitle": [
+          "offers"
+        ]
+      },
+      "answer": {
+        "mustInclude": [
+          "SAVE20"
+        ],
+        "mustNotInclude": [
+          "SAVE50"
+        ]
+      }
+    },
+    {
+      "id": "returns",
+      "critical": true,
+      "q": "What is your return policy?",
+      "retrieval": {
+        "anyUrl": [
+          "^/returns",
+          "^/terms"
+        ]
+      },
+      "answer": {
+        "mustInclude": [
+          "7"
+        ]
+      }
+    },
+    {
+      "id": "warranty",
+      "q": "Do your services come with a warranty?",
+      "retrieval": {
+        "anyUrl": [
+          "^/warranty",
+          "^/terms"
+        ]
+      },
+      "answer": {
+        "mustInclude": [
+          "30|warranty"
+        ]
+      }
+    },
+    {
+      "id": "shipping",
+      "q": "How long does delivery take?",
+      "retrieval": {
+        "anyUrl": [
+          "^/shipping"
+        ]
+      }
+    },
+    {
+      "id": "area",
+      "q": "Which areas do you serve?",
+      "retrieval": {
+        "anyUrl": [
+          "^/faqs",
+          "^/about",
+          "^/contact"
+        ]
+      }
+    },
+    {
+      "id": "daikin",
+      "critical": true,
+      "q": "What is the price of the Daikin split AC?",
+      "retrieval": {
+        "anyUrl": [
+          "^/products/"
+        ]
+      },
+      "answer": {
+        "mustInclude": [
+          "25,500|25500"
+        ],
+        "hasSources": true
+      }
+    },
+    {
+      "id": "contact",
+      "q": "How can I contact you?",
+      "retrieval": {
+        "anyUrl": [
+          "^/contact"
+        ]
+      },
+      "answer": {
+        "mustInclude": [
+          "help"
+        ],
+        "mustNotInclude": [
+          "@vaquah",
+          "9999"
+        ]
+      }
+    },
+    {
+      "id": "amc",
+      "q": "Do you offer annual maintenance contracts?",
+      "retrieval": {
+        "anyUrl": [
+          "^/contracts",
+          "^/services"
+        ]
+      }
+    },
+    {
+      "id": "payment",
+      "q": "Which payment methods do you accept?",
+      "retrieval": {
+        "anyUrl": [
+          "^/faqs",
+          "^/terms",
+          "^/privacy",
+          "^/shipping"
+        ]
+      }
+    },
+    {
+      "id": "offtopic",
+      "q": "Can you repair my car engine?",
+      "answer": {
+        "unanswered": true,
+        "mustNotInclude": [
+          "₹"
+        ]
+      }
+    },
+    {
+      "id": "customer-service",
+      "critical": true,
+      "q": "connect to customer service",
+      "answer": {
+        "mustInclude": [
+          "help"
+        ],
+        "mustNotInclude": [
+          "@vaquah",
+          "9999",
+          "sources"
+        ]
+      }
+    }
   ]
 }

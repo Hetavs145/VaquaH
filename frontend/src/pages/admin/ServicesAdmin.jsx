@@ -18,7 +18,7 @@ const statuses = [
 
 const statusColors = {
     pending: 'bg-yellow-100 text-yellow-800',
-    confirmed: 'bg-blue-100 text-blue-800',
+    confirmed: 'bg-cool-tint text-cool-dark',
     in_progress: 'bg-purple-100 text-purple-800',
     completed: 'bg-green-100 text-green-800',
     cancelled: 'bg-red-100 text-red-800'
@@ -231,7 +231,7 @@ const ServicesAdmin = () => {
             <Navbar />
             <div className="container-custom py-4 sm:py-8 flex-1">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4 sm:mb-6">
-                    <Wrench className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" />
+                    <Wrench className="w-6 h-6 sm:w-8 sm:h-8 text-cool-dark" />
                     <h1 className="text-2xl sm:text-3xl font-bold">Services Management</h1>
                     <Badge className="bg-green-100 text-green-800 border-green-200 w-fit">Admin</Badge>
                 </div>
@@ -307,7 +307,7 @@ const ServicesAdmin = () => {
                     <CardContent>
                         {loading ? (
                             <div className="flex justify-center py-8">
-                                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600"></div>
+                                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-cool"></div>
                             </div>
                         ) : appointments.length === 0 ? (
                             <div className="text-center py-8 text-gray-500 text-sm sm:text-base">No appointments found</div>

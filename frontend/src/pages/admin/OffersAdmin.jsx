@@ -128,7 +128,7 @@ const OffersAdmin = () => {
 			<div className="min-h-screen flex flex-col">
 				<Navbar />
 				<div className="container-custom py-8 flex-1 flex items-center justify-center">
-					<div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
+					<div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-cool"></div>
 				</div>
 				<Footer />
 			</div>

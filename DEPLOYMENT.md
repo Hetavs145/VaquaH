@@ -46,7 +46,7 @@ Notes:
 | `GROQ_STT_MODEL` | Optional | No | Whisper model, default `whisper-large-v3-turbo`. |
 | `KB_RUNTIME_EMBEDDINGS` | Optional | No | Any value turns on semantic search at runtime (adds cold-start time). Default: keyword retrieval only. |
 | `HF_CACHE_DIR` | Optional | No | Model cache directory for runtime embeddings (default `/tmp/hf-cache` on Vercel). |
-| `VAQUAH_PRONUNCIATION` | Optional | No | How "VaquaH" is spoken by TTS, e.g. `Vaa-kwaa`. Text on screen is unchanged. |
+| `VAQUAH_PRONUNCIATION` | Optional | No | How "VaquaH" is spoken by TTS. Default `Vay-kwah` (from the owner's recording); only set it to change that. Text on screen is unchanged. |
 | `TTS_PRONUNCIATIONS` | Optional | No | JSON map of word → spoken form, e.g. `{"AMC":"A M C"}`. Overrides the above. |
 
 ### Other
@@ -138,6 +138,13 @@ curl https://vaqua-h-backend.vercel.app/api/voice/llm-status   # configured LLM 
 ```
 
 Then on https://www.vaquah.in: sign in, open the chat and ask a question, add a product to the cart and reach the Razorpay screen.
+
+## Render (second backend host)
+
+A Render web service named **VaquaH-Backend** also deploys this repo's `backend/` folder (it is configured in the Render dashboard, not in the repo). Render installs with `npm ci` inside `backend/`, which fails if `backend/package-lock.json` is out of sync with `backend/package.json`. That is what caused the "Deploy failed for VaquaH-Backend" emails: the lock file had not been regenerated since the March 2026 v3.0.0 release.
+
+- After changing backend dependencies, regenerate the backend lock file **outside the workspace** so the root lock isn't touched: copy `backend/` to a temp folder, run `npm install --package-lock-only` there, then copy `package-lock.json` back. Check with `npm ci` in the temp copy.
+- Render needs the same backend environment variables as Vercel (Firebase service account, Razorpay, LLM keys). If Render isn't meant to serve production traffic, suspend the service in the Render dashboard to stop the emails.
 
 ## Legacy self-hosting files
 

@@ -78,7 +78,7 @@ const sections = [
       <>
         <p>We use strictly necessary storage (for sign-in, your cart and your cookie choice) without asking, because the site cannot work without it.</p>
         <p>With your permission only, we use <strong>Microsoft Clarity</strong> to see heatmaps and anonymous session replays of how pages are used. Text you type, addresses, chats, your dashboard and admin pages are masked and not recorded. Clarity data is not used for advertising. Microsoft processes this data under its own privacy statement.</p>
-        <p>You can change your choice at any time: <button type="button" onClick={openCookieSettings} className="font-medium text-sky-700 underline underline-offset-2">open cookie settings</button>. Details are in our <Link to="/cookie-policy" className="font-medium text-sky-700 underline underline-offset-2">Cookie Policy</Link>.</p>
+        <p>You can change your choice at any time: <button type="button" onClick={openCookieSettings} className="font-medium text-cool-dark underline underline-offset-2">open cookie settings</button>. Details are in our <Link to="/cookie-policy" className="font-medium text-cool-dark underline underline-offset-2">Cookie Policy</Link>.</p>
       </>
     ),
   },
@@ -146,7 +146,7 @@ const sections = [
     title: 'Contact and grievances',
     body: (
       <>
-        <p><strong>Grievance Officer, VaquaH</strong><br />Vadodara, Gujarat 390023, India<br />Email: <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-sky-700 underline underline-offset-2">{CONTACT_EMAIL}</a><br />Phone: {CONTACT_PHONE}</p>
+        <p><strong>Grievance Officer, VaquaH</strong><br />Vadodara, Gujarat 390023, India<br />Email: <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-cool-dark underline underline-offset-2">{CONTACT_EMAIL}</a><br />Phone: {CONTACT_PHONE}</p>
         <p>We acknowledge complaints within 48 hours and aim to resolve them within 30 days.</p>
       </>
     ),

@@ -64,7 +64,7 @@ const ServiceListing = ({ limit, showTitle = false }) => {
         return (
             <div className="text-center py-12">
                 <div className="text-center py-16">
-                    <div className="bg-blue-50 inline-block p-4 rounded-full mb-4">
+                    <div className="bg-cool-tint inline-block p-4 rounded-full mb-4">
                         <Clock className="w-12 h-12 text-vaquah-blue" />
                     </div>
                     <h3 className="text-2xl font-bold text-gray-900 mb-2">Coming Soon!</h3>
@@ -118,7 +118,7 @@ const ServiceListing = ({ limit, showTitle = false }) => {
                             {service.features && service.features.length > 0 && (
                                 <div className="flex flex-wrap gap-2">
                                     {service.features.slice(0, 3).map((feature, i) => (
-                                        <span key={i} className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-md flex items-center gap-1">
+                                        <span key={i} className="text-xs bg-cool-tint text-cool-dark px-2 py-1 rounded-md flex items-center gap-1">
                                             <CheckCircle size={10} /> {feature}
                                         </span>
                                     ))}
@@ -130,7 +130,7 @@ const ServiceListing = ({ limit, showTitle = false }) => {
                         </CardContent>
                         <CardFooter className="p-6 pt-0 mt-auto">
                             <Button
-                                className="w-full bg-vaquah-blue hover:bg-vaquah-dark-blue transition-colors"
+                                className="w-full bg-ink hover:bg-ink/85 transition-colors"
                                 onClick={() => handleBookClick(service)}
                             >
                                 Book Now

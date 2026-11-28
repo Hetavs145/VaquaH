@@ -220,7 +220,7 @@ const ProductCard = ({
             <Button
               className={`w-full flex items-center justify-center text-sm sm:text-base ${!inStock
                 ? 'bg-gray-300 hover:bg-gray-300 cursor-not-allowed text-gray-500'
-                : 'bg-vaquah-blue hover:bg-vaquah-dark-blue'
+                : 'bg-ink text-white hover:bg-ink/85'
                 }`}
               disabled={!inStock}
               onClick={(e) => {

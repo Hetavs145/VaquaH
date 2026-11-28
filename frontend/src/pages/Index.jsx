@@ -1,22 +1,22 @@
 import React from 'react';
-import HeroSection from '@/components/HeroSection';
-import FeaturedProducts from '@/components/FeaturedProducts';
-import ServiceSection from '@/components/ServiceSection';
-import TestimonialSection from '@/components/TestimonialSection';
-import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import TestimonialSection from '@/components/TestimonialSection';
+import { CalmHero, HomeFacts, HomeServices, HomeProducts, HomeAssistant } from '@/components/home/CalmHome';
 
-const Index = () => {
-  return (
-    <div className="min-h-screen">
-      <Navbar />
-      <HeroSection />
-      <FeaturedProducts />
-      <ServiceSection />
+const Index = () => (
+  <div className="min-h-screen bg-paper">
+    <Navbar />
+    <main>
+      <CalmHero />
+      <HomeFacts />
+      <HomeServices />
+      <HomeProducts />
+      <HomeAssistant />
       <TestimonialSection />
-      <Footer />
-    </div>
-  );
-};
+    </main>
+    <Footer />
+  </div>
+);
 
 export default Index;

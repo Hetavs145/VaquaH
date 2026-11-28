@@ -8,6 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { HelpCircle } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
 
 const FAQs = () => {
   const faqs = [
@@ -57,14 +58,9 @@ const FAQs = () => {
       <Navbar />
       <div className="flex-1">
         {/* Hero Section */}
-        <div className="bg-vaquah-blue text-white py-20 animate-fade-in">
-          <div className="container-custom text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 animate-slide-up">Frequently Asked Questions</h1>
-            <p className="text-xl max-w-2xl mx-auto opacity-90 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              Find answers to common questions about our services and products.
-            </p>
-          </div>
-        </div>
+        <PageHeader title="Frequently Asked Questions">
+          Find answers to common questions about our services and products.
+        </PageHeader>
 
         <div className="container-custom section-padding max-w-4xl">
           {faqs.map((section, idx) => (
@@ -93,10 +89,10 @@ const FAQs = () => {
             </div>
           ))}
 
-          <div className="text-center mt-16 bg-blue-50 rounded-2xl p-8 animate-scale-in">
+          <div className="text-center mt-16 bg-cool-tint rounded-2xl p-8 animate-scale-in">
             <h3 className="text-xl font-bold mb-4">Still have questions?</h3>
             <p className="text-gray-600 mb-6">Can't find the answer you're looking for? Please chat to our friendly team.</p>
-            <a href="/contact" className="inline-block bg-vaquah-blue text-white px-8 py-3 rounded-lg font-medium hover:bg-vaquah-dark-blue transition-colors shadow-lg hover:shadow-xl hover:-translate-y-1 duration-300">
+            <a href="/contact" className="inline-block bg-ink text-white px-8 py-3 rounded-lg font-medium hover:bg-ink/85 transition-colors shadow-lg hover:shadow-xl hover:-translate-y-1 duration-300">
               Get in Touch
             </a>
           </div>

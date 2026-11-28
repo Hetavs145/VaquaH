@@ -198,7 +198,7 @@ const ProductDetail = () => {
                   className={`
                     ${(!product.inStock && !product.countInStock && !product.stock)
                       ? 'bg-gray-300 hover:bg-gray-300 cursor-not-allowed text-gray-500'
-                      : 'bg-vaquah-blue hover:bg-vaquah-dark-blue'}
+                      : 'bg-ink hover:bg-ink/85'}
                   `}
                 >
                   <ShoppingCart size={18} className="mr-2" />
