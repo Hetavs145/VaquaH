@@ -1,6 +1,6 @@
 {
   "url": "https://www.vaquah.in",
-  "fetchedAt": "2026-11-28T23:11:25.218Z",
+  "fetchedAt": "2026-11-28T23:54:54.899Z",
   "pages": [
     {
       "url": "/",
@@ -147,61 +147,9 @@
       ]
     },
     {
-      "url": "/about",
-      "title": "About VaquaH",
-      "sections": [
-        {
-          "heading": "About VaquaH",
-          "text": "Your trusted partner for home services and premium products."
-        },
-        {
-          "heading": "Our Story",
-          "text": "Founded with a vision to simplify home maintenance, VaquaH has grown from a small local service provider to a comprehensive platform for home solutions. We understand the challenges of finding reliable technicians and quality products, which is why we've built a ecosystem that delivers both.\nOur journey is driven by a commitment to excellence and customer satisfaction. Every service we provide and every product we sell is backed by our guarantee of quality."
-        },
-        {
-          "heading": "Why Choose Us",
-          "text": "We're not just a service provider; we're your partners in maintaining a comfortable home."
-        },
-        {
-          "heading": "Our Mission",
-          "text": "To provide accessible, high-quality home services and products that enhance your living experience."
-        },
-        {
-          "heading": "Quality Guarantee",
-          "text": "We stand by our work. All our services come with a satisfaction guarantee and warranty support."
-        },
-        {
-          "heading": "Expert Team",
-          "text": "Our technicians are verified, trained, and experienced professionals dedicated to solving your problems."
-        }
-      ]
-    },
-    {
-      "url": "/contact",
-      "title": "Get in Touch",
-      "sections": [
-        {
-          "heading": "Get in Touch",
-          "text": "Have questions? We'd love to hear from you."
-        },
-        {
-          "heading": "Contact Information",
-          "text": "Fill up the form and our Team will get back to you within 24 hours."
-        },
-        {
-          "heading": "Phone",
-          "text": "+91 9999999999 (This number is not an actual number please do not call)"
-        }
-      ]
-    },
-    {
       "url": "/faqs",
       "title": "Frequently Asked Questions",
       "sections": [
-        {
-          "heading": "Frequently Asked Questions",
-          "text": "Find answers to common questions about our services and products."
-        },
         {
           "heading": "General",
           "text": "We currently serve the greater Vadodara area and surrounding suburbs. We are expanding to new locations soon!"
@@ -224,10 +172,6 @@
       "url": "/warranty",
       "title": "Warranty & Guarantee",
       "sections": [
-        {
-          "heading": "Warranty & Guarantee",
-          "text": "Peace of mind with every service and product."
-        },
         {
           "heading": "100% Secure",
           "text": "All transactions and services are fully protected."
@@ -258,10 +202,6 @@
       "url": "/shipping",
       "title": "Shipping & Delivery",
       "sections": [
-        {
-          "heading": "Shipping & Delivery",
-          "text": "Fast, reliable, and transparent delivery for all your orders."
-        },
         {
           "heading": "Order Placed",
           "text": "We receive your order and confirm details."
@@ -470,7 +410,7 @@
       "sections": [
         {
           "heading": "Track Your Order",
-          "text": "Enter your Order ID to get real-time status updates.\nYou can find your Order ID in the confirmation email."
+          "text": "You can find your Order ID in the confirmation email."
         },
         {
           "heading": "Real-Time Updates",
@@ -497,10 +437,6 @@
         {
           "heading": "What's Included?",
           "text": "Professional indoor & outdoor unit mounting\nProper copper piping & insulation setup\nSecure electrical connections & testing\nPerformance check after installation\nClean and damage-free installation\nVisiting Charge\n₹150\nService Type\nSplit AC\nSecure upfront payment of visiting charge required"
-        },
-        {
-          "heading": "Customer Reviews",
-          "text": "\"Great service!\"\nValued Customer\nVerified Customer\n25 Dec 2025, 02:45 am"
         }
       ]
     },
@@ -599,10 +535,6 @@
         {
           "heading": "What's Included?",
           "text": "Diagnosis of cooling, noise & power issues\nCompressor, PCB & electrical fault repair\nLeakage and drainage issue fixing\nReplacement of faulty components\nQuick response & transparent pricing\nVisiting Charge\n₹100\nService Type\nSecure upfront payment of visiting charge required"
-        },
-        {
-          "heading": "Customer Reviews",
-          "text": "\"Great service!\"\nValued Customer\nVerified Customer\n23 Feb 2026, 09:49 am"
         }
       ]
     },
@@ -616,7 +548,7 @@
         },
         {
           "heading": "Customer Reviews",
-          "text": "\"Great product!\"\nValued Customer\nVerified Customer\n12 Dec 2025, 01:18 am\n\"Good product!\"\nValued Customer\nVerified Customer\n12 Dec 2025, 01:18 am\n\"Great product!\"\nValued Customer\nVerified Customer\n12 Dec 2025, 01:18 am"
+          "text": "Valued Customer\nDec 2025\nValued Customer\nDec 2025\nValued Customer\nDec 2025"
         }
       ]
     }

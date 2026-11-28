@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-28T23:09:45.650Z",
+  "fetchedAt": "2026-11-28T23:53:16.013Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Noise Level": "32 dB",
-        "Model‎": "FTL28U",
-        "Batteries Included": "No",
         "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Energy Rating": "3 Star",
-        "Capacity": "1 Ton",
-        "Brand": "Daikin",
         "Control Console": "Remote Control",
-        "Installation Type": "Split System",
-        "Colour": "White",
-        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
-        "Battery Cell Type": "Zinc",
-        "Annual Power Consumption": "548.84 kWh/year",
-        "Cooling Power Input": "709 W",
-        "Form Factor": "Mini-Split",
-        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
-        "Country of Origin": "India",
-        "Voltage": "230 V",
-        "Certification": "Energy Star",
         "Item Weight": "36 Kg",
+        "Brand": "Daikin",
+        "Colour": "White",
+        "Voltage": "230 V",
         "Batteries Required": "Yes",
-        "Wattage": "709 W"
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Capacity": "1 Ton",
+        "Cooling Power Input": "709 W",
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Noise Level": "32 dB",
+        "Annual Power Consumption": "548.84 kWh/year",
+        "Battery Cell Type": "Zinc",
+        "Model‎": "FTL28U",
+        "Form Factor": "Mini-Split",
+        "Wattage": "709 W",
+        "Country of Origin": "India",
+        "Certification": "Energy Star",
+        "Batteries Included": "No",
+        "Installation Type": "Split System",
+        "Energy Rating": "3 Star"
       },
       "rating": 5,
       "numReviews": 3
