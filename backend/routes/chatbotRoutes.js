@@ -2,6 +2,9 @@ import { Router } from 'express';
 import { retrieveContext, generateResponse } from '../services/ragService.js';
 import { logTurn } from '../services/conversationLog.js';
 import { requireUser, perUserLimit } from '../middleware/userAuth.js';
+import { answer, MAX_HISTORY, MAX_MESSAGE } from '../kb/answer.js';
+import { wantsStream, openStream } from '../kb/respond.js';
+import { getStore } from '../kb/store.js';
 
 const router = Router();
 
@@ -16,8 +19,59 @@ const GREETING_RESPONSES = [
     "Greetings! ❄️ Ready to help you with all things AC. Ask away!"
 ];
 
+// GET /api/chat/status — knowledge freshness (no auth; no secrets)
+router.get('/status', (_req, res) => {
+  const s = getStore();
+  res.json({ chunks: s.chunks.length, builtAt: s.builtAt, sources: s.meta.sources || {} });
+});
+
+// New agent: { messages: [{role, content}] } -> SSE (Accept: text/event-stream) or JSON
+const agentHandler = async (req, res) => {
+  const { messages, sessionId } = req.body || {};
+  if (!Array.isArray(messages) || !messages.length) return res.status(400).json({ message: 'messages are required' });
+  if (messages.length > MAX_HISTORY * 2) return res.status(400).json({ message: 'Conversation too long — please start a new chat.' });
+  if (messages.some((m) => typeof m?.content !== 'string' || m.content.length > MAX_MESSAGE)) {
+    return res.status(400).json({ message: `Messages must be under ${MAX_MESSAGE} characters.` });
+  }
+  const user = { id: req.user.uid, email: req.user.email || null, name: req.body?.user?.name || req.user.name || null };
+  const question = String(messages[messages.length - 1]?.content || '');
+  const log = (result) => logTurn({ sessionId, channel: 'chat', user, messages: [
+    { role: 'user', content: question },
+    { role: 'assistant', content: result.message, actions: result.actions },
+  ] });
+
+  if (wantsStream(req)) {
+    const stream = openStream(res);
+    let streamed = '';
+    try {
+      const result = await answer({ messages, user, onToken: (t) => { streamed += t; stream.send('token', { t }); } });
+      stream.send('done', result);
+      log(result);
+    } catch (e) {
+      console.error('[chat] agent error:', e.message);
+      stream.send('error', {
+        error: e.status === 400 ? e.message : (/429|cooling|No LLM/i.test(e.message) || e.allCooling ? 'busy' : 'failed'),
+        partial: e.partial ? streamed : '',
+      });
+    } finally {
+      stream.end();
+    }
+    return undefined;
+  }
+  try {
+    const result = await answer({ messages, user });
+    log(result);
+    return res.json(result);
+  } catch (e) {
+    console.error('[chat] agent error:', e.message);
+    const busy = /429|No LLM/i.test(e.message) || e.allCooling;
+    return res.status(e.status || (busy ? 503 : 502)).json({ message: e.status === 400 ? e.message : (busy ? 'busy' : 'failed') });
+  }
+};
+
 // The chat assistant is for signed-in users only (also protects the free AI quotas)
-router.post('/', requireUser, perUserLimit({ max: 30, name: 'chat messages' }), async (req, res) => {
+router.post('/', requireUser, perUserLimit({ max: 30, name: 'chat messages' }), async (req, res, next) => {
+    if (Array.isArray(req.body?.messages)) return agentHandler(req, res, next);
     // Log every reply sent from this route to Firestore (non-blocking)
     const originalJson = res.json.bind(res);
     res.json = (body) => {

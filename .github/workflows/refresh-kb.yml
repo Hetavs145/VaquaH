@@ -1,0 +1,100 @@
+name: Refresh chat knowledge base
+
+# Keeps the VaquaH chat assistant current without manual steps:
+#   1. reads the live catalogue (products, services, public offers) from Firestore
+#   2. crawls every public page of the live site with a real browser
+#   3. re-embeds everything (free local model) into backend/data/index.json
+#   4. runs the regression eval — a failing eval never publishes
+#   5. commits the new knowledge base; Vercel redeploys the backend on push
+#
+# Repository settings (Settings -> Secrets and variables -> Actions):
+#   Variables: FIREBASE_PROJECT_ID (default vaquah-react), SITE_URL (default https://www.vaquah.in)
+#   Secrets:   FIREBASE_WEB_API_KEY (the public web API key, same as VITE_FIREBASE_API_KEY)
+#   Optional secrets for answer checks in the eval: GROQ_API_KEY, CLOUDFLARE_ACCOUNT_ID,
+#   CLOUDFLARE_API_TOKEN, OPENROUTER_API_KEY (without them the eval checks retrieval only)
+
+on:
+  schedule:
+    # 21:30 UTC = 03:00 IST, daily
+    - cron: '30 21 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/content/faq.md'
+      - 'backend/kb/**'
+      - 'backend/scripts/**'
+      - 'backend/eval/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-kb
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Playwright + Chromium (site crawl)
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Fetch live catalogue
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID || 'vaquah-react' }}
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+        run: node backend/scripts/fetch-catalog.js
+
+      - name: Crawl the website
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://www.vaquah.in' }}
+        run: node backend/scripts/refresh-site.js
+
+      # --strict on the nightly run: a stale/missing source or a big drop in content is a red build,
+      # not a quiet shipment of old data. Push-triggered runs (FAQ edits) aren't strict.
+      - name: Rebuild knowledge index
+        run: node backend/scripts/build-index.js ${{ github.event_name == 'schedule' && '--strict' || '' }}
+
+      - name: Eval the rebuilt agent
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          EVAL_MIN_PASS_RATE: ${{ vars.EVAL_MIN_PASS_RATE || '0.8' }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID || 'vaquah-react' }}
+        run: node backend/scripts/eval.js
+
+      - name: Commit if the knowledge actually changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add backend/data/index.json backend/data/website.json backend/data/catalog.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          # fetchedAt/builtAt change every run: only publish when the content changed
+          CHANGED=$(git diff --cached --numstat | awk '{s+=$1+$2} END {print s+0}')
+          if [ "$CHANGED" -le 6 ]; then
+            echo "Only timestamps changed — skipping."
+            git reset -q
+            exit 0
+          fi
+          git commit -m "chore: refresh chat knowledge base"
+          git push
