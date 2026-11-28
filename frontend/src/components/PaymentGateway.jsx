@@ -173,8 +173,8 @@ const PaymentGateway = ({ amount, prepare, onPaid, onCancel, checkoutId, disable
       </div>
 
       <div className="space-y-4">
-        <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mb-4">
-          <p className="text-sm text-blue-700 flex items-start">
+        <div className="bg-cool-tint border border-cool/30 rounded-md p-4 mb-4">
+          <p className="text-sm text-cool-dark flex items-start">
             <AlertCircle size={16} className="mr-2 mt-0.5" />
             {user
               ? "We use Razorpay for secure payment processing. Click 'Pay' to continue."
@@ -184,7 +184,7 @@ const PaymentGateway = ({ amount, prepare, onPaid, onCancel, checkoutId, disable
 
         <Button
           onClick={handlePayment}
-          className="w-full bg-vaquah-blue hover:bg-vaquah-dark-blue"
+          className="w-full bg-ink hover:bg-ink/85"
           disabled={busy || disabled}
         >
           {label}

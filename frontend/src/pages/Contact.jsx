@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Phone, Mail, MapPin, Send } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import PageHeader from '@/components/PageHeader';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -42,14 +43,9 @@ const Contact = () => {
       <Navbar />
       <div className="flex-1">
         {/* Hero Section */}
-        <div className="bg-vaquah-blue text-white py-20 animate-fade-in">
-          <div className="container-custom text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 animate-slide-up">Get in Touch</h1>
-            <p className="text-xl max-w-2xl mx-auto opacity-90 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              Have questions? We'd love to hear from you.
-            </p>
-          </div>
-        </div>
+        <PageHeader title="Get in Touch">
+          Have questions? We'd love to hear from you.
+        </PageHeader>
 
         <div className="container-custom section-padding">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
@@ -65,7 +61,7 @@ const Contact = () => {
               <div className="space-y-6">
                 <Card className="border-none shadow-md hover:shadow-lg transition-all duration-300 card-hover">
                   <CardContent className="p-6 flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-vaquah-blue">
+                    <div className="w-12 h-12 bg-cool-tint rounded-full flex items-center justify-center text-vaquah-blue">
                       <Phone size={24} />
                     </div>
                     <div>
@@ -77,7 +73,7 @@ const Contact = () => {
 
                 <Card className="border-none shadow-md hover:shadow-lg transition-all duration-300 card-hover">
                   <CardContent className="p-6 flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-vaquah-blue">
+                    <div className="w-12 h-12 bg-cool-tint rounded-full flex items-center justify-center text-vaquah-blue">
                       <Mail size={24} />
                     </div>
                     <div>
@@ -89,7 +85,7 @@ const Contact = () => {
 
                 <Card className="border-none shadow-md hover:shadow-lg transition-all duration-300 card-hover">
                   <CardContent className="p-6 flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-vaquah-blue">
+                    <div className="w-12 h-12 bg-cool-tint rounded-full flex items-center justify-center text-vaquah-blue">
                       <MapPin size={24} />
                     </div>
                     <div>
@@ -141,7 +137,7 @@ const Contact = () => {
                     </div>
                     <Button
                       type="submit"
-                      className="w-full bg-vaquah-blue hover:bg-vaquah-dark-blue text-white py-6 text-lg transition-all duration-300 transform hover:scale-[1.02]"
+                      className="w-full bg-ink hover:bg-ink/85 text-white py-6 text-lg transition-all duration-300 transform hover:scale-[1.02]"
                       disabled={loading}
                     >
                       {loading ? 'Sending...' : (

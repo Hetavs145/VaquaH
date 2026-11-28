@@ -23,7 +23,7 @@ const Wishlist = () => {
                         </div>
                         <h1 className="text-2xl sm:text-3xl font-bold mb-4 font-sans leading-tight">Your Wishlist is Empty</h1>
                         <p className="text-gray-600 text-base sm:text-lg mb-6">Save items you love to buy later!</p>
-                        <Button onClick={() => navigate('/products')} className="bg-vaquah-blue hover:bg-vaquah-dark-blue">
+                        <Button onClick={() => navigate('/products')} className="bg-ink hover:bg-ink/85">
                             Browse Products
                         </Button>
                     </div>

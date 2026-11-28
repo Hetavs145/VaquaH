@@ -105,7 +105,7 @@ const AdminDashboard = () => {
       <div className="min-h-screen flex flex-col">
         <Navbar />
         <div className="container-custom py-8 flex-1 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-cool"></div>
         </div>
         <Footer />
       </div>
@@ -128,7 +128,7 @@ const AdminDashboard = () => {
               </p>
               <Button
                 onClick={() => navigate('/admin/setup')}
-                className="w-full bg-blue-600 hover:bg-blue-700"
+                className="w-full bg-ink hover:bg-ink/85"
               >
                 Request Admin Access
               </Button>
@@ -146,7 +146,7 @@ const AdminDashboard = () => {
       description: 'View and manage customer orders, update statuses',
       icon: ShoppingCart,
       path: '/admin/orders',
-      color: 'bg-blue-500'
+      color: 'bg-ink'
     },
     {
       title: 'Services Management',
@@ -205,7 +205,7 @@ const AdminDashboard = () => {
       <Navbar />
       <div className="container-custom py-8 flex-1">
         <div className="flex items-center gap-3 mb-8">
-          <Shield className="w-8 h-8 text-blue-600" />
+          <Shield className="w-8 h-8 text-cool-dark" />
           <h1 className="text-3xl font-bold">Admin Dashboard</h1>
           <Badge className="bg-green-100 text-green-800 border-green-200">Admin</Badge>
         </div>

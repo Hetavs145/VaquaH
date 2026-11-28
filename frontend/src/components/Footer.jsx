@@ -1,104 +1,48 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Instagram, Phone, Mail, MapPin } from 'lucide-react';
+import { Instagram, Mail, Phone, MapPin } from 'lucide-react';
 import ScrollToTopButton from './ScrollToTopButton';
 import { openCookieSettings } from '@/lib/consent';
 
-const Footer = () => {
-  return (
-    <footer className="bg-gray-900 text-gray-300">
-      <div className="container mx-auto px-4 py-12">
-        {/* Main footer content */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Company info */}
-          <div className="col-span-1">
-            <h2 className="text-2xl font-bold text-white mb-4">VaquaH</h2>
-            <p className="mb-4 text-sm leading-relaxed">
-              Premium Split AC solutions for Indian homes and businesses. Quality products, expert installation, and reliable services.
-            </p>
-            <div className="flex space-x-4">
-              <a href="https://www.instagram.com/hetav.shah145/" target="_blank" rel="noreferrer" className="hover:text-white transition-colors"><Instagram size={20} /></a>
-              <a href="mailto:contact@vaquah.in" className="hover:text-white transition-colors"><Mail size={20} /></a>
-            </div>
-          </div>
+const COLUMNS = [
+  { title: 'Shop', links: [['/products', 'Air conditioners'], ['/services', 'Services'], ['/contracts', 'Maintenance plans'], ['/dashboard', 'Track an order']] },
+  { title: 'Help', links: [['/faqs', 'FAQs'], ['/warranty', 'Warranty'], ['/shipping', 'Shipping'], ['/returns', 'Returns and refunds'], ['/contact', 'Contact'], ['/guide', 'Voice & Air Click guide']] },
+  { title: 'Company', links: [['/about', 'About us'], ['/privacy-policy', 'Privacy Policy'], ['/terms', 'Terms of Service'], ['/cookie-policy', 'Cookie Policy']] },
+];
 
-          {/* Quick Links */}
-          <div className="col-span-1">
-            <h3 className="text-xl font-bold text-white mb-4">Quick Links</h3>
-            <ul className="space-y-2">
-              <li><Link to="/products" className="hover:text-white transition-colors">Products</Link></li>
-              <li><Link to="/services" className="hover:text-white transition-colors">Services</Link></li>
-              <li><Link to="/appointments/new" className="hover:text-white transition-colors">Book Appointment</Link></li>
-              <li><Link to="/about" className="hover:text-white transition-colors">About Us</Link></li>
-              <li><Link to="/contact" className="hover:text-white transition-colors">Contact</Link></li>
-            </ul>
-          </div>
-
-          {/* Customer Support */}
-          <div className="col-span-1">
-            <h3 className="text-xl font-bold text-white mb-4">Customer Support</h3>
-            <ul className="space-y-2">
-              <li><Link to="/faqs" className="hover:text-white transition-colors">FAQs</Link></li>
-              <li><Link to="/warranty" className="hover:text-white transition-colors">Warranty Policy</Link></li>
-              <li><Link to="/shipping" className="hover:text-white transition-colors">Shipping Info</Link></li>
-              <li><Link to="/returns" className="hover:text-white transition-colors">Returns & Refunds</Link></li>
-              <li><Link to="/dashboard" className="hover:text-white transition-colors">Track Your Order</Link></li>
-            </ul>
-          </div>
-
-          {/* Contact Info */}
-          <div className="col-span-1">
-            <h3 className="text-xl font-bold text-white mb-4">Contact Us</h3>
-            <div className="space-y-3">
-              <div className="flex items-start">
-                <Phone size={18} className="mr-2 mt-1 flex-shrink-0" />
-                <div>
-                  <p className="text-sm">+91 9999999999</p>
-                  <p className="text-[10px] text-red-400">(This number is not an actual number please do not call)</p>
-                  <p className="text-xs text-gray-400">Mon-Sat: 10AM - 7PM IST</p>
-                </div>
-              </div>
-              <div className="flex items-start">
-                <Mail size={18} className="mr-2 mt-1 flex-shrink-0" />
-                <span className="text-sm">contact@vaquah.in</span>
-              </div>
-              <div className="flex items-start">
-                <MapPin size={18} className="mr-2 mt-1 flex-shrink-0" />
-                <span className="text-sm">Vadodara Gujarat -390023, India</span>
-              </div>
-            </div>
-          </div>
+const Footer = () => (
+  <footer className="bg-ink text-[#B9C3C8]">
+    <div className="container-custom pb-10 pt-16">
+      <div className="grid gap-12 lg:grid-cols-[1.6fr_repeat(3,minmax(0,1fr))]">
+        <div className="flex max-w-sm flex-col gap-5">
+          <img src="/brand/vaquah-lockup-dark.svg" alt="VaquaH" className="h-8 w-auto self-start" />
+          <p className="text-sm leading-relaxed">AC sales, installation and service in Vadodara, Gujarat. Monday to Saturday, 10 AM to 7 PM.</p>
+          <ul className="flex flex-col gap-2.5 text-sm">
+            <li className="flex items-center gap-2.5"><Phone size={15} aria-hidden="true" /> <a href="tel:+919999999999" className="hover:text-white">+91 99999 99999</a></li>
+            <li className="flex items-center gap-2.5"><Mail size={15} aria-hidden="true" /> <a href="mailto:contact@vaquah.in" className="hover:text-white">contact@vaquah.in</a></li>
+            <li className="flex items-center gap-2.5"><MapPin size={15} aria-hidden="true" /> Vadodara, Gujarat 390023</li>
+          </ul>
+          <a href="https://www.instagram.com/hetav.shah145/" target="_blank" rel="noreferrer" aria-label="VaquaH on Instagram" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 hover:border-white/40 hover:text-white">
+            <Instagram size={17} />
+          </a>
         </div>
-
-        {/* Payment methods */}
-        <div className="border-t border-gray-700 mt-8 pt-8">
-          <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center space-y-6 lg:space-y-0">
-            <div className="text-center lg:text-left">
-              <p className="text-sm font-medium mb-3">Accept Payments Via</p>
-              <div className="flex flex-wrap justify-center lg:justify-start gap-2">
-                <div className="bg-white text-xs text-gray-800 px-3 py-2 rounded-md font-medium">UPI</div>
-                <div className="bg-white text-xs text-gray-800 px-3 py-2 rounded-md font-medium">RuPay</div>
-                <div className="bg-white text-xs text-gray-800 px-3 py-2 rounded-md font-medium">Visa</div>
-                <div className="bg-white text-xs text-gray-800 px-3 py-2 rounded-md font-medium">MasterCard</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Copyright */}
-        <div className="border-t border-gray-700 mt-8 pt-6 text-center">
-          <p className="text-sm mb-3">© 2025–2027 VaquaH. All Rights Reserved.</p>
-          <div className="flex flex-col sm:flex-row justify-center items-center space-y-2 sm:space-y-0 sm:space-x-4">
-            <Link to="/privacy-policy" className="hover:text-white transition-colors text-sm">Privacy Policy</Link>
-            <Link to="/terms" className="hover:text-white transition-colors text-sm">Terms of Service</Link>
-            <Link to="/cookie-policy" className="hover:text-white transition-colors text-sm">Cookie Policy</Link>
-            <button type="button" onClick={openCookieSettings} className="hover:text-white transition-colors text-sm">Cookie Settings</button>
-          </div>
+        {COLUMNS.map((col) => (
+          <nav key={col.title} aria-label={col.title} className="flex flex-col gap-3 text-sm">
+            <p className="mb-1 font-medium text-white">{col.title}</p>
+            {col.links.map(([to, label]) => <Link key={to} to={to} className="hover:text-white">{label}</Link>)}
+          </nav>
+        ))}
+      </div>
+      <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-6 text-[13px] sm:flex-row sm:items-center sm:justify-between">
+        <p>© 2025–2027 VaquaH. All Rights Reserved.</p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <span>We accept UPI, RuPay, Visa and Mastercard</span>
+          <button type="button" onClick={openCookieSettings} className="underline-offset-4 hover:text-white hover:underline">Cookie Settings</button>
         </div>
       </div>
-      <ScrollToTopButton />
-    </footer>
-  );
-};
+    </div>
+    <ScrollToTopButton />
+  </footer>
+);
 
 export default Footer;

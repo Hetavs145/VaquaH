@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ProductCarousel from '@/components/ProductCarousel';
+import PageHeader from '@/components/PageHeader';
 
 const Products = () => {
   const navigate = useNavigate();
@@ -150,15 +151,9 @@ const Products = () => {
       <Navbar />
       <main className="flex-grow">
         {/* Hero Section */}
-        <div className="bg-vaquah-blue text-white py-16 animate-fade-in">
-          <div className="container-custom text-center">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4 animate-slide-up">Our Products</h1>
-            <p className="text-lg opacity-90 max-w-2xl mx-auto animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              Discover our range of energy-efficient split ACs designed for Indian homes and climate.
-              Built with advanced technology for optimal cooling and electricity savings.
-            </p>
-          </div>
-        </div>
+        <PageHeader title="Our Products">
+          Discover our range of energy-efficient split ACs designed for Indian homes and climate. Built with advanced technology for optimal cooling and electricity savings.
+        </PageHeader>
 
         <section className="py-8 sm:py-12">
           <div className="container mx-auto px-4">
@@ -170,7 +165,7 @@ const Products = () => {
                 {/* Filters Group */}
                 <div className="w-full md:w-auto flex flex-wrap gap-3 items-center">
                   <div className="flex items-center gap-2 text-gray-600 font-medium mr-2">
-                    <span className="p-2 bg-blue-50 rounded-lg text-vaquah-blue">
+                    <span className="p-2 bg-cool-tint rounded-lg text-vaquah-blue">
                       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
                     </span>
                     Filters:
@@ -238,12 +233,12 @@ const Products = () => {
 
             {loading ? (
               <div className="text-center text-gray-500 py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-cool mx-auto mb-4"></div>
                 Loading products...
               </div>
             ) : filteredAndSorted.length === 0 ? (
               <div className="text-center py-16">
-                <div className="bg-blue-50 inline-block p-4 rounded-full mb-4">
+                <div className="bg-cool-tint inline-block p-4 rounded-full mb-4">
                   <Clock className="w-12 h-12 text-vaquah-blue" />
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-2">Coming Soon!</h3>

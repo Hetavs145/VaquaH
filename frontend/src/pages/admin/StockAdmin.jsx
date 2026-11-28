@@ -112,7 +112,7 @@ const StockAdmin = () => {
             <Navbar />
             <div className="container-custom py-4 sm:py-8 flex-1">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-6">
-                    <Package className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" />
+                    <Package className="w-6 h-6 sm:w-8 sm:h-8 text-cool-dark" />
                     <h1 className="text-2xl sm:text-3xl font-bold">Update Stock</h1>
                     <Badge className="bg-green-100 text-green-800 border-green-200 w-fit">Admin</Badge>
                 </div>
@@ -144,7 +144,7 @@ const StockAdmin = () => {
                     <CardContent>
                         {loading ? (
                             <div className="flex justify-center py-8">
-                                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-600"></div>
+                                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-cool"></div>
                             </div>
                         ) : filteredProducts.length === 0 ? (
                             <div className="text-center py-8 text-gray-500">No products found</div>

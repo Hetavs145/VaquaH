@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, NavLink, useLocation } from 'react-router-dom';
-import { Button } from "@/components/ui/button";
-import { ShoppingCart, Menu, X, User, LogOut, Home, LayoutDashboard, Package, Wrench, Tag, Percent, Settings, Users, BarChart, Mic, Hand, BookOpen } from 'lucide-react';
+import { ShoppingCart, Menu, X, LogOut, LayoutDashboard, Package, Wrench, Tag, Percent, BarChart, Mic, Hand, BookOpen, Search, Boxes } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext.jsx';
 import { useCart } from '@/context/CartContext';
 import { useAssistant } from '@/context/AssistantContext';
@@ -12,331 +11,187 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
+const LINKS = [
+  { to: '/products', label: 'Air conditioners' },
+  { to: '/services', label: 'Services' },
+  { to: '/contracts', label: 'Maintenance plans' },
+  { to: '/contact', label: 'Contact' },
+];
+
+const ADMIN = [
+  { to: '/admin', label: 'Overview', icon: BarChart },
+  { to: '/admin/orders', label: 'Orders', icon: Package },
+  { to: '/admin/services', label: 'Services', icon: Wrench },
+  { to: '/admin/products', label: 'Products', icon: Tag },
+  { to: '/admin/stock', label: 'Stock', icon: Boxes },
+  { to: '/admin/service-rates', label: 'Service rates', icon: Percent },
+  { to: '/admin/offers', label: 'Offers', icon: Percent },
+];
+
+const iconBtn = 'grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-ink/5';
+const menuItem = 'cursor-pointer rounded-lg px-3 py-2.5 text-[15px] text-ink focus:bg-ink/5 focus:text-ink';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { user, logout } = useAuth();
   const { state: cartState } = useCart();
   const { openAssistant, isGestureModeEnabled, toggleGestureMode, isListening } = useAssistant();
   const navigate = useNavigate();
   const location = useLocation();
+  const cartCount = cartState.cartItems.length;
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
+  useEffect(() => { setIsMenuOpen(false); setSearchOpen(false); }, [location.pathname]);
 
   const handleLogout = () => {
     logout();
     navigate('/');
   };
 
+  const linkCls = ({ isActive }) =>
+    `text-[15px] transition-colors ${isActive ? 'text-ink underline decoration-cool decoration-2 underline-offset-[10px]' : 'text-ink/75 hover:text-ink'}`;
+
   return (
-    <nav className="bg-white shadow-sm sticky top-0 z-50">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center">
-            <span className="text-2xl font-heading font-bold text-vaquah-blue">VaquaH</span>
+    <header className="sticky top-0 z-50">
+      <div className="bg-ink px-4 py-2.5 text-center text-[13px] text-paper-2">
+        Serving homes across Vadodara · Book a technician online from ₹100
+      </div>
+      <nav className="border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85" aria-label="Main">
+        <div className="container-custom flex h-[72px] items-center gap-6">
+          <Link to="/" className="flex shrink-0 items-center" aria-label="VaquaH home">
+            <img src="/brand/vaquah-lockup-light.svg" alt="VaquaH" className="h-8 w-auto" />
           </Link>
 
-          {/* Search bar - hidden on mobile */}
-          <div className="hidden md:flex flex-1 mx-8">
-            <SearchBar className="w-full max-w-xl" />
+          <div className="hidden flex-1 items-center justify-center gap-8 lg:flex">
+            {LINKS.map((l) => <NavLink key={l.to} to={l.to} className={linkCls}>{l.label}</NavLink>)}
           </div>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-4">
-            <NavLink
-              to="/"
-              className={({ isActive }) =>
-                `${isActive ? 'text-vaquah-blue border border-vaquah-blue bg-white' : 'text-white bg-vaquah-blue'} hover:text-black flex items-center px-4 py-2 rounded-md font-medium`
-              }
-              end
-            >
-              <Home size={18} className="mr-2" />
-              Home
-            </NavLink>
-            <NavLink
-              to="/products"
-              className={({ isActive }) =>
-                `${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:text-vaquah-blue`
-              }
-            >
-              Products
-            </NavLink>
-            <NavLink
-              to="/appointments/new"
-              className={({ isActive }) =>
-                `${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:text-vaquah-blue`
-              }
-            >
-              Schedule Service
-            </NavLink>
-            <NavLink
-              to="/contracts"
-              className={({ isActive }) =>
-                `${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:text-vaquah-blue`
-              }
-            >
-              Contracts
-            </NavLink>
+          <div className="ml-auto flex items-center gap-1 lg:ml-0">
+            <button type="button" onClick={() => setSearchOpen((v) => !v)} className={iconBtn} aria-label="Search" aria-expanded={searchOpen}>
+              <Search size={19} />
+            </button>
 
-
-            <NavLink
-              to="/contact"
-              className={({ isActive }) =>
-                `${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:text-vaquah-blue`
-              }
-            >
-              Contact
-            </NavLink>
-
-            {/* Assistant Controls (signed-in users only) */}
             {user && (
               <>
                 <button
+                  type="button"
                   onClick={openAssistant}
-                  className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isListening ? 'text-vaquah-blue bg-blue-50 animate-pulse' : 'text-gray-600'}`}
+                  className={`${iconBtn} hidden sm:grid ${isListening ? 'bg-cool-tint text-cool' : ''}`}
                   title="Voice Assistant"
+                  aria-label="Voice Assistant"
                 >
-                  <Mic size={20} />
+                  <Mic size={19} />
                 </button>
-
                 <button
+                  type="button"
                   onClick={toggleGestureMode}
-                  className={`p-2 rounded-full hover:bg-gray-100 transition-colors ${isGestureModeEnabled ? 'text-green-500 bg-green-50' : 'text-gray-600'}`}
+                  className={`${iconBtn} hidden sm:grid ${isGestureModeEnabled ? 'bg-cool-tint text-cool' : ''}`}
                   title={isGestureModeEnabled ? 'Turn off Air Click' : 'Air Click'}
                   aria-label="Air Click"
+                  aria-pressed={isGestureModeEnabled}
                 >
-                  <Hand size={20} />
+                  <Hand size={19} />
                 </button>
+                <Link to="/cart" className={`${iconBtn} relative`} aria-label={`Cart, ${cartCount} items`}>
+                  <ShoppingCart size={19} />
+                  {cartCount > 0 && (
+                    <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-cool px-1 text-[11px] font-semibold text-white">{cartCount}</span>
+                  )}
+                </Link>
               </>
-            )}
-
-            {user && (
-              <Link to="/cart" className="relative p-2">
-                <ShoppingCart size={20} className="text-gray-700" />
-                <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-vaquah-orange rounded-full">
-                  {cartState.cartItems.length}
-                </span>
-              </Link>
             )}
 
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative h-8 w-8 rounded-full">
-                    <Avatar className="h-8 w-8 flex items-center justify-center">
+                  <button type="button" className="ml-1 rounded-full outline-none ring-cool focus-visible:ring-2" aria-label="Account menu">
+                    <Avatar className="h-9 w-9">
                       <AvatarImage src={user.photoURL} alt={user.name} referrerPolicy="no-referrer" />
-                      <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+                      <AvatarFallback className="bg-ink text-sm text-paper">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
                     </Avatar>
-                  </Button>
+                  </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64 bg-white border-gray-100 shadow-xl rounded-xl p-2 animate-in fade-in zoom-in-95 duration-200">
-                  <div className="px-3 py-2 border-b border-gray-100 mb-2">
-                    <p className="font-semibold text-gray-800">{user.name}</p>
-                    <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                <DropdownMenuContent align="end" className="w-64 rounded-xl border-line bg-white p-2 shadow-xl">
+                  <div className="mb-2 border-b border-line px-3 py-2">
+                    <p className="font-medium text-ink">{user.name}</p>
+                    <p className="truncate text-xs text-mute">{user.email}</p>
                   </div>
-
-                  <DropdownMenuItem onClick={() => navigate('/dashboard')} className="cursor-pointer hover:bg-blue-50 hover:text-vaquah-blue focus:bg-blue-50 focus:text-vaquah-blue rounded-lg px-3 py-2.5 transition-colors duration-200 mb-1">
-                    <LayoutDashboard className="h-4 w-4 mr-2.5" />
-                    <span>Dashboard</span>
+                  <DropdownMenuItem onClick={() => navigate('/dashboard')} className={menuItem}>
+                    <LayoutDashboard className="mr-2.5 h-4 w-4" /> Dashboard
                   </DropdownMenuItem>
-
-                  <DropdownMenuItem onClick={() => navigate('/guide')} className="cursor-pointer hover:bg-blue-50 hover:text-vaquah-blue focus:bg-blue-50 focus:text-vaquah-blue rounded-lg px-3 py-2.5 transition-colors duration-200 mb-1">
-                    <BookOpen className="h-4 w-4 mr-2.5" />
-                    <span>Voice & Air Click Guide</span>
+                  <DropdownMenuItem onClick={() => navigate('/guide')} className={menuItem}>
+                    <BookOpen className="mr-2.5 h-4 w-4" /> Voice & Air Click guide
                   </DropdownMenuItem>
-
                   {user.isAdmin && (
                     <>
-                      <div className="px-2 py-1.5 text-xs font-semibold text-gray-400 uppercase tracking-wider mt-2 mb-1">Admin Controls</div>
-
-                      <DropdownMenuItem onClick={() => navigate('/admin')} className="cursor-pointer hover:bg-blue-50 hover:text-vaquah-blue focus:bg-blue-50 focus:text-vaquah-blue rounded-lg px-3 py-2.5 transition-colors duration-200 mb-1">
-                        <BarChart className="h-4 w-4 mr-2.5" />
-                        <span>Overview</span>
-                      </DropdownMenuItem>
-
-                      <DropdownMenuItem onClick={() => navigate('/admin/orders')} className="cursor-pointer hover:bg-blue-50 hover:text-vaquah-blue focus:bg-blue-50 focus:text-vaquah-blue rounded-lg px-3 py-2.5 transition-colors duration-200 mb-1">
-                        <Package className="h-4 w-4 mr-2.5" />
-                        <span>Orders</span>
-                      </DropdownMenuItem>
-
-                      <DropdownMenuItem onClick={() => navigate('/admin/services')} className="cursor-pointer hover:bg-blue-50 hover:text-vaquah-blue focus:bg-blue-50 focus:text-vaquah-blue rounded-lg px-3 py-2.5 transition-colors duration-200 mb-1">
-                        <Wrench className="h-4 w-4 mr-2.5" />
-                        <span>Services</span>
-                      </DropdownMenuItem>
-
-                      <DropdownMenuItem onClick={() => navigate('/admin/products')} className="cursor-pointer hover:bg-blue-50 hover:text-vaquah-blue focus:bg-blue-50 focus:text-vaquah-blue rounded-lg px-3 py-2.5 transition-colors duration-200 mb-1">
-                        <Tag className="h-4 w-4 mr-2.5" />
-                        <span>Products</span>
-                      </DropdownMenuItem>
-
-                      <DropdownMenuItem onClick={() => navigate('/admin/stock')} className="cursor-pointer hover:bg-blue-50 hover:text-vaquah-blue focus:bg-blue-50 focus:text-vaquah-blue rounded-lg px-3 py-2.5 transition-colors duration-200 mb-1">
-                        <LayoutDashboard className="h-4 w-4 mr-2.5" />
-                        <span>Stock</span>
-                      </DropdownMenuItem>
-
-                      <DropdownMenuItem onClick={() => navigate('/admin/service-rates')} className="cursor-pointer hover:bg-blue-50 hover:text-vaquah-blue focus:bg-blue-50 focus:text-vaquah-blue rounded-lg px-3 py-2.5 transition-colors duration-200 mb-1">
-                        <Percent className="h-4 w-4 mr-2.5" />
-                        <span>Service Rates</span>
-                      </DropdownMenuItem>
-
-                      <DropdownMenuItem onClick={() => navigate('/admin/offers')} className="cursor-pointer hover:bg-blue-50 hover:text-vaquah-blue focus:bg-blue-50 focus:text-vaquah-blue rounded-lg px-3 py-2.5 transition-colors duration-200 mb-1">
-                        <Percent className="h-4 w-4 mr-2.5" />
-                        <span>Offers</span>
-                      </DropdownMenuItem>
+                      <p className="mb-1 mt-2 px-3 text-xs font-medium uppercase tracking-wider text-mute">Admin</p>
+                      {ADMIN.map(({ to, label, icon: Icon }) => (
+                        <DropdownMenuItem key={to} onClick={() => navigate(to)} className={menuItem}>
+                          <Icon className="mr-2.5 h-4 w-4" /> {label}
+                        </DropdownMenuItem>
+                      ))}
                     </>
                   )}
-
-                  <DropdownMenuSeparator className="my-2 bg-gray-100" />
-
-                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600 hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700 rounded-lg px-3 py-2.5 transition-colors duration-200">
-                    <LogOut className="h-4 w-4 mr-2.5" />
-                    <span>Logout</span>
+                  <DropdownMenuSeparator className="my-2 bg-line" />
+                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer rounded-lg px-3 py-2.5 text-[15px] text-red-700 focus:bg-red-50 focus:text-red-700">
+                    <LogOut className="mr-2.5 h-4 w-4" /> Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div className="flex items-center gap-2">
-                <Link to="/guide">
-                  <Button variant="ghost" size="sm" className="hidden md:flex items-center text-gray-600 hover:text-vaquah-blue">
-                    <BookOpen size={18} className="mr-2" />
-                    Guide
-                  </Button>
-                </Link>
-                <Link to="/login">
-                  <Button variant="outline" size="sm" className="flex items-center">
-                    <User size={16} className="mr-2" />
-                    SignIn/SignUp
-                  </Button>
-                </Link>
-              </div>
+              <Link to="/login" className="ml-2 hidden text-[15px] text-ink/75 hover:text-ink sm:block">Sign in</Link>
             )}
-          </div>
 
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
-            <NavLink
-              to="/"
-              className={({ isActive }) =>
-                `${isActive ? 'text-vaquah-blue border border-vaquah-blue bg-white' : 'text-white bg-vaquah-blue'} mr-3 flex items-center px-3 py-2 rounded-md`
-              }
-              end
-            >
-              <Home size={18} />
-            </NavLink>
-            {user && (
-              <Link to="/cart" className="relative p-2 mr-2">
-                <ShoppingCart size={20} className="text-gray-700" />
-                <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-vaquah-orange rounded-full">
-                  {cartState.cartItems.length}
-                </span>
-              </Link>
-            )}
-            <button onClick={toggleMenu} className="text-gray-600">
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            <Link to="/services" className="ml-3 hidden h-11 items-center rounded-full bg-ink px-5 text-[15px] font-medium text-white transition-colors hover:bg-ink/85 md:flex">
+              Book a visit
+            </Link>
+
+            <button type="button" onClick={() => setIsMenuOpen((v) => !v)} className={`${iconBtn} lg:hidden`} aria-label={isMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={isMenuOpen}>
+              {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Search Bar */}
-        <div className="md:hidden pb-2">
-          <SearchBar isMobile={true} />
-        </div>
-
-        {/* Mobile Navigation Menu */}
-        {isMenuOpen && (
-          <div className="md:hidden bg-white border-t">
-            <NavLink to="/" className={({ isActive }) => `flex items-center py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`} end>
-              <Home size={18} className="mr-2" />
-              Home
-            </NavLink>
-            <NavLink to="/products" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-              Products
-            </NavLink>
-            <NavLink to="/appointments/new" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-              Schedule Service
-            </NavLink>
-            <NavLink to="/contracts" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-              Contracts
-            </NavLink>
-
-            <NavLink to="/guide" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-              Guide
-            </NavLink>
-            <NavLink to="/contact" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-              Contact
-            </NavLink>
-
-            {user && (
-              <>
-                <button
-                  onClick={openAssistant}
-                  className={`flex items-center w-full text-left py-2 px-4 ${isListening ? 'text-vaquah-blue bg-blue-50' : 'text-gray-600'} hover:bg-vaquah-light-blue`}
-                >
-                  <Mic size={18} className="mr-2" />
-                  Voice Assistant
-                </button>
-
-                <button
-                  onClick={toggleGestureMode}
-                  className={`flex items-center w-full text-left py-2 px-4 ${isGestureModeEnabled ? 'text-green-500 bg-green-50' : 'text-gray-600'} hover:bg-vaquah-light-blue`}
-                >
-                  <Hand size={18} className="mr-2" />
-                  {isGestureModeEnabled ? 'Turn off Air Click' : 'Air Click'}
-                </button>
-              </>
-            )}
-
-            {user ? (
-              <>
-                <NavLink to="/dashboard" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-                  Dashboard
-                </NavLink>
-                {user.isAdmin && (
-                  <>
-                    <NavLink to="/admin" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-                      Admin Dashboard
-                    </NavLink>
-                    <NavLink to="/admin/orders" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-                      Manage Orders
-                    </NavLink>
-                    <NavLink to="/admin/services" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-                      Manage Services
-                    </NavLink>
-                    <NavLink to="/admin/products" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-                      Manage Products
-                    </NavLink>
-                    <NavLink to="/admin/stock" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-                      Update Stock
-                    </NavLink>
-                    <NavLink to="/admin/service-rates" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-                      Update Service Rates
-                    </NavLink>
-                    <NavLink to="/admin/offers" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-                      Manage Offers
-                    </NavLink>
-                  </>
-                )}
-                <button
-                  onClick={handleLogout}
-                  className="w-full text-left py-2 px-4 text-gray-600 hover:bg-vaquah-light-blue"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <NavLink to="/login" className={({ isActive }) => `block py-2 px-4 ${isActive ? 'text-vaquah-blue' : 'text-gray-600'} hover:bg-vaquah-light-blue`}>
-                SignIn/SignUp
-              </NavLink>
-            )}
+        {searchOpen && (
+          <div className="border-t border-line bg-paper">
+            <div className="container-custom py-3">
+              <SearchBar className="mx-auto w-full max-w-2xl" />
+            </div>
           </div>
         )}
-      </div>
-    </nav>
+
+        {isMenuOpen && (
+          <div className="border-t border-line bg-paper lg:hidden">
+            <div className="container-custom flex flex-col py-2">
+              {LINKS.map((l) => (
+                <NavLink key={l.to} to={l.to} className={({ isActive }) => `border-b border-line py-3.5 text-base ${isActive ? 'text-ink font-medium' : 'text-ink/80'}`}>{l.label}</NavLink>
+              ))}
+              <NavLink to="/guide" className="border-b border-line py-3.5 text-base text-ink/80">Voice & Air Click guide</NavLink>
+              {user && (
+                <>
+                  <button type="button" onClick={openAssistant} className="flex items-center gap-2 border-b border-line py-3.5 text-left text-base text-ink/80">
+                    <Mic size={18} /> Voice Assistant
+                  </button>
+                  <button type="button" onClick={toggleGestureMode} className="flex items-center gap-2 border-b border-line py-3.5 text-left text-base text-ink/80">
+                    <Hand size={18} /> {isGestureModeEnabled ? 'Turn off Air Click' : 'Air Click'}
+                  </button>
+                  <NavLink to="/dashboard" className="border-b border-line py-3.5 text-base text-ink/80">Dashboard</NavLink>
+                  {user.isAdmin && ADMIN.map(({ to, label }) => (
+                    <NavLink key={to} to={to} className="border-b border-line py-3 pl-3 text-[15px] text-ink/70">Admin · {label}</NavLink>
+                  ))}
+                  <button type="button" onClick={handleLogout} className="py-3.5 text-left text-base text-red-700">Sign out</button>
+                </>
+              )}
+              {!user && <NavLink to="/login" className="py-3.5 text-base text-ink/80">Sign in</NavLink>}
+              <Link to="/services" className="my-3 flex h-12 items-center justify-center rounded-full bg-ink text-base font-medium text-white">Book a visit</Link>
+            </div>
+          </div>
+        )}
+      </nav>
+    </header>
   );
 };
 

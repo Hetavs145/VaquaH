@@ -141,7 +141,7 @@ const Login = () => {
                   )}
                 />
 
-                <Button type="submit" className="w-full bg-vaquah-blue hover:bg-vaquah-dark-blue">
+                <Button type="submit" className="w-full bg-ink hover:bg-ink/85">
                   Sign In
                 </Button>
               </form>

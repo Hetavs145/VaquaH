@@ -13,9 +13,9 @@ export default {
 	theme: {
 		container: {
 			center: true,
-			padding: '2rem',
+			padding: { DEFAULT: '1rem', sm: '1.5rem', lg: '2.5rem' },
 			screens: {
-				'2xl': '1400px'
+				'2xl': '1240px'
 			}
 		},
 		extend: {
@@ -64,12 +64,17 @@ export default {
 					ring: 'hsl(var(--sidebar-ring))'
 				},
 				vaquah: {
-					blue: '#0891b2', // Cyan-600
-					'light-blue': '#e0f2fe', // Sky-100
-					'dark-blue': '#0c4a6e', // Sky-900
-					orange: '#f97316', // Orange-500
-					gray: '#f1f5f9', // Slate-100
-				}
+					blue: '#0A7EA8', // Cool (brand accent)
+					'light-blue': '#E8F3F7', // Cool tint
+					'dark-blue': '#075E7E', // Cool, pressed
+					orange: '#0A7EA8', // legacy alias: badges now use the brand accent
+					gray: '#F2F4F3', // Paper
+				},
+				ink: '#111A1F',
+				paper: { DEFAULT: '#F6F4EF', 2: '#F2F4F3' },
+				line: '#DCD8CF',
+				mute: '#4C5960',
+				cool: { DEFAULT: '#0A7EA8', dark: '#075E7E', tint: '#E8F3F7', 'on-dark': '#6FCBEA' }
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -108,8 +113,9 @@ export default {
 				'pulse-soft': 'pulse-soft 2s ease-in-out infinite',
 			},
 			fontFamily: {
-				sans: ['Inter', 'sans-serif'],
-				heading: ['Poppins', 'sans-serif'],
+				sans: ['Inter', 'system-ui', 'sans-serif'],
+				heading: ['Newsreader', 'Georgia', 'serif'],
+				serif: ['Newsreader', 'Georgia', 'serif'],
 			},
 		}
 	},

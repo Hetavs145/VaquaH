@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { marketingService } from '@/services/marketingService';
 import ServiceListing from '@/components/ServiceListing';
+import PageHeader from '@/components/PageHeader';
 
 const Services = () => {
   const [services, setServices] = React.useState([]);
@@ -81,26 +82,15 @@ const Services = () => {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-paper">
       <Navbar />
       <main className="flex-grow">
-        {/* Hero section */}
-        <section className="bg-gradient-to-r from-vaquah-light-blue to-blue-100 py-8 sm:py-16">
-          <div className="container mx-auto px-4">
-            <div className="text-center max-w-3xl mx-auto">
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-6">Professional AC Services for Your Comfort</h1>
-              <p className="text-base sm:text-lg text-gray-700 mb-6 sm:mb-8 px-2">
-                From installation to maintenance, our expert technicians ensure your AC units
-                perform at their best throughout the year.
-              </p>
-              <Link to="/appointments/new">
-                <Button className="bg-vaquah-blue hover:bg-vaquah-dark-blue text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6">
-                  Book a Service Now
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </section>
+        <PageHeader
+          title="AC services in Vadodara"
+          actions={<Link to="/appointments/new" className="inline-flex h-[52px] items-center rounded-full bg-ink px-7 text-base font-medium text-white hover:bg-ink/85">Book a technician</Link>}
+        >
+          Installation, repair, gas refilling and cleaning at a fixed price. Pay the visiting charge online to book; the service price is paid after the job.
+        </PageHeader>
 
         {/* Services section */}
         <section className="py-8 sm:py-16 bg-white">
@@ -116,7 +106,7 @@ const Services = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto">
               <div className="text-center">
-                <div className="bg-vaquah-blue rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-4 text-white font-bold text-lg sm:text-xl">1</div>
+                <div className="bg-ink rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-4 text-white font-bold text-lg sm:text-xl">1</div>
                 <h3 className="text-lg sm:text-xl font-bold mb-2">Book an Appointment</h3>
                 <p className="text-gray-600 text-sm sm:text-base">
                   Choose a service and select your preferred date and time slot.
@@ -124,15 +114,15 @@ const Services = () => {
               </div>
 
               <div className="text-center">
-                <div className="bg-vaquah-blue rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-4 text-white font-bold text-lg sm:text-xl">2</div>
+                <div className="bg-ink rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-4 text-white font-bold text-lg sm:text-xl">2</div>
                 <h3 className="text-lg sm:text-xl font-bold mb-2">Expert Visit</h3>
                 <p className="text-gray-600 text-sm sm:text-base">
-                  Our certified technician will arrive at your location with all necessary equipment.
+                  A VaquaH technician comes to your address at the time you booked.
                 </p>
               </div>
 
               <div className="text-center">
-                <div className="bg-vaquah-blue rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-4 text-white font-bold text-lg sm:text-xl">3</div>
+                <div className="bg-ink rounded-full w-12 h-12 sm:w-16 sm:h-16 flex items-center justify-center mx-auto mb-4 text-white font-bold text-lg sm:text-xl">3</div>
                 <h3 className="text-lg sm:text-xl font-bold mb-2">Service & Support</h3>
                 <p className="text-gray-600 text-sm sm:text-base">
                   Get your AC serviced with a warranty and follow-up support.
@@ -142,7 +132,7 @@ const Services = () => {
 
             <div className="text-center mt-8 sm:mt-12">
               <Link to="/appointments/new">
-                <Button className="bg-vaquah-blue hover:bg-vaquah-dark-blue">
+                <Button className="bg-ink hover:bg-ink/85">
                   Schedule Service
                 </Button>
               </Link>
@@ -166,19 +156,13 @@ const Services = () => {
           </div>
         </section>
 
-        {/* Call to action */}
-        <section className="py-8 sm:py-16 bg-vaquah-blue text-white">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-2xl sm:text-3xl font-bold mb-4">Ready to Keep Your AC in Perfect Condition?</h2>
-            <p className="text-lg sm:text-xl mb-6 sm:mb-8 max-w-3xl mx-auto px-2">
-              Our expert technicians are ready to help you with any AC service needs.
-              Schedule a service today and experience the VaquaH difference.
-            </p>
-            <Link to="/appointments/new">
-              <Button className="bg-white text-vaquah-blue hover:bg-gray-100 text-base sm:text-lg px-6 sm:px-8 py-4 sm:py-6">
-                Book Your Service Now
-              </Button>
-            </Link>
+        <section className="bg-ink text-white">
+          <div className="container-custom flex flex-col gap-6 py-16 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-3xl sm:text-4xl">Ready when you are.</h2>
+              <p className="mt-3 max-w-xl text-[17px] text-white/75">Pick a slot from Monday to Saturday, 10 AM to 7 PM. Work is covered by a 30-day service warranty.</p>
+            </div>
+            <Link to="/appointments/new" className="inline-flex h-[52px] shrink-0 items-center self-start rounded-full bg-white px-7 text-base font-medium text-ink hover:bg-white/90 sm:self-auto">Book a technician</Link>
           </div>
         </section>
       </main>

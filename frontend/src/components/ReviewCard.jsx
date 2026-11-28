@@ -1,80 +1,36 @@
 import React from 'react';
-import { Star, User, MapPin, Quote } from 'lucide-react';
+import { Star } from 'lucide-react';
 
+// Shows exactly what the customer submitted. No placeholder quotes or "verified" labels.
 const ReviewCard = ({ review, className = '' }) => {
-    // Handle field variations
-    const name = review.name || review.userName || 'Valued Customer';
-    const rating = Number(review.rating) || 0;
+  const name = review.name || review.userName || 'Customer';
+  const rating = Math.max(0, Math.min(5, Number(review.rating) || 0));
+  const content = review.quote || review.comment || '';
+  const when = review.createdAt
+    ? new Date(review.createdAt.seconds ? review.createdAt.seconds * 1000 : review.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
+    : '';
 
-    // Default quote logic if both quote and comment are missing
-    const content = review.quote || review.comment || (() => {
-        const isService = review.type === 'service';
-        if (rating >= 5) return isService ? "Great service!" : "Great product!";
-        if (rating >= 4) return isService ? "Good service!" : "Good product!";
-        return "Happy customer!";
-    })();
-
-    const location = review.location || 'Verified Customer';
-
-    // Date formatting helper
-    const formatDate = (dateVal) => {
-        if (!dateVal) return '';
-        const dateObj = dateVal.seconds
-            ? new Date(dateVal.seconds * 1000)
-            : new Date(dateVal);
-
-        return dateObj.toLocaleString('en-IN', {
-            day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
-    };
-
-    return (
-        <div className={`bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col items-start h-full ${className}`}>
-            <div className="flex items-center mb-4">
-                {[...Array(5)].map((_, index) => (
-                    <Star
-                        key={index}
-                        size={16}
-                        fill={index < rating ? "#facc15" : "none"} // yellow-400
-                        className={index < rating ? "text-yellow-400" : "text-gray-300"}
-                    />
-                ))}
-            </div>
-
-            <div className="relative mb-4 flex-grow w-full">
-                <Quote size={24} className="text-blue-100 absolute -top-2 -left-2 -z-10" />
-                <p className="text-gray-600 italic relative z-10 text-sm md:text-base line-clamp-4">
-                    "{content}"
-                </p>
-            </div>
-
-            <div className="flex items-center mt-auto pt-4 border-t border-gray-50 w-full">
-                {review.userImage ? (
-                    <img
-                        src={review.userImage}
-                        alt={name}
-                        className="w-10 h-10 rounded-full mr-3 object-cover"
-                    />
-                ) : (
-                    <div className="w-10 h-10 rounded-full mr-3 bg-blue-50 flex items-center justify-center text-blue-500 flex-shrink-0">
-                        <User size={20} />
-                    </div>
-                )}
-                <div className="min-w-0">
-                    <div className="font-medium text-sm text-gray-900 truncate">{name}</div>
-                    <div className="text-xs text-gray-500 flex items-center mb-0.5">
-                        <MapPin size={10} className="mr-1 flex-shrink-0" />
-                        <span className="truncate">{location}</span>
-                    </div>
-                    {review.createdAt && (
-                        <div className="text-[10px] text-gray-400 truncate">
-                            {formatDate(review.createdAt)}
-                        </div>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
+  return (
+    <figure className={`flex h-full flex-col rounded-sm border border-line bg-white p-6 ${className}`}>
+      <div className="flex gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Star key={i} size={16} aria-hidden="true" className={i < rating ? 'fill-ink text-ink' : 'text-line'} />
+        ))}
+      </div>
+      {content && <blockquote className="mt-4 flex-grow font-serif text-lg leading-snug text-ink line-clamp-5">{content}</blockquote>}
+      <figcaption className="mt-5 flex items-center gap-3 border-t border-line pt-4">
+        {review.userImage ? (
+          <img src={review.userImage} alt="" className="h-9 w-9 rounded-full object-cover" referrerPolicy="no-referrer" />
+        ) : (
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-paper-2 text-sm font-medium text-ink">{name.charAt(0).toUpperCase()}</span>
+        )}
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium text-ink">{name}</span>
+          {(review.location || when) && <span className="block truncate text-xs text-mute">{[review.location, when].filter(Boolean).join(' · ')}</span>}
+        </span>
+      </figcaption>
+    </figure>
+  );
 };
 
 export default ReviewCard;

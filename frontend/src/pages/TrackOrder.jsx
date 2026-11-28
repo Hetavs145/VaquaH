@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search, Package, ArrowRight } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
 
 const TrackOrder = () => {
   const [orderId, setOrderId] = useState('');
@@ -24,14 +25,9 @@ const TrackOrder = () => {
       <Navbar />
       <div className="flex-1">
         {/* Hero Section */}
-        <div className="bg-vaquah-blue text-white py-20 animate-fade-in">
-          <div className="container-custom text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 animate-slide-up">Track Your Order</h1>
-            <p className="text-xl max-w-2xl mx-auto opacity-90 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              Enter your Order ID to get real-time status updates.
-            </p>
-          </div>
-        </div>
+        <PageHeader title="Track Your Order">
+          Enter your Order ID to get real-time status updates.
+        </PageHeader>
 
         <div className="container-custom section-padding">
           <div className="max-w-2xl mx-auto">
@@ -51,7 +47,7 @@ const TrackOrder = () => {
                   </div>
                   <Button
                     type="submit"
-                    className="h-12 px-8 bg-vaquah-blue hover:bg-vaquah-dark-blue text-white font-medium text-lg transition-all hover:scale-105"
+                    className="h-12 px-8 bg-ink hover:bg-ink/85 text-white font-medium text-lg transition-all hover:scale-105"
                   >
                     Track Order
                   </Button>
@@ -65,7 +61,7 @@ const TrackOrder = () => {
             {/* Features / Info */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
               <div className="text-center animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 text-vaquah-blue">
+                <div className="w-16 h-16 bg-cool-tint rounded-full flex items-center justify-center mx-auto mb-4 text-vaquah-blue">
                   <Package size={28} />
                 </div>
                 <h3 className="font-bold mb-2">Real-Time Updates</h3>

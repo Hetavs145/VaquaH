@@ -1,6 +1,7 @@
 import React from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import PageHeader from '@/components/PageHeader';
 
 const Contracts = () => {
   const handleRequestQuote = () => {
@@ -13,14 +14,9 @@ const Contracts = () => {
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Navbar />
       {/* Hero Section */}
-      <div className="bg-vaquah-blue text-white py-16 animate-fade-in">
-        <div className="container-custom text-center">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4 animate-slide-up">Annual Maintenance Contracts</h1>
-          <p className="text-lg opacity-90 max-w-2xl mx-auto animate-slide-up" style={{ animationDelay: '0.1s' }}>
-            Protect your ACs with our comprehensive maintenance plans. Priority service, regular checkups, and peace of mind.
-          </p>
-        </div>
-      </div>
+      <PageHeader title="Annual Maintenance Contracts">
+        Protect your ACs with our comprehensive maintenance plans. Priority service, regular checkups, and peace of mind.
+      </PageHeader>
 
       <div className="flex-1 p-6">
         <div className="max-w-6xl mx-auto">
@@ -29,7 +25,7 @@ const Contracts = () => {
             <h2 className="text-2xl font-bold mb-8 text-center text-gray-800">Why Choose Our Annual Maintenance?</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="text-center p-4">
-                <div className="w-14 h-14 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-600">
+                <div className="w-14 h-14 bg-cool-tint rounded-full flex items-center justify-center mx-auto mb-4 text-cool-dark">
                   <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>

@@ -106,7 +106,7 @@ const ImageCarousel = ({ images, productName, onClose, isModal = false }) => {
                 onClick={() => goToImage(index)}
                 className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
                   index === currentIndex 
-                    ? 'border-blue-500 ring-2 ring-blue-200' 
+                    ? 'border-cool ring-2 ring-cool/30' 
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >

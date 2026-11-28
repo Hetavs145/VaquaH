@@ -79,7 +79,7 @@ const OrderDetailsModal = ({ order, isOpen, onClose, reviews, onRate }) => {
 
     const getStatusColor = (status) => {
         const colors = {
-            paid: 'bg-blue-100 text-blue-800',
+            paid: 'bg-cool-tint text-cool-dark',
             confirmed: 'bg-indigo-100 text-indigo-800',
             shipping: 'bg-purple-100 text-purple-800',
             out_for_delivery: 'bg-yellow-100 text-yellow-800',
@@ -132,7 +132,7 @@ const OrderDetailsModal = ({ order, isOpen, onClose, reviews, onRate }) => {
                                     </Link>
 
                                     <div className="flex-1 text-center sm:text-left">
-                                        <Link to={`/${item.type === 'service' ? 'services' : 'products'}/${item.id || item.productId}`} className="font-medium text-gray-900 hover:text-blue-600 transition-colors block mb-1">
+                                        <Link to={`/${item.type === 'service' ? 'services' : 'products'}/${item.id || item.productId}`} className="font-medium text-gray-900 hover:text-cool-dark transition-colors block mb-1">
                                             {item.name}
                                         </Link>
                                         <div className="text-sm text-gray-500">Type: {item.type || 'Product'}</div>

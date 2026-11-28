@@ -133,7 +133,7 @@ const ProductCarousel = ({ title = "Our Products", subtitle, maxProducts = 8, pr
                   key={index}
                   onClick={() => setCurrentIndex(index * getVisibleCount())}
                   className={`w-2 h-2 rounded-full transition-all ${Math.floor(currentIndex / getVisibleCount()) === index
-                    ? 'bg-vaquah-blue'
+                    ? 'bg-ink'
                     : 'bg-gray-300 hover:bg-gray-400'
                     }`}
                   aria-label={`Go to slide ${index + 1}`}

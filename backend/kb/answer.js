@@ -68,7 +68,7 @@ export const answer = async ({ messages, user, onToken = () => {} }) => {
   const history = turns.slice(0, -1);
   const { meta } = getStore();
 
-  const fast = fastReply(question);
+  const fast = fastReply(question, meta.contact || {});
   if (fast) { onToken(fast.message); return { ...fast, sources: [], unanswered: false, cached: false }; }
 
   const prevUser = [...history].reverse().find((m) => m.role === 'user')?.content || '';
@@ -78,7 +78,7 @@ export const answer = async ({ messages, user, onToken = () => {} }) => {
 
   const blocks = await retrieve(searchQuery(question, history), { pinKinds: pinsFor(question) });
   const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
-  const llmMessages = buildMessages({ question, history, blocks, user, today });
+  const llmMessages = buildMessages({ question, history, blocks, user, today, contact: meta.contact || {} });
 
   const run = async () => {
     const filter = createStreamFilter(onToken);

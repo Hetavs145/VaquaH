@@ -45,20 +45,20 @@ const CookieConsent = () => {
           className="fixed z-[120] inset-x-3 bottom-3 sm:inset-x-auto sm:left-5 sm:bottom-5 sm:max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl animate-in slide-in-from-bottom-4 fade-in duration-300"
         >
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky-50 text-sky-700"><Cookie className="h-5 w-5" aria-hidden="true" /></span>
+            <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cool-tint text-cool-dark"><Cookie className="h-5 w-5" aria-hidden="true" /></span>
             <div className="min-w-0">
               <p className="font-semibold text-slate-900">Help us improve VaquaH</p>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">
                 We use essential storage to keep you signed in and remember your cart. With your permission, we also use
                 Microsoft Clarity to see how pages are used (clicks, scrolling, heatmaps) so we can fix confusing parts.
-                Personal details you type are hidden. <Link to="/cookie-policy" className="font-medium text-sky-700 underline underline-offset-2">Cookie Policy</Link>
+                Personal details you type are hidden. <Link to="/cookie-policy" className="font-medium text-cool-dark underline underline-offset-2">Cookie Policy</Link>
               </p>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:justify-end">
             <button type="button" onClick={() => { setAnalytics(false); setPrefsOpen(true); }} className="col-span-2 sm:col-span-1 sm:mr-auto rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">Preferences</button>
             <button type="button" onClick={() => decide(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">Reject</button>
-            <button type="button" onClick={() => decide(true)} className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800">Accept</button>
+            <button type="button" onClick={() => decide(true)} className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink/85">Accept</button>
           </div>
         </div>
       )}
@@ -87,7 +87,7 @@ const CookieConsent = () => {
                     role="switch"
                     aria-checked={analytics}
                     onClick={() => setAnalytics((v) => !v)}
-                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${analytics ? 'bg-sky-700' : 'bg-slate-300'}`}
+                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${analytics ? 'bg-ink' : 'bg-slate-300'}`}
                   >
                     <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${analytics ? 'translate-x-5' : 'translate-x-0.5'}`} />
                   </button>
@@ -100,10 +100,10 @@ const CookieConsent = () => {
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-5 py-4">
-              <Link to="/cookie-policy" onClick={() => setPrefsOpen(false)} className="text-sm font-medium text-sky-700 underline underline-offset-2">Read the Cookie Policy</Link>
+              <Link to="/cookie-policy" onClick={() => setPrefsOpen(false)} className="text-sm font-medium text-cool-dark underline underline-offset-2">Read the Cookie Policy</Link>
               <div className="flex gap-2">
                 <button type="button" onClick={() => decide(false)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50">Reject all</button>
-                <button type="button" onClick={() => decide(analytics)} className="rounded-lg bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800">Save choices</button>
+                <button type="button" onClick={() => decide(analytics)} className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink/85">Save choices</button>
               </div>
             </div>
           </div>

@@ -17,9 +17,9 @@ const STATUS = {
 const DOT = {
     connecting: 'bg-amber-400',
     listening: 'bg-emerald-500 animate-pulse',
-    processing: 'bg-sky-500 animate-pulse',
-    acting: 'bg-violet-500 animate-pulse',
-    speaking: 'bg-sky-500',
+    processing: 'bg-cool animate-pulse',
+    acting: 'bg-ink animate-pulse',
+    speaking: 'bg-cool',
     idle: 'bg-slate-300',
     error: 'bg-red-500',
 };
@@ -30,7 +30,7 @@ const IconButton = ({ onClick, label, className = '', children }) => (
         onClick={onClick}
         aria-label={label}
         title={label}
-        className={`flex h-12 w-12 items-center justify-center rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 active:scale-95 ${className}`}
+        className={`flex h-12 w-12 items-center justify-center rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cool focus-visible:ring-offset-2 active:scale-95 ${className}`}
     >
         {children}
     </button>
@@ -190,7 +190,7 @@ const AssistantOverlay = () => {
                         <button
                             type="button"
                             onClick={() => setShowTranscript((v) => !v)}
-                            className={`rounded-full p-2 transition-colors hover:bg-slate-100 ${showTranscript ? 'text-sky-600' : 'text-slate-400 hover:text-slate-700'}`}
+                            className={`rounded-full p-2 transition-colors hover:bg-slate-100 ${showTranscript ? 'text-cool' : 'text-slate-400 hover:text-slate-700'}`}
                             aria-label={showTranscript ? 'Hide transcript' : 'Show transcript'}
                             title={showTranscript ? 'Hide transcript' : 'Show transcript'}
                         >

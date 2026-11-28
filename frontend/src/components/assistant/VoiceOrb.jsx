@@ -8,9 +8,9 @@ import { levels } from '../../services/voice/levels';
  * Everything is driven from one requestAnimationFrame loop — no React re-renders.
  */
 const BLOBS = [
-  { color: '#22d3ee', size: 0.95, radius: 0.22, speed: 0.35, phase: 0 },   // cyan
-  { color: '#3b82f6', size: 1.05, radius: 0.26, speed: -0.27, phase: 2.1 }, // blue
-  { color: '#a78bfa', size: 0.85, radius: 0.3, speed: 0.22, phase: 4.2 },   // violet
+  { color: '#6FCBEA', size: 0.95, radius: 0.22, speed: 0.35, phase: 0 },   // cool on dark
+  { color: '#0A7EA8', size: 1.05, radius: 0.26, speed: -0.27, phase: 2.1 }, // cool (brand accent)
+  { color: '#1B4E66', size: 0.85, radius: 0.3, speed: 0.22, phase: 4.2 },   // deep cool
 ];
 
 const VoiceOrb = ({ state = 'idle', size = 132 }) => {
@@ -79,11 +79,11 @@ const VoiceOrb = ({ state = 'idle', size = 132 }) => {
   return (
     <div className="relative flex items-center justify-center" style={{ width: size * 1.7, height: size * 1.7 }} aria-hidden="true">
       {/* heartbeat rings */}
-      <div ref={ring2Ref} className="absolute rounded-full bg-sky-400/30 blur-md" style={{ width: size, height: size }} />
-      <div ref={ringRef} className="absolute rounded-full border-2 border-sky-300/70" style={{ width: size, height: size }} />
+      <div ref={ring2Ref} className="absolute rounded-full bg-cool/25 blur-md" style={{ width: size, height: size }} />
+      <div ref={ringRef} className="absolute rounded-full border-2 border-cool-on-dark/70" style={{ width: size, height: size }} />
 
       {/* soft glow under the sphere (outside the clip so it isn't cut off) */}
-      <div className="absolute rounded-full shadow-[0_18px_50px_-12px_rgba(59,130,246,0.55)]" style={{ width: size, height: size }} />
+      <div className="absolute rounded-full shadow-[0_18px_50px_-12px_rgba(10,126,168,0.45)]" style={{ width: size, height: size }} />
 
       {/* sphere */}
       <div
@@ -92,7 +92,7 @@ const VoiceOrb = ({ state = 'idle', size = 132 }) => {
         style={{
           width: size,
           height: size,
-          background: 'radial-gradient(circle at 50% 60%, #dbeafe 0%, #bfdbfe 45%, #93c5fd 100%)',
+          background: 'radial-gradient(circle at 50% 60%, #E8F3F7 0%, #CFE7F0 45%, #9FD3E6 100%)',
           filter: muted ? 'saturate(0.35) brightness(1.05)' : 'none',
           // overflow:hidden + border-radius stops clipping blurred/blended children while the
           // parent is scaled (Chrome/Safari), which made the orb look square mid-pulse.

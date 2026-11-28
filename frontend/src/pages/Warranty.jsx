@@ -3,6 +3,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Card, CardContent } from '@/components/ui/card';
 import { ShieldCheck, Clock, PenTool, ThumbsUp } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
 
 const Warranty = () => {
   return (
@@ -10,21 +11,16 @@ const Warranty = () => {
       <Navbar />
       <div className="flex-1">
         {/* Hero Section */}
-        <div className="bg-vaquah-blue text-white py-20 animate-fade-in">
-          <div className="container-custom text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 animate-slide-up">Warranty & Guarantee</h1>
-            <p className="text-xl max-w-2xl mx-auto opacity-90 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              Peace of mind with every service and product.
-            </p>
-          </div>
-        </div>
+        <PageHeader title="Warranty & Guarantee">
+          Peace of mind with every service and product.
+        </PageHeader>
 
         <div className="container-custom section-padding">
           {/* Key Features */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
             <Card className="border-none shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 animate-slide-up" style={{ animationDelay: '0.1s' }}>
               <CardContent className="p-6 text-center">
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 text-vaquah-blue">
+                <div className="w-12 h-12 bg-cool-tint rounded-full flex items-center justify-center mx-auto mb-4 text-vaquah-blue">
                   <ShieldCheck size={24} />
                 </div>
                 <h3 className="font-bold mb-2">100% Secure</h3>

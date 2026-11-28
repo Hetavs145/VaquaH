@@ -3,6 +3,7 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Card, CardContent } from '@/components/ui/card';
 import { RotateCcw, AlertCircle, Mail, CheckCircle } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
 
 const Returns = () => {
   return (
@@ -10,18 +11,13 @@ const Returns = () => {
       <Navbar />
       <div className="flex-1">
         {/* Hero Section */}
-        <div className="bg-vaquah-blue text-white py-20 animate-fade-in">
-          <div className="container-custom text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 animate-slide-up">Returns & Refunds</h1>
-            <p className="text-xl max-w-2xl mx-auto opacity-90 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-              Simple and hassle-free return policy.
-            </p>
-          </div>
-        </div>
+        <PageHeader title="Returns & Refunds">
+          Simple and hassle-free return policy.
+        </PageHeader>
 
         <div className="container-custom section-padding">
           {/* Refund Notice - User Requested */}
-          <div className="bg-blue-50 border-l-4 border-vaquah-blue p-6 mb-12 rounded-r-lg shadow-sm animate-slide-up">
+          <div className="bg-cool-tint border-l-4 border-vaquah-blue p-6 mb-12 rounded-r-lg shadow-sm animate-slide-up">
             <div className="flex items-start gap-4">
               <AlertCircle className="text-vaquah-blue flex-shrink-0 mt-1" size={24} />
               <div>

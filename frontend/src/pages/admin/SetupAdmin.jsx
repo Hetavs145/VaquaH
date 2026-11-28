@@ -44,7 +44,7 @@ const SetupAdmin = () => {
         <div className="container-custom py-8 flex-1">
           <Card className="max-w-md mx-auto">
             <CardHeader className="text-center">
-              <Shield className="w-12 h-12 mx-auto mb-4 text-blue-600" />
+              <Shield className="w-12 h-12 mx-auto mb-4 text-cool-dark" />
               <CardTitle>Admin Access Required</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -54,7 +54,7 @@ const SetupAdmin = () => {
                   Admin access requires Google sign-in for verification.
                 </AlertDescription>
               </Alert>
-              <Button onClick={signInWithGoogle} className="w-full bg-blue-600 hover:bg-blue-700">
+              <Button onClick={signInWithGoogle} className="w-full bg-ink hover:bg-ink/85">
                 Sign in with Google
               </Button>
             </CardContent>

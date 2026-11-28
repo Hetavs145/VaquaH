@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, FileText, Shield, CreditCard, Truck, Wrench, AlertTriangle, CheckCircle, Mail, Phone, Clock, MapPin } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import PageHeader from '@/components/PageHeader';
 
 const Terms = () => {
   return (
@@ -10,14 +11,9 @@ const Terms = () => {
       <Navbar />
 
       {/* Hero Section */}
-      <div className="bg-vaquah-blue text-white py-20 animate-fade-in">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6 animate-slide-up">Terms of Service</h1>
-          <p className="text-xl max-w-2xl mx-auto opacity-90 animate-slide-up" style={{ animationDelay: '0.1s' }}>
-            Last updated: January 2025
-          </p>
-        </div>
-      </div>
+      <PageHeader title="Terms of Service">
+        Last updated: January 2025
+      </PageHeader>
 
       {/* Main Content */}
       <div className="container-custom py-12 flex-1 animate-slide-up" style={{ animationDelay: '0.2s' }}>
@@ -78,8 +74,8 @@ const Terms = () => {
                 <li>Warranty and extended protection plans</li>
                 <li>Technical support and consultation</li>
               </ul>
-              <div className="bg-blue-50 border-l-4 border-blue-400 p-4">
-                <p className="text-blue-800">
+              <div className="bg-cool-tint border-l-4 border-cool p-4">
+                <p className="text-cool-dark">
                   <strong>Note:</strong> Product availability and pricing are subject to change without notice. All specifications and features are subject to manufacturer guidelines.
                 </p>
               </div>
