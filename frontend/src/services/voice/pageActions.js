@@ -137,8 +137,9 @@ const describeField = (f) => {
 // ---------------------------------------------------------------------------
 export const collectPageContext = () => {
   const root = getRoot();
+  // Footer links (policies, socials) are noise for the agent: skip them to keep requests small.
   const clickables = [...root.querySelectorAll('a[href], button:not([role="combobox"]), [role="button"]')]
-    .filter((el) => isVisible(el) && !el.disabled);
+    .filter((el) => isVisible(el) && !el.disabled && !el.closest('footer'));
 
   const counts = new Map();
   clickables.forEach((el) => { const l = norm(labelOf(el)); counts.set(l, (counts.get(l) || 0) + 1); });
@@ -146,7 +147,7 @@ export const collectPageContext = () => {
   const seen = new Set();
   const elements = [];
   for (const el of clickables) {
-    if (elements.length >= 70) break;
+    if (elements.length >= 40) break;
     const label = labelOf(el).slice(0, 70);
     if (!label || label.length < 2) continue;
     // Repeated buttons ("Book Now", "Add to Cart") get the card they belong to.

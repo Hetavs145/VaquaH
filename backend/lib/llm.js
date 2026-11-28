@@ -37,7 +37,7 @@ const providers = () => [
     name: 'groq',
     key: process.env.GROQ_API_KEY,
     url: 'https://api.groq.com/openai/v1/chat/completions',
-    models: list(process.env.GROQ_MODELS, 'openai/gpt-oss-120b,llama-3.1-8b-instant'),
+    models: list(process.env.GROQ_MODELS, 'openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b'),
     modelsUrl: 'https://api.groq.com/openai/v1/models',
   },
 ];
@@ -57,7 +57,7 @@ const discoverModels = async (p, tried) => {
       const ids = (data.data || [])
         .filter((m) => m.active !== false)
         .map((m) => m.id)
-        .filter((id) => !/whisper|tts|guard|embed|vision|audio|orpheus|prompt/i.test(id));
+        .filter((id) => !/whisper|tts|guard|embed|vision|audio|orpheus|prompt|allam|compound/i.test(id));
       // Prefer bigger general models first
       ids.sort((a, b) => (/70b|120b|maverick|scout|gpt-oss/i.test(b) ? 1 : 0) - (/70b|120b|maverick|scout|gpt-oss/i.test(a) ? 1 : 0));
       discovered.set(p.name, ids);
@@ -106,10 +106,15 @@ export const chatComplete = async (messages, { json = false, maxTokens = 500, te
       try {
         return await callModel(p, model, messages, { json, maxTokens, temperature });
       } catch (e) {
-        // Free tiers are often briefly rate-limited: wait a moment and retry once.
-        if (/HTTP 429/.test(e.message)) {
+        // "Temporarily rate-limited upstream" (OpenRouter) usually clears in a moment: retry once.
+        // Per-minute/per-day quotas (Groq TPM, OpenRouter daily) won't, so move on to the next model.
+        if (/HTTP 429/.test(e.message) && /temporarily/i.test(e.message)) {
           await new Promise((r) => setTimeout(r, 1200));
           try { return await callModel(p, model, messages, { json, maxTokens, temperature }); } catch { /* fall through */ }
+        }
+        // Strict JSON mode sometimes rejects valid answers; the caller extracts JSON itself.
+        if (json && /json_validate_failed|Failed to generate JSON/i.test(e.message)) {
+          try { return await callModel(p, model, messages, { json: false, maxTokens, temperature }); } catch { /* fall through */ }
         }
         if (/HTTP 404|model_not_found|does not exist|decommissioned/i.test(e.message)) missingModel = true;
         errors.push(`${p.name}/${model}: ${e.message}`);

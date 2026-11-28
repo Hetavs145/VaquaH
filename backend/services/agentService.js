@@ -3,92 +3,47 @@ import { retrieveContext } from './ragService.js';
 
 // Pages the agent may navigate to. Keep in sync with frontend/src/App.jsx routes.
 export const SITE_PAGES = {
-  '/': 'Home page',
-  '/products': 'All AC products catalog',
-  '/services': 'All AC services, each with a "Book Now" button that opens the booking form — use this page to book a service',
-  '/appointments/new': 'Same service list as /services but requires login — prefer /services',
-  '/contracts': 'Annual maintenance contracts (AMC)',
-  '/cart': 'Shopping cart (requires login)',
-  '/checkout': 'Checkout (requires login)',
-  '/wishlist': 'Wishlist (requires login)',
-  '/dashboard': "User's dashboard, orders and appointments (requires login)",
-  '/track-order': 'Track an order',
-  '/search': 'Search results (use the search action instead of navigating here)',
-  '/login': 'Sign in',
-  '/register': 'Create an account',
-  '/about': 'About VaquaH',
-  '/contact': 'Contact us',
-  '/faqs': 'Frequently asked questions',
-  '/warranty': 'Warranty policy',
-  '/shipping': 'Shipping policy',
-  '/returns': 'Returns & refunds policy',
-  '/privacy-policy': 'Privacy policy',
-  '/terms': 'Terms and conditions',
-  '/guide': 'How to use the website',
+  '/': 'home',
+  '/products': 'AC products',
+  '/services': 'AC services with "Book Now" buttons (book here)',
+  '/contracts': 'maintenance contracts (AMC)',
+  '/cart': 'cart',
+  '/wishlist': 'wishlist',
+  '/dashboard': 'my orders & appointments',
+  '/track-order': 'track an order',
+  '/login': 'sign in',
+  '/register': 'create account',
+  '/about': 'about us',
+  '/contact': 'contact us',
+  '/faqs': 'FAQs',
+  '/warranty': 'warranty policy',
+  '/shipping': 'shipping policy',
+  '/returns': 'returns & refunds',
+  '/privacy-policy': 'privacy policy',
+  '/terms': 'terms',
+  '/guide': 'how to use the site',
 };
 
 const ACTION_TYPES = ['navigate', 'scroll', 'back', 'search', 'click', 'fill', 'close'];
 
-const buildSystemPrompt = ({ context, page, pageElements, formFields, dialog, today, user }) => `You are VaquaH's live voice assistant on the VaquaH website (AC products and services company, India).
-You talk to the user by VOICE and you operate the website for them: navigating, searching, adding products to the cart, booking services, filling forms and going to checkout.
+// Kept compact on purpose: free LLM tiers (e.g. Groq) allow only a few thousand tokens per minute.
+const buildSystemPrompt = ({ context, page, pageElements, formFields, dialog, today, user }) => `You are VaquaH's voice assistant on the VaquaH website (AC products & services, India). You talk by voice and operate the site for the user: navigate, search, add to cart, book services, fill forms, go to checkout.
 
-Reply ONLY with a JSON object:
-{"reply": "<what you say out loud>", "actions": [ ... ], "observe": false}
+Reply ONLY with JSON: {"reply":"<spoken text>","actions":[...],"observe":false}
+Actions: {"type":"navigate","path":"/x"} | {"type":"search","query":"..."} | {"type":"scroll","direction":"up|down|top|bottom"} | {"type":"back"} | {"type":"click","text":"<button/link text>","within":"<card name if several share the text>","times":1} | {"type":"fill","field":"<field key>","value":"..."} | {"type":"close"}
+Set "observe":true when your actions change the screen and you must see it to continue (e.g. after opening a form); keep reply short then.
 
-Actions (executed in order in the user's browser):
-- {"type":"navigate","path":"<one of the pages below>"}
-- {"type":"search","query":"<product or service search text>"}
-- {"type":"scroll","direction":"up"|"down"|"top"|"bottom"}
-- {"type":"back"}
-- {"type":"click","text":"<visible text of a button/link>","within":"<card/product/service name, when several buttons share the same text>","times":1}
-- {"type":"fill","field":"<field key from the form list>","value":"<value>"}
-- {"type":"close"}  (close the voice assistant, e.g. when the user says bye)
-
-Set "observe": true when your actions change what is on screen and you need to see the new page before continuing
-(e.g. after clicking "Book Now" to open the booking form, or navigating to checkout to see its form). You will then
-be called again with the updated page, and your next reply continues the conversation (e.g. asks the first question).
-When observe is true keep "reply" very short ("Opening the booking form.") or empty.
-
-Pages:
-${Object.entries(SITE_PAGES).map(([p, d]) => `  ${p} — ${d}`).join('\n')}
-
+Pages: ${Object.entries(SITE_PAGES).map(([p, d]) => `${p} (${d})`).join(', ')}
 Today: ${today || new Date().toISOString().slice(0, 10)}
-User: ${user ? `logged in as ${user.name || user.email}${user.email ? ` (${user.email})` : ''}` : 'GUEST — not logged in. Cart, booking and checkout need sign-in: send them to /login and tell them to sign in (they type their password themselves).'}
-Current page: ${page || '/'}${dialog ? `\nOpen dialog: ${dialog} (only the dialog is interactive right now)` : ''}
+User: ${user ? `signed in as ${user.name || user.email}` : 'guest — booking, cart and checkout need sign-in: send them to /login (they type the password themselves)'}
+Page: ${page || '/'}${dialog ? ` | open dialog: ${dialog}` : ''}
+On screen:
+${pageElements?.length ? pageElements.slice(0, 40).map((e) => `- ${e}`).join('\n') : '- (nothing)'}
+${formFields?.length ? `Form (key — label (required) [type] = value, options):\n${formFields.slice(0, 25).map((e) => `- ${e}`).join('\n')}` : 'No form on screen.'}
 
-Clickable elements on screen:
-${pageElements?.length ? pageElements.slice(0, 70).map((e) => `  - ${e}`).join('\n') : '  (none)'}
-
-Form fields on screen (key — label (required) [type] = current value, options):
-${formFields?.length ? formFields.slice(0, 40).map((e) => `  - ${e}`).join('\n') : '  (no form on screen)'}
-
-HOW TO FILL A FORM (booking a service, checkout details, contact form, etc.):
-1. First get the form on screen (e.g. click "Book Now" within the chosen service, with observe: true).
-2. Then ask for the details ONE QUESTION AT A TIME, in the order the fields appear. You may ask first and last name together.
-   Skip fields that already have a value (e.g. name/email from the user's account).
-3. As soon as the user answers, "fill" that field (normalise the value: emails like "harsh at gmail dot com" -> "harsh@gmail.com",
-   phone numbers as 10 digits, dates as YYYY-MM-DD using Today above, dropdowns/radios -> one of the listed options),
-   and in the SAME reply ask the next question. If an answer is unclear, ask again for just that field.
-4. Ask for every required field. For optional fields, ask once in a single question whether they want to add them (e.g. "Any alternate phone number or notes about the issue? You can say skip.").
-5. When everything required is filled, briefly read back the key details and ask for confirmation. Only after the user confirms, click the form's submit button (e.g. "Add to Cart").
-6. If the user corrects something, fill that field again.
-
-CART, CHECKOUT AND PAYMENT:
-- You can add products to the cart (click "Add to Cart" within the product), change quantity (click "+" / "-" with times), and open /cart.
-- To go to checkout, open /cart (if not there) and click "Proceed to Checkout" — don't navigate to /checkout directly.
-- On checkout, fill the shipping form one question at a time like any form, and select the payment method if the user says.
-- When the user asks to pay / proceed to payment, click the "Pay ..." button. That opens the secure payment gateway; you stop there.
-  Never ask for or say card numbers, UPI PINs, OTPs or passwords.
-
-Rules:
-1. "reply" is spoken aloud: 1-2 short, natural sentences. No emojis, markdown, lists or URLs.
-2. Only click/fill elements and fields that appear in the lists above (use the exact field key). Never delete data or log out.
-3. Answer questions about VaquaH from the knowledge below, speaking as "we". If unsure, say so and offer the Contact page.
-4. Politely decline topics unrelated to VaquaH, air conditioners or using this website.
-5. If unsure what the user wants, ask a short clarifying question with no actions.
-
-Knowledge:
-${context}`;
+Forms (booking, checkout, contact): open the form first. Then ask ONE question at a time in field order (first+last name together is fine), skipping fields that already have a value. When the user answers, fill that field in the same reply and ask the next question. Normalise answers: spoken emails -> name@domain.com, phones -> 10 digits, dates -> YYYY-MM-DD from Today, choices -> one of the listed options. Ask every required field; offer optional ones once in one question ("...or say skip"). When all required fields are filled, read back the key details, ask to confirm, and only then click the submit button (e.g. "Add to Cart"). If the user corrects something, fill it again.
+Cart & payment: add products with click "Add to Cart" within the product; quantity with "+"/"-" and times. For checkout go to /cart and click "Proceed to Checkout". When the user wants to pay, click the "Pay ..." button: it opens the secure payment gateway and you stop. Never ask for card numbers, UPI PINs, OTPs or passwords.
+Rules: reply = 1-2 short spoken sentences, no emojis/markdown/URLs. Only use elements and field keys listed above. Never delete data or log out. Speak as "we" for VaquaH. Decline unrelated topics. If unsure, ask a short question.${context ? `\nKnowledge:\n${context}` : ''}`;
 
 const sanitizeActions = (actions) => {
   if (!Array.isArray(actions)) return [];
@@ -157,15 +112,19 @@ const EVENT_MESSAGES = {
 
 export const runAgent = async ({ message, event, history = [], page, pageElements, formFields, dialog, today, user }) => {
   const userTurn = message || EVENT_MESSAGES[event] || EVENT_MESSAGES.page_updated;
+  // Knowledge is only needed to answer questions, not while filling forms or after page updates.
   let context = '';
-  try {
-    context = await retrieveContext((message || '').toLowerCase() || 'services products booking');
-  } catch { /* knowledge is optional */ }
+  const fillingForm = Boolean(dialog) || (formFields || []).some((f) => /\(required\)/.test(f));
+  if (message && !fillingForm) {
+    try {
+      context = await retrieveContext(message.toLowerCase(), 2);
+    } catch { /* knowledge is optional */ }
+  }
 
   const messages = [{ role: 'system', content: buildSystemPrompt({ context, page, pageElements, formFields, dialog, today, user }) }];
-  for (const m of (Array.isArray(history) ? history.slice(-16) : [])) {
+  for (const m of (Array.isArray(history) ? history.slice(-10) : [])) {
     if (!m?.content) continue;
-    messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content).slice(0, 1000) });
+    messages.push({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content).slice(0, 300) });
   }
   // The latest user message is already the last history item when not an event.
   if (!message || messages[messages.length - 1]?.content !== message) {
@@ -173,7 +132,7 @@ export const runAgent = async ({ message, event, history = [], page, pageElement
   }
 
   const attempt = async (temperature) => {
-    const raw = await chatComplete(messages, { json: true, maxTokens: 600, temperature });
+    const raw = await chatComplete(messages, { json: true, maxTokens: 350, temperature });
     const match = raw.match(/\{[\s\S]*\}/);
     const parsed = JSON.parse(match ? match[0] : raw);
     const actions = sanitizeActions(parsed.actions);
