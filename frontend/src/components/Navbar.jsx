@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, NavLink, useLocation } from 'react-router-dom';
-import { ShoppingCart, Menu, X, LogOut, LayoutDashboard, Package, Wrench, Tag, Percent, BarChart, Mic, Hand, BookOpen, Search, Boxes } from 'lucide-react';
+import { ShoppingCart, Menu, X, LogOut, LayoutDashboard, Package, Wrench, Tag, Percent, BarChart, Mic, MicOff, Hand, BookOpen, Search, Boxes } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext.jsx';
 import { useCart } from '@/context/CartContext';
 import { useAssistant } from '@/context/AssistantContext';
@@ -39,7 +39,7 @@ const Navbar = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const { user, logout } = useAuth();
   const { state: cartState } = useCart();
-  const { openAssistant, isGestureModeEnabled, toggleGestureMode, isListening } = useAssistant();
+  const { openAssistant, isGestureModeEnabled, toggleGestureMode, isListening, wakeWordEnabled, setWakeWordEnabled } = useAssistant();
   const navigate = useNavigate();
   const location = useLocation();
   const cartCount = cartState.cartItems.length;
@@ -124,6 +124,16 @@ const Navbar = () => {
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => navigate('/guide')} className={menuItem}>
                     <BookOpen className="mr-2.5 h-4 w-4" /> Voice & Air Click guide
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={(e) => { e.preventDefault(); setWakeWordEnabled(!wakeWordEnabled); }}
+                    className={menuItem}
+                    role="menuitemcheckbox"
+                    aria-checked={wakeWordEnabled}
+                  >
+                    {wakeWordEnabled ? <Mic className="mr-2.5 h-4 w-4" /> : <MicOff className="mr-2.5 h-4 w-4" />}
+                    Listen for "Hey VaquaH"
+                    <span className={`ml-auto text-xs font-medium ${wakeWordEnabled ? 'text-cool' : 'text-mute'}`}>{wakeWordEnabled ? 'On' : 'Off'}</span>
                   </DropdownMenuItem>
                   {user.isAdmin && (
                     <>

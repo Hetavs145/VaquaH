@@ -123,7 +123,7 @@ AssistantOverlay / VoiceOrb (signed-in users only)
 - Forms (booking, checkout, contact) are filled one question at a time. The agent clicks the Pay button, which opens Razorpay, and stops there; it never asks for card, UPI or OTP details.
 - While a dialog is open, the assistant panel docks beside it so the user can see both.
 - If no LLM is reachable, a keyword fallback still handles basic navigation.
-- Pronunciation of brand words in speech: "VaquaH" is spoken as "Vay-kwah" (two syllables, stress on the first, taken from the owner's recording). Override with `VAQUAH_PRONUNCIATION` or `TTS_PRONUNCIATIONS` (JSON map) on the server; the browser fallback voice uses the same respelling (`services/voiceService.js`).
+- Pronunciation of brand words in speech: "VaquaH" is spoken as "Veh-kwa" (two syllables, stress on the first, as the owner says it: "vae-qua"; "Vay-kwah" came out as "vai-kwa" on the Indian English voice). Override with `VAQUAH_PRONUNCIATION` or `TTS_PRONUNCIATIONS` (JSON map) on the server; the browser fallback voice uses the same respelling (`services/voiceService.js`).
 - Knowledge for voice answers comes from `services/ragService.js` (a hard-coded context plus `marketingAssets/services`), not from the chat index.
 - Air Click (`components/assistant/GestureController.jsx`, `gestureMath.js`, `gestureDom.js`) loads MediaPipe Hands `@0.4.1675469240` (pinned) from jsDelivr and runs entirely in the browser; the camera frame never leaves the device.
   - Point: index fingertip, One Euro filter, central 60% of the frame mapped to the screen (mirrored).
@@ -131,7 +131,8 @@ AssistantOverlay / VoiceOrb (signed-in users only)
   - Two fingers up (index + middle) to scroll: speed grows with distance from the start point, with a dead zone.
   - Swipe an open hand or fist sideways: back / forward (1.2 s cooldown).
   - Pauses and releases the camera when the tab is hidden; first-time gesture guide, status chip, and clear errors for blocked/missing camera or CDN failure, each with Try again.
-- Optional wake word "VaquaH" uses the browser's speech recognition where available.
+- Wake phrases ("VaquaH", "Hey Vane", "Start assistant", "Wake up" ... see `services/voice/wakeWord.js`) use the browser's speech recognition where available, checking its top 3 guesses. It runs only for signed-in users, while the assistant is closed, the tab is visible and the account-menu switch (stored in `localStorage` as `vaquah_wake_word`) is on, and ignores the first 1.5 s after closing so the last reply can't reopen it.
+- Closing the assistant ends the session: `useVoiceRecognition` bumps a session counter and aborts that session's requests, so late replies are dropped, TTS that is still downloading never plays (`stopSpeaking` bumps a speech counter) and no queued actions run.
 - All voice endpoints except `llm-status` and `voices` require sign-in and are rate-limited to 40 requests per minute per user.
 
 ## Checkout and payments

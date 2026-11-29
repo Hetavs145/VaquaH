@@ -7,6 +7,7 @@ import { createMicVad } from './voice/micVad';
 import { transcribe, onSttStatus } from './voice/stt';
 import { collectPageContext, executeActions, waitForPageToSettle } from './voice/pageActions';
 import { setInputLevel, setOutputLevel } from './voice/levels';
+import { isWakePhrase } from './voice/wakeWord';
 
 // ---------------------------------------------------------------------------
 // TTS: free Microsoft Edge neural voices via the backend (/api/voice/tts),
@@ -14,6 +15,9 @@ import { setInputLevel, setOutputLevel } from './voice/levels';
 // ---------------------------------------------------------------------------
 let currentAudio = null;
 let serverTtsFailures = 0;
+// Bumped by stopSpeaking(): a reply whose audio is still downloading must not play afterwards.
+let speechGen = 0;
+let ttsAbort = null;
 let meterCtx = null;
 let meterRaf = 0;
 
@@ -61,12 +65,16 @@ const fakeMeter = () => {
   meterRaf = requestAnimationFrame(tick);
 };
 
+// How the brand is spoken: "VEH-kwa" (owner, Nov 2026). Same respelling as the server voice
+// (backend/services/ttsService.js); "Vay" was read as "vai" by the Indian English voices.
+const SPOKEN_BRAND = 'Veh-kwa';
+
 const speakWithBrowser = (text) =>
   new Promise((resolve) => {
     if (!('speechSynthesis' in window)) return resolve();
     window.speechSynthesis.cancel();
     // say the brand name the way the owner does (same respelling as the server voice)
-    const u = new SpeechSynthesisUtterance(String(text).replace(/\bvaquah\b/gi, 'Vay-kwah'));
+    const u = new SpeechSynthesisUtterance(String(text).replace(/\bvaquah\b/gi, SPOKEN_BRAND));
     const voices = window.speechSynthesis.getVoices();
     u.voice = voices.find((v) => /en-IN/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang)) || null;
     u.rate = 1.05;
@@ -85,13 +93,17 @@ const toSpeakable = (text) =>
 
 export const speakResponse = async (text) => {
   stopSpeaking();
+  const gen = speechGen;
   const speakable = toSpeakable(text);
   if (!speakable) return;
 
   // After 2 server failures, stop waiting on it for the rest of the page session.
   if (serverTtsFailures < 2) {
     try {
-      const response = await api.post('/voice/tts', { text: speakable.slice(0, 1900) }, { responseType: 'blob', timeout: 10000 });
+      const ctrl = new AbortController();
+      ttsAbort = ctrl;
+      const response = await api.post('/voice/tts', { text: speakable.slice(0, 1900) }, { responseType: 'blob', timeout: 10000, signal: ctrl.signal });
+      if (gen !== speechGen) return; // stopped (e.g. the assistant was closed) while downloading
       if (!response.data?.size) throw new Error('empty audio');
       serverTtsFailures = 0;
       const audioUrl = URL.createObjectURL(response.data);
@@ -111,13 +123,21 @@ export const speakResponse = async (text) => {
         audio.play().catch(() => { done(); });
       });
     } catch {
+      if (gen !== speechGen) return; // cancelled on purpose, not a server failure
       serverTtsFailures += 1;
     }
   }
+  if (gen !== speechGen) return;
   return speakWithBrowser(speakable);
 };
 
+export const isSpeaking = () =>
+  !!currentAudio || ('speechSynthesis' in window && window.speechSynthesis.speaking);
+
 export const stopSpeaking = () => {
+  speechGen += 1;
+  ttsAbort?.abort();
+  ttsAbort = null;
   stopMeter();
   if (currentAudio) {
     currentAudio.pause();
@@ -156,6 +176,12 @@ export const useVoiceRecognition = () => {
   const micRef = useRef(null);
   const busyRef = useRef(false);
   const historyRef = useRef([]);
+  // Each open/close of the assistant is a session. Closing bumps the number and aborts its
+  // requests, so a reply that arrives afterwards is dropped: nothing is said or done once the
+  // user has closed the assistant.
+  const sessionRef = useRef(0);
+  const abortRef = useRef(null);
+  const alive = (session) => session === sessionRef.current && !!latest.current.isAssistantOpen;
 
   useEffect(() => onSttStatus(setSttStatus), [setSttStatus]);
 
@@ -170,8 +196,8 @@ export const useVoiceRecognition = () => {
     }
   };
 
-  const say = async (text) => {
-    if (!text) return;
+  const say = async (text, session = sessionRef.current) => {
+    if (!text || !alive(session)) return;
     micRef.current?.pause(); // don't let the assistant hear itself
     setAssistantState('speaking');
     if (!latest.current.isMuted) await speakResponse(text);
@@ -179,6 +205,9 @@ export const useVoiceRecognition = () => {
 
   const handleUtterance = async (audio) => {
     if (busyRef.current) return;
+    const session = sessionRef.current;
+    const gone = () => !alive(session);
+    if (gone()) return;
     busyRef.current = true;
     micRef.current?.pause();
     setAssistantState('processing');
@@ -188,11 +217,12 @@ export const useVoiceRecognition = () => {
       try {
         text = await transcribe(audio);
       } catch (sttErr) {
+        if (gone()) return;
         console.error('[Assistant] speech recognition failed', sttErr);
-        await say("Sorry, I didn't catch that. Could you say it again?");
+        await say("Sorry, I didn't catch that. Could you say it again?", session);
         return;
       }
-      if (!text) return; // silence / noise
+      if (gone() || !text) return; // closed meanwhile, or silence / noise
 
       setLastTranscript(text);
       setConversation((c) => [...c, { role: 'user', content: text }]);
@@ -213,7 +243,8 @@ export const useVoiceRecognition = () => {
           today: `${now.toLocaleDateString('en-CA')} (${now.toLocaleDateString('en-US', { weekday: 'long' })})`,
           sessionId,
           user: u ? { id: u.uid, name: u.name || u.displayName, email: u.email } : null,
-        }, { timeout: 30000 });
+        }, { timeout: 30000, signal: abortRef.current?.signal });
+        if (gone()) throw new Error('assistant closed');
         return data || {};
       };
 
@@ -221,6 +252,7 @@ export const useVoiceRecognition = () => {
       let data = await ask({ message: text });
 
       for (let step = 0; step < 4; step++) {
+        if (gone()) return;
         const reply = data.reply || '';
         const actions = data.actions || [];
         const did = actions.length
@@ -232,12 +264,14 @@ export const useVoiceRecognition = () => {
 
         // Say it first, then do it — like a person would ("Opening your cart." -> opens it).
         const willPay = actions.some((a) => a.type === 'click' && /\b(pay|place order|razorpay)\b/i.test(a.text || ''));
-        if (reply) await say(reply);
-        else if (willPay) await say('Opening the secure payment page. Please complete your payment there.');
+        if (reply) await say(reply, session);
+        else if (willPay) await say('Opening the secure payment page. Please complete your payment there.', session);
+        if (gone()) return; // closed while speaking: don't carry out the actions
 
         micRef.current?.pause();
         if (actions.length) setAssistantState('acting');
         const { closeRequested, handoff, failed } = await executeActions(actions, { navigate: latest.current.navigate });
+        if (gone()) return;
 
         if (handoff) {
           // Payment gateway is open: hand over to the user and stay out of the way.
@@ -258,19 +292,23 @@ export const useVoiceRecognition = () => {
         micRef.current?.pause();
         setAssistantState('processing');
         await waitForPageToSettle(); // let data load / the dialog render
+        if (gone()) return;
         data = await ask({ event: 'page_updated' });
       }
     } catch (e) {
+      if (gone()) return; // closed mid-turn: stay quiet
       console.error('[Assistant] turn failed', e);
       const msg = e?.response
         ? 'Sorry, I had trouble answering that. Please try again.'
         : "I can't reach the server right now. Please check your connection.";
       setLastResponse(msg);
       setConversation((c) => [...c, { role: 'assistant', content: msg }]);
-      await say(msg);
+      await say(msg, session);
     } finally {
-      busyRef.current = false;
-      resumeListening();
+      if (!gone()) {
+        busyRef.current = false;
+        resumeListening();
+      }
     }
   };
 
@@ -278,6 +316,8 @@ export const useVoiceRecognition = () => {
   useEffect(() => {
     if (!isAssistantOpen) return undefined;
     let cancelled = false;
+    const session = ++sessionRef.current;
+    abortRef.current = new AbortController();
     historyRef.current = [];
     setAssistantState('connecting');
 
@@ -298,7 +338,7 @@ export const useVoiceRecognition = () => {
         updatePermission('microphone', 'granted');
         const greeting = 'Hi, I am VaquaH. How can I help you today?';
         setConversation((c) => [...c, { role: 'assistant', content: greeting }]);
-        await say(greeting);
+        await say(greeting, session);
         if (!cancelled) resumeListening();
       } catch (e) {
         console.error('[Assistant] mic error', e);
@@ -311,6 +351,9 @@ export const useVoiceRecognition = () => {
 
     return () => {
       cancelled = true;
+      sessionRef.current += 1; // drop anything still in flight from this session
+      abortRef.current?.abort();
+      abortRef.current = null;
       stopSpeaking();
       micRef.current?.stop();
       micRef.current = null;
@@ -334,7 +377,9 @@ export const useVoiceRecognition = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isListening]);
 
-  // Optional wake word ("VaquaH") using the browser's speech recognition where available
+  // Wake phrase ("VaquaH", "Hey Vane", "Start assistant" ...) using the browser's speech
+  // recognition where available. Runs only while the assistant is closed, the user has it
+  // switched on, and this tab is visible.
   useEffect(() => {
     if (!isWakeWordListening || isAssistantOpen) return undefined;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -342,31 +387,44 @@ export const useVoiceRecognition = () => {
 
     const rec = new SR();
     rec.continuous = true;
-    rec.interimResults = false;
+    rec.interimResults = true; // react as soon as the phrase is heard
+    rec.maxAlternatives = 3; // "VaquaH" is often only the 2nd or 3rd guess
     rec.lang = 'en-IN';
     let active = true;
+    let running = false;
+    // Ignore the first moment after closing, so the end of the last reply can't reopen it.
+    const readyAt = Date.now() + 1500;
+
+    const start = () => {
+      if (!active || running || document.hidden) return;
+      try { rec.start(); running = true; } catch { /* already started */ }
+    };
+    const stop = () => { try { rec.stop(); } catch { /* not running */ } };
 
     rec.onresult = (event) => {
+      if (Date.now() < readyAt || isSpeaking()) return;
       for (let i = event.resultIndex; i < event.results.length; ++i) {
-        const t = event.results[i][0].transcript.toLowerCase();
-        if (/\b(vaquah|va qua|aqua|hey assistant|start assistant)\b/.test(t)) {
+        const alts = Array.from(event.results[i], (a) => a.transcript);
+        if (isWakePhrase(...alts)) {
           active = false;
-          rec.stop();
+          stop();
           openAssistant();
+          return;
         }
       }
     };
     rec.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') active = false;
     };
-    rec.onend = () => {
-      if (active) { try { rec.start(); } catch { /* ignore */ } }
-    };
-    try { rec.start(); } catch { /* ignore */ }
+    rec.onend = () => { running = false; if (active) setTimeout(start, 250); };
+    const onVisibility = () => { if (document.hidden) stop(); else start(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    start();
 
     return () => {
       active = false;
-      try { rec.stop(); } catch { /* ignore */ }
+      document.removeEventListener('visibilitychange', onVisibility);
+      stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isWakeWordListening, isAssistantOpen]);

@@ -4,6 +4,7 @@ import Footer from '@/components/Footer';
 import { Mic, Hand, Scroll, MoveLeft, MoveRight, ThumbsUp, ShoppingCart, Home, ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { WAKE_EXAMPLES } from '@/services/voice/wakeWord';
 
 const Guide = () => {
     return (
@@ -42,9 +43,18 @@ const Guide = () => {
                                     <div className="bg-cool-tint p-4 rounded-lg border border-cool/30">
                                         <h3 className="font-semibold text-lg mb-2">Activation</h3>
                                         <p className="text-gray-700">
-                                            Just say <span className="font-bold text-vaquah-blue">"VaquaH"</span> or <span className="font-bold text-vaquah-blue">"Start Assistant"</span> anywhere on the site.
-                                            <br />
-                                            Alternatively, click the microphone icon <Mic className="inline h-4 w-4" /> in the navigation bar.
+                                            While you're signed in, say one of these anywhere on the site:
+                                        </p>
+                                        <div className="mt-2 flex flex-wrap gap-2">
+                                            {WAKE_EXAMPLES.map((w) => (
+                                                <span key={w} className="rounded-full border border-cool/30 bg-white px-3 py-1 text-sm font-medium text-ink">"{w}"</span>
+                                            ))}
+                                        </div>
+                                        <p className="mt-3 text-gray-700">
+                                            Or click the microphone icon <Mic className="inline h-4 w-4" /> in the navigation bar.
+                                            The red cross ends the conversation straight away, including anything it was about to say or do.
+                                            Listening for these phrases happens in your browser only while this tab is open and visible;
+                                            turn it off from your account menu (Listen for "Hey VaquaH").
                                         </p>
                                     </div>
 
