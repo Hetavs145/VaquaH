@@ -213,9 +213,9 @@ const Cart = () => {
 
               {/* Shipping Selection */}
               <div className="mb-6 space-y-2">
-                <label className="text-sm font-medium text-gray-700">Shipping Method</label>
+                <label id="shipping-method-label" className="text-sm font-medium text-gray-700">Shipping Method</label>
                 <Select value={shippingMethod} onValueChange={setShippingMethod}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-labelledby="shipping-method-label" aria-label="Shipping Method">
                     <SelectValue placeholder="Select shipping" />
                   </SelectTrigger>
                   <SelectContent>
