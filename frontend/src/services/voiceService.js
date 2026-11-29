@@ -7,7 +7,7 @@ import { createMicVad } from './voice/micVad';
 import { transcribe, onSttStatus } from './voice/stt';
 import { collectPageContext, executeActions, waitForPageToSettle } from './voice/pageActions';
 import { setInputLevel, setOutputLevel } from './voice/levels';
-import { isWakePhrase } from './voice/wakeWord';
+import { isWakePhrase, wakeCommand } from './voice/wakeWord';
 
 // ---------------------------------------------------------------------------
 // TTS: free Microsoft Edge neural voices via the backend (/api/voice/tts),
@@ -155,7 +155,9 @@ export const useVoiceRecognition = () => {
     isAssistantOpen,
     openAssistant,
     closeAssistant,
+    takePendingCommand,
     isListening,
+    setIsListening,
     isWakeWordListening,
     updatePermission,
     setAssistantState,
@@ -203,7 +205,9 @@ export const useVoiceRecognition = () => {
     if (!latest.current.isMuted) await speakResponse(text);
   };
 
-  const handleUtterance = async (audio) => {
+  // One turn. `input` is recorded audio (transcribed here) or text already recognised,
+  // e.g. the request said together with the wake phrase.
+  const handleUtterance = async (input) => {
     if (busyRef.current) return;
     const session = sessionRef.current;
     const gone = () => !alive(session);
@@ -213,14 +217,16 @@ export const useVoiceRecognition = () => {
     setAssistantState('processing');
 
     try {
-      let text;
-      try {
-        text = await transcribe(audio);
-      } catch (sttErr) {
-        if (gone()) return;
-        console.error('[Assistant] speech recognition failed', sttErr);
-        await say("Sorry, I didn't catch that. Could you say it again?", session);
-        return;
+      let text = typeof input === 'string' ? input : '';
+      if (!text) {
+        try {
+          text = await transcribe(input);
+        } catch (sttErr) {
+          if (gone()) return;
+          console.error('[Assistant] speech recognition failed', sttErr);
+          await say("Sorry, I didn't catch that. Could you say it again?", session);
+          return;
+        }
       }
       if (gone() || !text) return; // closed meanwhile, or silence / noise
 
@@ -336,6 +342,19 @@ export const useVoiceRecognition = () => {
         if (cancelled) { mic.stop(); return; }
         micRef.current = mic;
         updatePermission('microphone', 'granted');
+        const command = takePendingCommand();
+        if (!mic.running) {
+          // Opened by voice without a recent tap: the browser won't play or record audio yet.
+          setConversation((c) => [...c, { role: 'assistant', content: 'Tap the circle to start talking.' }]);
+          setIsListening(false); // the tap sets it back to true, which unblocks audio
+          setAssistantState('idle');
+          return;
+        }
+        if (command) {
+          // "Hey VaquaH, open my cart": answer the request straight away, like a typed command.
+          await handleUtterance(command);
+          return;
+        }
         const greeting = 'Hi, I am VaquaH. How can I help you today?';
         setConversation((c) => [...c, { role: 'assistant', content: greeting }]);
         await say(greeting, session);
@@ -401,16 +420,24 @@ export const useVoiceRecognition = () => {
     };
     const stop = () => { try { rec.stop(); } catch { /* not running */ } };
 
+    // Heard on an interim result: wait (briefly) for the final one, so a request said in the
+    // same breath ("Hey VaquaH, open my cart") arrives complete.
+    let waitTimer = null;
+    const wake = (command) => {
+      if (!active) return;
+      active = false;
+      clearTimeout(waitTimer);
+      stop();
+      openAssistant({ command });
+    };
     rec.onresult = (event) => {
       if (Date.now() < readyAt || isSpeaking()) return;
       for (let i = event.resultIndex; i < event.results.length; ++i) {
-        const alts = Array.from(event.results[i], (a) => a.transcript);
-        if (isWakePhrase(...alts)) {
-          active = false;
-          stop();
-          openAssistant();
-          return;
-        }
+        const result = event.results[i];
+        const alts = Array.from(result, (a) => a.transcript);
+        if (!isWakePhrase(...alts)) continue;
+        if (result.isFinal) { wake(wakeCommand(...alts) || ''); return; }
+        if (!waitTimer) waitTimer = setTimeout(() => wake(''), 1200);
       }
     };
     rec.onerror = (e) => {
@@ -423,6 +450,7 @@ export const useVoiceRecognition = () => {
 
     return () => {
       active = false;
+      clearTimeout(waitTimer);
       document.removeEventListener('visibilitychange', onVisibility);
       stop();
     };

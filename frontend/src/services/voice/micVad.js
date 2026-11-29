@@ -116,13 +116,22 @@ export const createMicVad = async ({ onUtterance, onSpeechChange, onLevel }) => 
     if (silenceMs >= END_SILENCE_MS || chunks.length * frameMs >= MAX_MS) finish();
   };
 
-  if (ctx.state === 'suspended') await ctx.resume();
+  // Without a recent click/tap (e.g. opened by the wake phrase after a reload) the browser
+  // keeps audio suspended and resume() would wait forever. Give it a moment, then report it
+  // through `running` so the caller can ask for a tap.
+  if (ctx.state === 'suspended') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
 
   return {
     /** Ignore the mic (e.g. while the assistant is talking). */
     pause() { paused = true; if (speaking) { reset(); onSpeechChange?.(false); } },
-    resume() { paused = false; reset(); },
+    resume() {
+      paused = false;
+      reset();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {}); // works right after a tap
+    },
     get paused() { return paused; },
+    /** False while the browser is still blocking audio (needs a tap first). */
+    get running() { return ctx.state === 'running'; },
     async stop() {
       paused = true;
       tap.port.onmessage = null;

@@ -99,7 +99,8 @@ const STATUS_TEXT = {
     paused: 'Paused',
 };
 
-const GestureGlyph = ({ kind }) => {
+// Exported so the Voice & Air Click guide page shows the same gestures and pictures.
+export const GestureGlyph = ({ kind }) => {
     const common = { width: 28, height: 28, viewBox: '0 0 28 28', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
     switch (kind) {
         case 'point':
@@ -113,11 +114,11 @@ const GestureGlyph = ({ kind }) => {
     }
 };
 
-const GESTURES = [
+export const GESTURES = [
     { kind: 'point', title: 'Point to move', body: 'Your index finger moves the cursor. Stay near the middle of the camera view.' },
     { kind: 'pinch', title: 'Pinch to click', body: 'Tap thumb and index finger together. The outlined item is what you click.' },
-    { kind: 'scroll', title: 'Two fingers to scroll', body: 'Raise index and middle finger, then move your hand up or down.' },
-    { kind: 'swipe', title: 'Swipe to go back or forward', body: 'Open hand or fist, quick move: right goes back, left goes forward.' },
+    { kind: 'scroll', title: 'Two fingers to scroll', body: 'Raise index and middle finger, then move your hand up or down. Further from where you started scrolls faster.' },
+    { kind: 'swipe', title: 'Swipe to go back or forward', body: 'Open hand (or fist), one quick sideways sweep: to your right goes back, to your left goes forward. Sweeping out of view is fine.' },
 ];
 
 const GestureController = () => {
@@ -256,6 +257,22 @@ const GestureController = () => {
             setScrolling(false);
         };
 
+        // Right = back, left = forward, like a trackpad. Says so when there is nowhere to go.
+        const doSwipe = (dir) => {
+            if (!dir || document.hidden) return;
+            st.hoverDirty = true;
+            if (dir === 'right') {
+                // React Router keeps the position in the history stack in history.state.idx.
+                if ((window.history.state?.idx ?? 1) > 0) { navigateRef.current(-1); showNote('Back'); }
+                else showNote('This is the first page');
+            } else {
+                const before = window.location.href;
+                navigateRef.current(1);
+                showNote('Forward');
+                setTimeout(() => { if (window.location.href === before) showNote('Nothing to go forward to'); }, 400);
+            }
+        };
+
         const loseHand = () => {
             if (!st.handSeen) return;
             st.handSeen = false;
@@ -279,9 +296,12 @@ const GestureController = () => {
             const t = performance.now();
             const lm = results?.multiHandLandmarks?.[0];
             if (!lm) {
+                // A fast swipe often carries the hand out of view: judge it on the way out.
+                if (st.handSeen && !st.swipeFlushed) { st.swipeFlushed = true; doSwipe(st.swipe.flush(t)); }
                 if (st.handSeen && t - st.lastHandT > HAND_LOST_MS) loseHand();
                 return;
             }
+            st.swipeFlushed = false;
             const aspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 4 / 3;
             st.lastHandT = t;
             if (!st.handSeen) {
@@ -334,13 +354,11 @@ const GestureController = () => {
             st.progress = canClick ? pinchProgress(info.pinch) : 0;
 
             // Swipe back/forward with an open hand or a fist (screen-space x, i.e. mirrored).
-            const swipeEligible = st.pinch.state === 'open' && (pose === 'palm' || pose === 'fist') && info.pose === pose;
-            const dir = st.swipe.update(1 - info.palm.x, info.palm.y, t, swipeEligible);
-            if (dir && !document.hidden) {
-                if (dir === 'right') { navigateRef.current(-1); showNote('Back'); }
-                else { navigateRef.current(1); showNote('Forward'); }
-                st.hoverDirty = true;
-            }
+            // Judged on the raw per-frame pose (the stabilised pose lags behind a quick move),
+            // and three extended fingers count as an open hand because blur hides the fourth.
+            const swipePose = info.pose === 'palm' || info.pose === 'fist' || info.extendedCount >= 3;
+            const swipeEligible = st.pinch.state === 'open' && swipePose;
+            doSwipe(st.swipe.update(1 - info.palm.x, info.palm.y, t, swipeEligible));
 
             st.target = st.frozen || f;
         };

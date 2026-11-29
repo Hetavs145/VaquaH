@@ -1,218 +1,161 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { Mic, Hand, X } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { Mic, Hand, Scroll, MoveLeft, MoveRight, ThumbsUp, ShoppingCart, Home, ArrowLeft } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { WAKE_EXAMPLES } from '@/services/voice/wakeWord';
+import PageHeader from '@/components/PageHeader';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { WAKE_EXAMPLES, WAKE_WITH_COMMAND_EXAMPLE } from '@/services/voice/wakeWord';
+import { GESTURES, GestureGlyph } from '@/components/assistant/GestureController';
 
-const Guide = () => {
-    return (
-        <div className="min-h-screen flex flex-col bg-gray-50">
-            <Navbar />
-            <main className="flex-grow container mx-auto px-4 py-8">
-                <div className="max-w-4xl mx-auto">
-                    <h1 className="text-3xl font-bold text-vaquah-blue mb-6 text-center">Voice & Air Click Guide</h1>
-                    <p className="text-gray-600 text-center mb-8 text-lg">
-                        Experience VaquaH hands-free! Learn how to navigate and interact with our application using just your voice or simple hand gestures (Air Click). Sign in to use them.
+// What the voice assistant can do. Keep in step with backend/services/agentService.js.
+const VOICE_EXAMPLES = [
+  ['Find things', '"Show me 1.5 ton split ACs", "Search for inverter AC", "Open the services page"'],
+  ['Book a technician', '"Book a gas refill for tomorrow evening". It opens the booking form and fills it in with you, one question at a time.'],
+  ['Use the screen you are on', '"Switch to express shipping", "Pick the 4 PM slot", "Add this to the cart", "Press continue"'],
+  ['Ask questions', '"What does a gas refill cost?", "Do you service Vadodara?", "What is the warranty on repairs?"'],
+  ['Move around', '"Scroll down", "Go to the top", "Go back", "Open my cart", "Show my orders"'],
+  ['Finish', '"Thanks, close" or "Stop listening". Or press the red cross, or Escape.'],
+];
+
+const Step = ({ n, title, children }) => (
+  <li className="grid grid-cols-[36px_minmax(0,1fr)] gap-4 border-t border-line py-6">
+    <span className="font-serif text-2xl leading-none text-ink">{n}</span>
+    <div>
+      <p className="text-lg font-medium text-ink">{title}</p>
+      <div className="mt-1.5 text-[15px] leading-relaxed text-mute">{children}</div>
+    </div>
+  </li>
+);
+
+const Guide = () => (
+  <div className="flex min-h-screen flex-col bg-paper">
+    <Navbar />
+    <main className="flex-1">
+      <PageHeader title="Voice & Air Click guide" eyebrow="Hands-free">
+        Talk to the site or control it with your hand in front of the camera. Both are for signed-in customers
+        and run only while you have them switched on.
+      </PageHeader>
+
+      <div className="container-custom py-12 sm:py-16">
+        <Tabs defaultValue="voice" className="w-full">
+          <TabsList className="mb-10 inline-flex h-auto rounded-full border border-line bg-white p-1">
+            <TabsTrigger value="voice" className="rounded-full px-5 py-2.5 text-[15px] data-[state=active]:bg-ink data-[state=active]:text-white">
+              <Mic className="mr-2 h-4 w-4" /> Voice assistant
+            </TabsTrigger>
+            <TabsTrigger value="gesture" className="rounded-full px-5 py-2.5 text-[15px] data-[state=active]:bg-ink data-[state=active]:text-white">
+              <Hand className="mr-2 h-4 w-4" /> Air Click
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="voice" className="mt-0">
+            <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+              <section>
+                <h2 className="text-3xl text-ink sm:text-4xl">Start talking</h2>
+                <ol className="mt-6">
+                  <Step n="1" title="Say a wake phrase, or click the microphone">
+                    <div className="mt-1 flex flex-wrap gap-2">
+                      {WAKE_EXAMPLES.map((w) => (
+                        <span key={w} className="rounded-full border border-line bg-white px-3 py-1 text-sm text-ink">"{w}"</span>
+                      ))}
+                    </div>
+                    <p className="mt-3">
+                      Or click <Mic className="inline h-4 w-4 align-[-2px]" /> in the top bar. Both start the same assistant.
                     </p>
+                  </Step>
+                  <Step n="2" title="Ask in the same breath if you like">
+                    "{WAKE_WITH_COMMAND_EXAMPLE}" opens the assistant and does it straight away. Say only the wake phrase and it
+                    greets you and waits.
+                  </Step>
+                  <Step n="3" title="Talk normally">
+                    It listens while the circle is blue and answers out loud. Speak over it to interrupt. Tap the
+                    microphone button to mute yourself.
+                  </Step>
+                  <Step n="4" title="End it">
+                    Press the red <X className="inline h-4 w-4 align-[-2px]" /> or Escape, or say "close". It stops at once,
+                    including anything it was about to say or do.
+                  </Step>
+                </ol>
+              </section>
 
-                    <Tabs defaultValue="voice" className="w-full">
-                        <TabsList className="grid w-full grid-cols-2 mb-8">
-                            <TabsTrigger value="voice" className="text-lg py-3">
-                                <Mic className="mr-2 h-5 w-5" /> Voice Assistant
-                            </TabsTrigger>
-                            <TabsTrigger value="gesture" className="text-lg py-3">
-                                <Hand className="mr-2 h-5 w-5" /> Air Click
-                            </TabsTrigger>
-                        </TabsList>
-
-                        {/* Voice Assistant Tab */}
-                        <TabsContent value="voice" className="space-y-6">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="flex items-center text-2xl text-vaquah-blue">
-                                        <Mic className="mr-3 h-8 w-8 text-vaquah-orange" />
-                                        Getting Started
-                                    </CardTitle>
-                                    <CardDescription className="text-base">
-                                        The Voice Assistant allows you to navigate the site, check your cart, and scroll easily.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <div className="bg-cool-tint p-4 rounded-lg border border-cool/30">
-                                        <h3 className="font-semibold text-lg mb-2">Activation</h3>
-                                        <p className="text-gray-700">
-                                            While you're signed in, say one of these anywhere on the site:
-                                        </p>
-                                        <div className="mt-2 flex flex-wrap gap-2">
-                                            {WAKE_EXAMPLES.map((w) => (
-                                                <span key={w} className="rounded-full border border-cool/30 bg-white px-3 py-1 text-sm font-medium text-ink">"{w}"</span>
-                                            ))}
-                                        </div>
-                                        <p className="mt-3 text-gray-700">
-                                            Or click the microphone icon <Mic className="inline h-4 w-4" /> in the navigation bar.
-                                            The red cross ends the conversation straight away, including anything it was about to say or do.
-                                            Listening for these phrases happens in your browser only while this tab is open and visible;
-                                            turn it off from your account menu (Listen for "Hey VaquaH").
-                                        </p>
-                                    </div>
-
-                                    <h3 className="font-semibold text-lg mt-6 mb-4">Available Commands</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <CommandCard
-                                            icon={<Home className="h-6 w-6 text-cool" />}
-                                            command='"Go Home"'
-                                            description="Navigates to the homepage."
-                                        />
-                                        <CommandCard
-                                            icon={<ShoppingCart className="h-6 w-6 text-green-500" />}
-                                            command='"Go to Cart"'
-                                            description="Opens your shopping cart."
-                                        />
-                                        <CommandCard
-                                            icon={<ArrowLeft className="h-6 w-6 text-orange-500" />}
-                                            command='"Go Back"'
-                                            description="Returns to the previous page."
-                                        />
-                                        <CommandCard
-                                            icon={<Scroll className="h-6 w-6 text-purple-500" />}
-                                            command='"Scroll Down / Up"'
-                                            description="Scrolls the page smoothly."
-                                        />
-                                        <CommandCard
-                                            icon={<Scroll className="h-6 w-6 text-indigo-500" />}
-                                            command='"Scroll to Top / Bottom"'
-                                            description="Jumps to the top or bottom of the page."
-                                        />
-                                        <CommandCard
-                                            icon={<ShoppingBag className="h-6 w-6 text-red-500" />}
-                                            command='"Go to Checkout"'
-                                            description="Proceeds to the checkout page."
-                                        />
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </TabsContent>
-
-                        {/* Gesture Control Tab */}
-                        <TabsContent value="gesture" className="space-y-6">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="flex items-center text-2xl text-vaquah-blue">
-                                        <Hand className="mr-3 h-8 w-8 text-green-500" />
-                                        Touch-Free Navigation
-                                    </CardTitle>
-                                    <CardDescription className="text-base">
-                                        Navigate pages and scroll without touching your screen using Air Click, our AI-powered hand gesture recognition.
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <div className="bg-green-50 p-4 rounded-lg border border-green-100">
-                                        <h3 className="font-semibold text-lg mb-2">Activation</h3>
-                                        <p className="text-gray-700">
-                                            Click the hand icon <Hand className="inline h-4 w-4" /> in the navigation bar to turn on Air Click (visible once you are signed in).
-                                            <br />
-                                            You will need to grant camera access. The camera is only active when this mode is on.
-                                        </p>
-                                    </div>
-
-                                    <h3 className="font-semibold text-lg mt-6 mb-4">Supported Gestures</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <GestureCard
-                                            title="Mouse Control"
-                                            description="Point & Pinch"
-                                            details="Move Index finger to control cursor. Pinch Thumb & Index to click."
-                                            icon={<HandPointing />}
-                                        />
-                                        <GestureCard
-                                            title="Scroll Up"
-                                            description="2 Fingers"
-                                            details="Hold Index & Middle fingers up to scroll up."
-                                            icon={<HandTwoFingers />}
-                                        />
-                                        <GestureCard
-                                            title="Scroll Down"
-                                            description="3 Fingers"
-                                            details="Hold Index, Middle & Ring fingers up to scroll down."
-                                            icon={<HandThreeFingers />}
-                                        />
-                                        <GestureCard
-                                            title="Navigate History"
-                                            description="Fist Swipe"
-                                            details="Make a Fist. Swipe Left to go Back, Right to go Forward."
-                                            icon={<FistIcon />}
-                                        />
-
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </TabsContent>
-                    </Tabs>
+              <section>
+                <h2 className="text-3xl text-ink sm:text-4xl">What you can ask</h2>
+                <dl className="mt-6 border-b border-line">
+                  {VOICE_EXAMPLES.map(([title, text]) => (
+                    <div key={title} className="grid gap-1 border-t border-line py-5 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-6">
+                      <dt className="font-medium text-ink">{title}</dt>
+                      <dd className="text-[15px] leading-relaxed text-mute">{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-8 rounded-sm bg-white p-5 text-[15px] leading-relaxed text-mute">
+                  <p className="font-medium text-ink">Privacy</p>
+                  <p className="mt-1">
+                    Listening for the wake phrase uses your browser's speech recognition, only while you're signed in, the
+                    assistant is closed and this tab is open in front of you. Turn it off any time from your account menu:
+                    Listen for "Hey VaquaH". The assistant never asks for card numbers, UPI PINs or OTPs; payment always
+                    happens on Razorpay's own screen.
+                  </p>
                 </div>
-            </main>
-            <Footer />
-        </div>
-    );
-};
+              </section>
+            </div>
+          </TabsContent>
 
-// Helper Components
-const CommandCard = ({ icon, command, description }) => (
-    <div className="flex items-center p-4 bg-white rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-        <div className="mr-4 p-2 bg-gray-50 rounded-full">{icon}</div>
-        <div>
-            <p className="font-bold text-gray-800">{command}</p>
-            <p className="text-sm text-gray-500">{description}</p>
-        </div>
-    </div>
+          <TabsContent value="gesture" className="mt-0">
+            <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+              <section>
+                <h2 className="text-3xl text-ink sm:text-4xl">Turn it on</h2>
+                <ol className="mt-6">
+                  <Step n="1" title="Click the hand in the top bar">
+                    <Hand className="inline h-4 w-4 align-[-2px]" /> Air Click asks for the camera the first time. The camera
+                    runs only while Air Click is on, and the video never leaves your device.
+                  </Step>
+                  <Step n="2" title="Hold your hand up">
+                    About an arm's length from the camera, palm facing it, in good light. A cursor appears when your hand
+                    is found.
+                  </Step>
+                  <Step n="3" title="Turn it off">
+                    Click the hand again, or the close button on the Air Click bar in the bottom-left corner. The same bar can show these gestures.
+                  </Step>
+                </ol>
+              </section>
+
+              <section>
+                <h2 className="text-3xl text-ink sm:text-4xl">Gestures</h2>
+                <ul className="mt-6 border-b border-line">
+                  {GESTURES.map((g) => (
+                    <li key={g.kind} className="grid grid-cols-[52px_minmax(0,1fr)] items-start gap-4 border-t border-line py-5">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-cool-tint text-cool-dark">
+                        <GestureGlyph kind={g.kind} />
+                      </span>
+                      <div>
+                        <p className="font-medium text-ink">{g.title}</p>
+                        <p className="mt-1 text-[15px] leading-relaxed text-mute">{g.body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 rounded-sm bg-white p-5 text-[15px] leading-relaxed text-mute">
+                  <p className="font-medium text-ink">If it misses</p>
+                  <ul className="mt-1 list-disc space-y-1 pl-5">
+                    <li>Keep your hand inside the middle of the camera view; you don't need to reach the edges.</li>
+                    <li>For a swipe, open your hand fully and make one quick sweep, about a third of the view wide.</li>
+                    <li>Back works when there is a page to go back to; forward only after you've gone back.</li>
+                    <li>Bright light behind you makes your hand hard to see.</li>
+                  </ul>
+                </div>
+              </section>
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        <p className="mt-16 text-sm text-mute">
+          Something not working? <Link to="/contact" className="text-ink underline underline-offset-4">Tell us</Link>.
+        </p>
+      </div>
+    </main>
+    <Footer />
+  </div>
 );
-
-const GestureCard = ({ title, description, details, icon }) => (
-    <div className="flex flex-col items-center text-center p-6 bg-white rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-        <div className="mb-4 h-16 w-16 flex items-center justify-center bg-gray-50 rounded-full text-vaquah-blue">
-            {icon}
-        </div>
-        <h4 className="font-bold text-lg mb-1">{title}</h4>
-        <p className="font-medium text-vaquah-blue mb-2">{description}</p>
-        <p className="text-sm text-gray-500">{details}</p>
-    </div>
-);
-
-// Custom Icons for Gestures
-const HandPointing = () => (
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 11l3 3L22 4" />
-        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-    </svg>
-);
-
-const HandTwoFingers = () => (
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M10 14V5a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v9" />
-        <path d="M14 14V5a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v9" />
-        <path d="M18 11.5V14c0 3-2.5 5.5-5.5 5.5h-3.5A5.5 5.5 0 0 1 3.5 14v-1.5" />
-    </svg>
-);
-
-const HandThreeFingers = () => (
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M10 14V5a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v9" />
-        <path d="M14 14V5a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v9" />
-        <path d="M6 14V8a2 2 0 0 1 2-2v0a2 2 0 0 1 2 2v6" />
-        <path d="M18 11.5V14c0 3-2.5 5.5-5.5 5.5h-3.5A5.5 5.5 0 0 1 3.5 14v-1.5" />
-    </svg>
-);
-
-const FistIcon = () => (
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="6" y="8" width="12" height="10" rx="3" />
-        <path d="M6 12h12" />
-    </svg>
-);
-
-const ShoppingBag = ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg>
-);
-
 
 export default Guide;
