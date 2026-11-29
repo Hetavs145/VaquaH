@@ -95,6 +95,7 @@ The site serves **Vadodara only** (state Gujarat, PIN prefixes 390 and 391).
 
 ## Hosting
 
-- [ ] Decide whether the Render service **VaquaH-Backend** is still needed (Vercel serves production). If yes, give it the same environment variables as Vercel and keep `backend/package-lock.json` in sync (see DEPLOYMENT.md, "Render"). If not, suspend it in the Render dashboard.
+- [ ] **Suspend the Render service VaquaH-Backend** (Render dashboard → service → Settings → Suspend). The site doesn't use it, and an old build there could run the old one-year order cleanup against the live database. See DEPLOYMENT.md, "Render".
+- [ ] In the Razorpay dashboard, check the webhook URL is `https://vaqua-h-backend.vercel.app/api/payments/razorpay/webhook` (not a Render URL).
 - [ ] Review the customer-care rule (`ESCALATE_AFTER = 5` in `backend/kb/intents.js`) against consumer-protection expectations before launch; the Contact page and footer must keep showing a working phone and email.
 
