@@ -141,10 +141,12 @@ Then on https://www.vaquah.in: sign in, open the chat and ask a question, add a 
 
 ## Render (second backend host)
 
-A Render web service named **VaquaH-Backend** also deploys this repo's `backend/` folder (it is configured in the Render dashboard, not in the repo). Render installs with `npm ci` inside `backend/`, which fails if `backend/package-lock.json` is out of sync with `backend/package.json`. That is what caused the "Deploy failed for VaquaH-Backend" emails: the lock file had not been regenerated since the March 2026 v3.0.0 release.
+A Render web service named **VaquaH-Backend** (`srv-d4sup7h5pdvs73e5useg`, free plan, Singapore) is configured in the Render dashboard, not in the repo. It auto-deploys `main` with root directory empty (the repo root), build command `npm install` and start command `npm start`.
 
+- **Why every deploy fails ("Deploy failed for VaquaH-Backend" emails):** the build succeeds, but the repo-root `package.json` is the workspace file and has no `start` script, so `npm start` exits with `Missing script: "start"`. Checked in the Render deploy logs on 29 Nov 2026; every deploy since at least 28 Nov is `update_failed`. (The earlier note blaming `backend/package-lock.json` was wrong: Render never runs `npm ci` there.)
+- **Decision (29 Nov 2026): suspend it, don't fix it.** The live site only calls `https://vaqua-h-backend.vercel.app/api`, the Razorpay webhook points at Vercel, and nothing in the repo or the production bundle uses `vaquah-backend.onrender.com`. A second copy of the backend would also run the scheduled jobs (order cleanup, health monitor) against the same Firestore. Suspend it in the Render dashboard (service → Settings → Suspend) or turn off Auto-Deploy to stop the emails.
+- If it is ever needed again: set Root Directory to `backend`, build `npm ci`, start `npm start`, give it the same environment variables as Vercel, and add its URL to `CORS_ORIGINS` only if the frontend should call it.
 - After changing backend dependencies, regenerate the backend lock file **outside the workspace** so the root lock isn't touched: copy `backend/` to a temp folder, run `npm install --package-lock-only` there, then copy `package-lock.json` back. Check with `npm ci` in the temp copy.
-- **Decision (29 Nov 2026): suspend it.** The live site only calls `https://vaqua-h-backend.vercel.app/api`; nothing uses the Render service (checked in the production bundle), and `vaquah-backend.onrender.com` does not respond. A second copy of the backend also runs the scheduled jobs (order cleanup, health monitor) against the same Firestore, so an old build there could still run the old one-year order deletion. Suspend it in the Render dashboard (service → Settings → Suspend). If it is ever needed again, give it the same environment variables as Vercel and keep `backend/package-lock.json` in sync.
 
 ## Legacy self-hosting files
 

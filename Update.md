@@ -15,7 +15,8 @@ Newest first. Dates are when the change reached `main` (or the working tree, for
 - Air Click rewritten: smoothed cursor, reliable pinch click with snapping and hover outline, two-finger scroll, robust swipe, pinned MediaPipe, gesture guide and error states.
 
 **Deploys**
-- Regenerated `backend/package-lock.json`, which was out of sync and made every Render deploy of VaquaH-Backend fail at `npm ci`.
+- Regenerated `backend/package-lock.json`, which was out of sync with `backend/package.json`.
+- Render (VaquaH-Backend) deploys fail because the service runs `npm start` at the repo root, which has no `start` script. The service is unused; decision is to suspend it (DEPLOYMENT.md, "Render").
 
 ## 28 Nov 2026
 
