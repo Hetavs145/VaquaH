@@ -87,9 +87,9 @@ const CookieConsent = () => {
                     role="switch"
                     aria-checked={analytics}
                     onClick={() => setAnalytics((v) => !v)}
-                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${analytics ? 'bg-ink' : 'bg-slate-300'}`}
+                    className={`relative inline-block h-6 w-11 shrink-0 rounded-full p-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cool focus-visible:ring-offset-2 ${analytics ? 'bg-cool' : 'bg-slate-300'}`}
                   >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${analytics ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                    <span aria-hidden="true" className={`absolute left-0.5 top-0.5 block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${analytics ? 'translate-x-5' : 'translate-x-0'}`} />
                   </button>
                 </div>
                 <p className="mt-1.5 text-sm text-slate-600">

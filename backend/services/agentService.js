@@ -38,6 +38,8 @@ Set "observe":true when your actions change the screen and you must see it to co
 
 Pages: ${Object.entries(SITE_PAGES).map(([p, d]) => `${p} (${d})`).join(', ')}
 
+Use the CURRENT SCREEN first: if a field, option or button on it matches what the user wants, act on it there (e.g. on /cart, "switch to express shipping" or "show shipping methods" = fill the "Shipping Method" field with "Express Delivery", or ask which method they want). Only navigate when nothing on the current screen matches. Information pages (/shipping, /faqs, /warranty, /returns, /terms, /privacy-policy) are for reading policies: open them only when the user asks to read that information.
+
 Forms (booking, checkout, contact): open the form first. Then ask ONE question at a time in field order (first+last name together is fine), skipping fields that already have a value. When the user answers, fill that field in the same reply and ask the next question. Normalise answers: spoken emails -> name@domain.com, phones -> 10 digits, dates -> YYYY-MM-DD from Today, choices -> one of the listed options. Ask every required field; offer optional ones once in one question ("...or say skip"). When all required fields are filled, read back the key details, ask to confirm, and only then click the submit button (e.g. "Add to Cart"). If the user corrects something, fill it again.
 Cart & payment: add products with click "Add to Cart" within the product; quantity with "+"/"-" and times. For checkout go to /cart and click "Proceed to Checkout". When the user wants to pay, click the "Pay ..." button: it opens the secure payment gateway and you stop. Never ask for card numbers, UPI PINs, OTPs or passwords.
 Rules: reply = 1-2 short spoken sentences, no emojis/markdown/URLs. Ask naturally: never mention formats like YYYY-MM-DD, and don't read out long option lists (ask openly, e.g. "What time suits you? We have slots from 9 AM to 8 PM"). Only use elements and field keys from the CURRENT SCREEN message. Never delete data or log out. Speak as "we" for VaquaH. Decline unrelated topics. If unsure, ask a short question.`;
@@ -84,9 +86,35 @@ const sanitizeActions = (actions) => {
     .slice(0, 12);
 };
 
+// Without the LLM, act on the CURRENT SCREEN before navigating: pick a mentioned option of a
+// visible field ("express" on the cart's Shipping Method) or press a button the user named.
+const STOP = new Set(['delivery', 'service', 'select', 'option', 'please', 'with', 'from', 'your', 'the', 'and']);
+const screenIntent = (t, { formFields = [], pageElements = [] } = {}) => {
+  for (const line of formFields) {
+    const m = String(line).match(/^field "([^"]+)".*?options: (.+)$/);
+    if (!m) continue;
+    const [, key, opts] = m;
+    const options = opts.split(' | ').map((o) => o.trim()).filter(Boolean);
+    const hit = options.find((o) => o.toLowerCase().replace(/\(.*?\)/g, ' ').split(/[^a-z0-9]+/)
+      .some((w) => w.length >= 4 && !STOP.has(w) && new RegExp(`\\b${w}\\b`).test(t)));
+    if (hit) return { reply: `Done, I've set ${key} to ${hit.replace(/\s*\(.*?\)/, '')}.`, actions: [{ type: 'fill', field: key, value: hit }] };
+    const keyWords = key.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !STOP.has(w));
+    if (keyWords.length && keyWords.every((w) => t.includes(w.replace(/s$/, '')))) {
+      return { reply: `Which ${key.toLowerCase()} would you like: ${options.map((o) => o.replace(/\s*\(.*?\)/, '')).join(' or ')}?`, actions: [] };
+    }
+  }
+  for (const line of pageElements) {
+    const label = String(line).replace(/^(button|link): /, '').replace(/ \(in ".*"\)$/, '').trim();
+    if (label.length >= 6 && t.includes(label.toLowerCase())) return { reply: 'Okay.', actions: [{ type: 'click', text: label }] };
+  }
+  return null;
+};
+
 // Used when no LLM is reachable, so basic navigation still works.
-const fallbackIntent = (message) => {
+const fallbackIntent = (message, screen = {}) => {
   const t = message.toLowerCase();
+  const onScreen = screenIntent(t, screen);
+  if (onScreen) return onScreen;
   const nav = [
     [/\b(cart|basket)\b/, '/cart', 'Opening your cart.'],
     [/\bcheck ?out\b/, '/checkout', 'Taking you to checkout.'],
@@ -141,13 +169,25 @@ export const runAgent = async ({ message, event, history = [], page, pageElement
     { role: 'user', content: userTurn },
   ];
 
-  const attempt = async (temperature) => {
-    const raw = await chatComplete(messages, { json: true, maxTokens: 350, temperature });
+  // Free models sometimes answer in plain sentences instead of the JSON format (the provider then
+  // retries without JSON mode). One retry with an explicit nudge; after that, salvage the sentence.
+  const NUDGE = { role: 'system', content: 'Your previous reply was not valid JSON. Reply with ONLY a JSON object like {"reply":"<spoken text>","actions":[],"observe":false} and nothing else.' };
+  const attempt = async (temperature, nudge = false) => {
+    const raw = await chatComplete(nudge ? [...messages, NUDGE] : messages, { json: true, maxTokens: 350, temperature });
     const match = raw.match(/\{[\s\S]*\}/);
-    const parsed = JSON.parse(match ? match[0] : raw);
+    let parsed;
+    try { parsed = JSON.parse(match ? match[0] : raw); } catch (e) { throw Object.assign(e, { plainText: raw }); }
     const actions = sanitizeActions(parsed.actions);
     const reply = typeof parsed.reply === 'string' ? parsed.reply.trim() : '';
     return { reply, actions, observe: parsed.observe === true && actions.length > 0 };
+  };
+  const salvage = (text) => {
+    const reply = String(text || '').replace(/```[a-z]*|```/gi, '').replace(/[*_#>`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!reply) return null;
+    // keep obvious navigation working ("open my cart"), otherwise just speak the answer
+    const fb = message ? fallbackIntent(message, { formFields, pageElements }) : { actions: [] };
+    if (fb.actions.some((x) => x.type === 'fill' || x.type === 'click')) return { ...fb, observe: false };
+    return { reply, actions: fb.actions.filter((x) => x.type === 'navigate' || x.type === 'back' || x.type === 'close'), observe: false };
   };
 
   try {
@@ -157,7 +197,14 @@ export const runAgent = async ({ message, event, history = [], page, pageElement
     } catch (e) {
       if (/HTTP 429/.test(e.message) || e.allCooling) throw e; // quota exhausted: retrying now only burns more of it
       console.warn('Agent: unusable LLM output, retrying:', e.message.slice(0, 300));
-      result = await attempt(0.4);
+      try {
+        result = await attempt(0.3, true);
+      } catch (e2) {
+        const saved = !event && salvage(e2.plainText || e.plainText);
+        if (!saved) throw e2;
+        console.warn('Agent: using the plain-text answer');
+        result = saved;
+      }
     }
     // A real user message always deserves an answer: retry once if the model said nothing.
     if (!event && !result.reply && !result.actions.length) {
@@ -170,8 +217,8 @@ export const runAgent = async ({ message, event, history = [], page, pageElement
   } catch (e) {
     console.error('Agent LLM error:', e.message.slice(0, 500));
     if (event) return { reply: '', actions: [], observe: false };
-    const fb = fallbackIntent(message);
-    if (!fb.actions.length && (/HTTP 429/.test(e.message) || e.allCooling)) {
+    const fb = fallbackIntent(message, { formFields, pageElements });
+    if (!fb.actions.length && !fb.reply.startsWith('Which') && !fb.reply.startsWith('Done') && (/HTTP 429/.test(e.message) || e.allCooling)) {
       fb.reply = "Sorry, I'm getting a lot of requests right now. Please say that again in a few seconds.";
     }
     return fb;
