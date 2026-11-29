@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useAuth } from './AuthContext';
 import { trackEvent } from '@/lib/analytics';
 
@@ -45,9 +45,17 @@ export const AssistantProvider = ({ children }) => {
         }));
     };
 
-    const openAssistant = () => {
+    // A request said together with the wake phrase ("Hey VaquaH, open my cart"), handed to
+    // the voice session so it is answered straight away instead of greeting first.
+    const pendingCommandRef = useRef('');
+    const takePendingCommand = () => { const c = pendingCommandRef.current; pendingCommandRef.current = ''; return c; };
+
+    // Same for every way in (mic button, wake phrase, home page). When used as an onClick
+    // handler the argument is the click event, so only a { command } object is read.
+    const openAssistant = (opts) => {
         trackEvent('voice_assistant_opened');
         if (!signedIn) return;
+        pendingCommandRef.current = typeof opts?.command === 'string' ? opts.command.trim() : '';
         setSessionId(`voice_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
         setConversation([]);
         setLastTranscript('');
@@ -90,6 +98,7 @@ export const AssistantProvider = ({ children }) => {
         isAssistantOpen,
         openAssistant,
         closeAssistant,
+        takePendingCommand,
         isListening,
         setIsListening,
         isWakeWordListening: isWakeWordListening && signedIn && wakeWordEnabled,

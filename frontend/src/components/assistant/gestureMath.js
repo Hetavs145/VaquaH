@@ -287,34 +287,59 @@ export function createStabilizer(minMs = 100) {
  * not in a swipe pose. Fires 'left' | 'right' once the hand has travelled at
  * least minDist (fraction of frame width) fast enough (minSpeed widths per second)
  * and mostly sideways, then waits cooldownMs.
+ *
+ * A fast-moving hand blurs, so the pose often flickers for a frame or two and the
+ * hand may leave the frame at the end of the swipe. So: a short ineligible blip
+ * (under graceMs) doesn't wipe the samples, and flush() (call it when the hand is
+ * lost) accepts a slightly shorter swipe that was still moving fast when it left.
  */
 export function createSwipeDetector({
-    minDist = 0.22,
-    minSpeed = 0.9,
-    maxDurationMs = 500,
-    maxOffAxis = 0.6,
-    cooldownMs = 1200,
+    minDist = 0.16,
+    minSpeed = 0.6,
+    maxDurationMs = 700,
+    maxOffAxis = 0.8,
+    cooldownMs = 1000,
+    graceMs = 180,
+    flushMinDist = 0.11,
 } = {}) {
     let samples = [];
     let lastFire = -Infinity;
+    let lastEligible = -Infinity;
+
+    const check = (t, need) => {
+        if (samples.length < 2 || t - lastFire < cooldownMs) return null;
+        const last = samples[samples.length - 1];
+        for (const s of samples) {
+            const dt = (last.t - s.t) / 1000;
+            if (dt <= 0) break;
+            const dx = last.x - s.x;
+            const adx = Math.abs(dx);
+            if (adx >= need && adx / dt >= minSpeed && Math.abs(last.y - s.y) <= adx * maxOffAxis) {
+                lastFire = t;
+                samples = [];
+                return dx > 0 ? 'right' : 'left';
+            }
+        }
+        return null;
+    };
+
     return {
         update(x, y, t, eligible) {
-            if (!eligible) { samples = []; return null; }
+            if (!eligible) {
+                if (t - lastEligible > graceMs) samples = [];
+                return null;
+            }
+            lastEligible = t;
             samples.push({ x, y, t });
             while (samples.length && t - samples[0].t > maxDurationMs) samples.shift();
-            if (t - lastFire < cooldownMs) return null;
-            for (const s of samples) {
-                const dt = (t - s.t) / 1000;
-                if (dt <= 0) break;
-                const dx = x - s.x;
-                const adx = Math.abs(dx);
-                if (adx >= minDist && adx / dt >= minSpeed && Math.abs(y - s.y) <= adx * maxOffAxis) {
-                    lastFire = t;
-                    samples = [];
-                    return dx > 0 ? 'right' : 'left';
-                }
-            }
-            return null;
+            return check(t, minDist);
+        },
+        /** The hand just disappeared: count a fast swipe that carried it out of view. */
+        flush(t) {
+            const last = samples[samples.length - 1];
+            const fired = last && t - last.t < 250 ? check(t, flushMinDist) : null;
+            samples = [];
+            return fired;
         },
         reset() { samples = []; },
     };
