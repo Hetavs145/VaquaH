@@ -129,6 +129,15 @@ Do this once in test mode and again in live mode (each mode has its own webhooks
 4. Do not add Clarity's tracking script to `index.html`. The app loads it only after consent.
 5. Check: accept analytics in the cookie banner, browse a few pages, and confirm the session appears in Clarity after a few minutes.
 
+## Vercel deploy limit (free plan)
+
+The Hobby plan allows **100 deployments per rolling 24 hours for the whole team** (both VaquaH projects plus any other project in the team, previews included). Past that, merges to `main` are not deployed and the API answers `api-deployments-free-per-day`; the next deploy is possible once enough of the last day's deployments are more than 24 hours old (redeploy `main` from the dashboard then).
+
+To stay under it:
+- `frontend/vercel.json` and `backend/vercel.json` turn off automatic deployments for `claude/**` branches (`git.deploymentEnabled`). Those are working branches; changes are tested locally and go live when merged to `main`. Other branches still get previews.
+- Both projects have **"Skip deployments when there are no changes to the root directory or its dependencies"** on (Settings → Build and Deployment → Root Directory). A commit that only touches `backend/` doesn't rebuild the frontend and vice versa. This relies on the root `package.json` workspaces (`frontend`, `backend`); neither app reads files outside its own folder.
+- The knowledge-refresh workflow commits to `main` only when the index changed, which now redeploys just the backend.
+
 ## Verify a deployment
 
 ```bash
