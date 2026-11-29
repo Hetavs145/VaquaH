@@ -95,7 +95,8 @@ The site serves **Vadodara only** (state Gujarat, PIN prefixes 390 and 391).
 
 ## Hosting
 
-- [ ] **Suspend the Render service VaquaH-Backend** (Render dashboard → service → Settings → Suspend). The site doesn't use it, and an old build there could run the old one-year order cleanup against the live database. See DEPLOYMENT.md, "Render".
-- [ ] In the Razorpay dashboard, check the webhook URL is `https://vaqua-h-backend.vercel.app/api/payments/razorpay/webhook` (not a Render URL).
+- [ ] **Suspend the Render service VaquaH-Backend** (Render dashboard → service → Settings → Suspend). The site doesn't use it, and every deploy fails anyway (`npm start` at the repo root has no `start` script). See DEPLOYMENT.md, "Render".
+- [x] Razorpay webhook points at the Vercel backend, `https://vaqua-h-backend.vercel.app/api/payments/razorpay/webhook` (confirmed by the owner, 29 Nov 2026).
+- [ ] After regenerating Razorpay keys: update `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` (and `RAZORPAY_WEBHOOK_SECRET` if the webhook secret changed) on vaqua-h-backend and `VITE_RAZORPAY_KEY_ID` on vaqua-h-frontend, then redeploy both. Test keys start `rzp_test_`, live keys `rzp_live_`; frontend and backend must use the same pair.
 - [ ] Review the customer-care rule (`ESCALATE_AFTER = 5` in `backend/kb/intents.js`) against consumer-protection expectations before launch; the Contact page and footer must keep showing a working phone and email.
 
