@@ -46,7 +46,7 @@ Notes:
 | `GROQ_STT_MODEL` | Optional | No | Whisper model, default `whisper-large-v3-turbo`. |
 | `KB_RUNTIME_EMBEDDINGS` | Optional | No | Any value turns on semantic search at runtime (adds cold-start time). Default: keyword retrieval only. |
 | `HF_CACHE_DIR` | Optional | No | Model cache directory for runtime embeddings (default `/tmp/hf-cache` on Vercel). |
-| `VAQUAH_PRONUNCIATION` | Optional | No | How "VaquaH" is spoken by TTS. Default `Vay-kwah` (from the owner's recording); only set it to change that. Text on screen is unchanged. |
+| `VAQUAH_PRONUNCIATION` | Optional | No | How "VaquaH" is spoken by TTS. Default `Veh-kwa` (the owner's "vae-qua"); only set it to change that. Text on screen is unchanged. |
 | `TTS_PRONUNCIATIONS` | Optional | No | JSON map of word → spoken form, e.g. `{"AMC":"A M C"}`. Overrides the above. |
 
 ### Other

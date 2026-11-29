@@ -10,6 +10,14 @@ export const AssistantProvider = ({ children }) => {
     const [isAssistantOpen, setIsAssistantOpen] = useState(false);
     const [isListening, setIsListening] = useState(false); // Actively processing command
     const [isWakeWordListening, setIsWakeWordListening] = useState(true); // Passive listening for "VaquaH"
+    // The user's choice to listen for the wake phrase at all (kept in this browser).
+    const [wakeWordEnabled, setWakeWordEnabledState] = useState(() => {
+        try { return localStorage.getItem('vaquah_wake_word') !== 'off'; } catch { return true; }
+    });
+    const setWakeWordEnabled = (on) => {
+        setWakeWordEnabledState(on);
+        try { localStorage.setItem('vaquah_wake_word', on ? 'on' : 'off'); } catch { /* storage blocked */ }
+    };
     const [isGestureModeEnabled, setIsGestureModeEnabled] = useState(false);
     const [isMuted, setIsMuted] = useState(false);
     const [lastTranscript, setLastTranscript] = useState('');
@@ -84,8 +92,10 @@ export const AssistantProvider = ({ children }) => {
         closeAssistant,
         isListening,
         setIsListening,
-        isWakeWordListening: isWakeWordListening && signedIn,
+        isWakeWordListening: isWakeWordListening && signedIn && wakeWordEnabled,
         setIsWakeWordListening,
+        wakeWordEnabled,
+        setWakeWordEnabled,
         isGestureModeEnabled,
         toggleGestureMode,
         assistantState,

@@ -11,7 +11,9 @@ Newest first. Dates are when the change reached `main` (or the working tree, for
 
 **Assistant**
 - Chat keeps customers in the AI conversation; customer-care phone and email appear only after 5 requests for a person in the same chat (`ESCALATE_AFTER`). The chat never mentions "sources" and no longer shows the knowledge date.
-- "VaquaH" is spoken as "Vay-kwah" by the server and browser voices.
+- "VaquaH" is spoken as "Veh-kwa" ("vae-qua") by the server and browser voices. "Vay-kwah" was read as "vai-kwa" by the Indian English voice (checked by measuring the vowel).
+- Wake phrases: many more ways to open the voice assistant hands-free ("Hey VaquaH", "Hey Vane", "Start/Open (voice) assistant", "Wake up", "Assistant chalu karo") and common mishearings of the brand (vakwa, va qua, aqua ...), checking the recogniser's top 3 guesses (`services/voice/wakeWord.js`). Listening pauses while the tab is hidden and can be switched off from the account menu.
+- Closing the voice assistant (red cross, Escape) now ends it completely: pending replies are dropped, speech that is still downloading never plays, and no further actions run.
 - Air Click rewritten: smoothed cursor, reliable pinch click with snapping and hover outline, two-finger scroll, robust swipe, pinned MediaPipe, gesture guide and error states.
 
 **Deploys**
