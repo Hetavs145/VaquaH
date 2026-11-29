@@ -20,7 +20,7 @@ import {
  *    element. The cursor freezes where you aimed while you pinch.
  *  - Two fingers (index + middle up): enters scroll mode where you are; move your
  *    hand up or down from there to scroll, further = faster. Drop the fingers to stop.
- *  - Swipe (open hand or fist, quick sideways move): right = back, left = forward.
+ *  - Swipe (open hand or fist, quick sideways move): left = back, right = forward.
  *
  * MediaPipe Hands is loaded from jsDelivr at a pinned version so an upstream
  * release can't change behaviour underneath us.
@@ -118,7 +118,7 @@ export const GESTURES = [
     { kind: 'point', title: 'Point to move', body: 'Your index finger moves the cursor. Stay near the middle of the camera view.' },
     { kind: 'pinch', title: 'Pinch to click', body: 'Tap thumb and index finger together. The outlined item is what you click.' },
     { kind: 'scroll', title: 'Two fingers to scroll', body: 'Raise index and middle finger, then move your hand up or down. Further from where you started scrolls faster.' },
-    { kind: 'swipe', title: 'Swipe to go back or forward', body: 'Open hand (or fist), one quick sideways sweep: to your right goes back, to your left goes forward. Sweeping out of view is fine.' },
+    { kind: 'swipe', title: 'Swipe to go back or forward', body: 'Open hand (or fist), one quick sideways sweep: to your left goes back, to your right goes forward. Sweeping out of view is fine.' },
 ];
 
 const GestureController = () => {
@@ -257,11 +257,12 @@ const GestureController = () => {
             setScrolling(false);
         };
 
-        // Right = back, left = forward, like a trackpad. Says so when there is nowhere to go.
+        // Hand to the left = back, to the right = forward, like the browser's arrows (owner's
+        // choice, Nov 2026). Says so when there is nowhere to go.
         const doSwipe = (dir) => {
             if (!dir || document.hidden) return;
             st.hoverDirty = true;
-            if (dir === 'right') {
+            if (dir === 'left') {
                 // React Router keeps the position in the history stack in history.state.idx.
                 if ((window.history.state?.idx ?? 1) > 0) { navigateRef.current(-1); showNote('Back'); }
                 else showNote('This is the first page');

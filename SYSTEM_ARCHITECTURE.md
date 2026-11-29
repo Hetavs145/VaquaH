@@ -129,7 +129,7 @@ AssistantOverlay / VoiceOrb (signed-in users only)
   - Point: index fingertip, One Euro filter, central 60% of the frame mapped to the screen (mirrored).
   - Pinch to click: thumb–index distance divided by hand size, press below 0.28 / release above 0.42, 70 ms hold, 450 ms cooldown; the aim freezes at pinch start and snaps to the nearest interactive element within 24 px. Hovered targets get a cool-blue outline.
   - Two fingers up (index + middle) to scroll: speed grows with distance from the start point, with a dead zone.
-  - Swipe an open hand or fist sideways: back / forward (1.2 s cooldown).
+  - Swipe an open hand or fist sideways: hand to the left = back, to the right = forward (1 s cooldown).
   - Pauses and releases the camera when the tab is hidden; first-time gesture guide, status chip, and clear errors for blocked/missing camera or CDN failure, each with Try again.
 - Wake phrases ("VaquaH", "Hey Vane", "Start assistant", "Wake up" ... see `services/voice/wakeWord.js`) use the browser's speech recognition where available, checking its top 3 guesses. It runs only for signed-in users, while the assistant is closed, the tab is visible and the account-menu switch (stored in `localStorage` as `vaquah_wake_word`) is on, and ignores the first 1.5 s after closing so the last reply can't reopen it.
 - Closing the assistant ends the session: `useVoiceRecognition` bumps a session counter and aborts that session's requests, so late replies are dropped, TTS that is still downloading never plays (`stopSpeaking` bumps a speech counter) and no queued actions run.
