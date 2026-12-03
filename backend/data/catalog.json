@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-02T21:37:45.601Z",
+  "fetchedAt": "2026-12-03T21:35:23.442Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
+        "Country of Origin": "India",
+        "Model‎": "FTL28U",
         "Batteries Required": "Yes",
+        "Item Weight": "36 Kg",
         "Capacity": "1 Ton",
         "Brand": "Daikin",
-        "Annual Power Consumption": "548.84 kWh/year",
-        "Wattage": "709 W",
-        "Battery Cell Type": "Zinc",
-        "Colour": "White",
-        "Country of Origin": "India",
-        "Item Weight": "36 Kg",
-        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
-        "Model‎": "FTL28U",
+        "Energy Rating": "3 Star",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Noise Level": "32 dB",
         "Certification": "Energy Star",
-        "Voltage": "230 V",
         "Batteries Included": "No",
         "Installation Type": "Split System",
-        "Form Factor": "Mini-Split",
+        "Voltage": "230 V",
         "Cooling Power Input": "709 W",
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Energy Rating": "3 Star",
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Wattage": "709 W",
+        "Colour": "White",
         "Control Console": "Remote Control",
+        "Form Factor": "Mini-Split",
         "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
-        "Noise Level": "32 dB"
+        "Battery Cell Type": "Zinc",
+        "Annual Power Consumption": "548.84 kWh/year"
       },
       "rating": 5,
       "numReviews": 3
