@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-03T21:35:23.442Z",
+  "fetchedAt": "2026-12-04T21:32:52.242Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Country of Origin": "India",
-        "Model‎": "FTL28U",
-        "Batteries Required": "Yes",
-        "Item Weight": "36 Kg",
         "Capacity": "1 Ton",
-        "Brand": "Daikin",
+        "Country of Origin": "India",
         "Energy Rating": "3 Star",
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Noise Level": "32 dB",
-        "Certification": "Energy Star",
-        "Batteries Included": "No",
-        "Installation Type": "Split System",
-        "Voltage": "230 V",
-        "Cooling Power Input": "709 W",
-        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
         "Wattage": "709 W",
-        "Colour": "White",
+        "Voltage": "230 V",
+        "Noise Level": "32 dB",
+        "Item Weight": "36 Kg",
         "Control Console": "Remote Control",
-        "Form Factor": "Mini-Split",
+        "Cooling Power Input": "709 W",
         "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
         "Battery Cell Type": "Zinc",
-        "Annual Power Consumption": "548.84 kWh/year"
+        "Annual Power Consumption": "548.84 kWh/year",
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Batteries Included": "No",
+        "Installation Type": "Split System",
+        "Brand": "Daikin",
+        "Colour": "White",
+        "Certification": "Energy Star",
+        "Batteries Required": "Yes",
+        "Model‎": "FTL28U",
+        "Form Factor": "Mini-Split",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet"
       },
       "rating": 5,
       "numReviews": 3
