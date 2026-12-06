@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-05T21:32:28.274Z",
+  "fetchedAt": "2026-12-06T21:32:52.539Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Capacity": "1 Ton",
-        "Model‎": "FTL28U",
         "Batteries Required": "Yes",
-        "Control Console": "Remote Control",
-        "Installation Type": "Split System",
-        "Country of Origin": "India",
-        "Colour": "White",
-        "Certification": "Energy Star",
-        "Batteries Included": "No",
-        "Brand": "Daikin",
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Noise Level": "32 dB",
-        "Voltage": "230 V",
-        "Wattage": "709 W",
-        "Form Factor": "Mini-Split",
         "Energy Rating": "3 Star",
-        "Annual Power Consumption": "548.84 kWh/year",
-        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Noise Level": "32 dB",
+        "Brand": "Daikin",
+        "Form Factor": "Mini-Split",
+        "Capacity": "1 Ton",
         "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
-        "Battery Cell Type": "Zinc",
+        "Batteries Included": "No",
+        "Country of Origin": "India",
         "Item Weight": "36 Kg",
-        "Cooling Power Input": "709 W"
+        "Battery Cell Type": "Zinc",
+        "Installation Type": "Split System",
+        "Cooling Power Input": "709 W",
+        "Wattage": "709 W",
+        "Model‎": "FTL28U",
+        "Colour": "White",
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Certification": "Energy Star",
+        "Annual Power Consumption": "548.84 kWh/year",
+        "Control Console": "Remote Control",
+        "Voltage": "230 V"
       },
       "rating": 5,
       "numReviews": 3
