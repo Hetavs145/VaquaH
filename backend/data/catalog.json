@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-10T21:34:16.537Z",
+  "fetchedAt": "2026-12-11T21:32:09.868Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Model‎": "FTL28U",
-        "Country of Origin": "India",
-        "Cooling Power Input": "709 W",
-        "Certification": "Energy Star",
-        "Annual Power Consumption": "548.84 kWh/year",
-        "Installation Type": "Split System",
-        "Noise Level": "32 dB",
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Batteries Included": "No",
         "Brand": "Daikin",
-        "Wattage": "709 W",
-        "Batteries Required": "Yes",
-        "Voltage": "230 V",
-        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Country of Origin": "India",
+        "Certification": "Energy Star",
+        "Battery Cell Type": "Zinc",
+        "Noise Level": "32 dB",
+        "Model‎": "FTL28U",
+        "Installation Type": "Split System",
         "Control Console": "Remote Control",
+        "Voltage": "230 V",
+        "Wattage": "709 W",
+        "Energy Rating": "3 Star",
         "Item Weight": "36 Kg",
         "Capacity": "1 Ton",
-        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
-        "Energy Rating": "3 Star",
-        "Battery Cell Type": "Zinc",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Annual Power Consumption": "548.84 kWh/year",
+        "Batteries Included": "No",
+        "Batteries Required": "Yes",
         "Form Factor": "Mini-Split",
-        "Colour": "White"
+        "Colour": "White",
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Cooling Power Input": "709 W"
       },
       "rating": 5,
       "numReviews": 3
