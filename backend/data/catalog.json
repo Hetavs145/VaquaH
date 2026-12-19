@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-18T21:33:18.732Z",
+  "fetchedAt": "2026-12-19T21:33:01.466Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Item Weight": "36 Kg",
-        "Batteries Required": "Yes",
-        "Certification": "Energy Star",
-        "Voltage": "230 V",
-        "Model‎": "FTL28U",
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Battery Cell Type": "Zinc",
-        "Installation Type": "Split System",
-        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
-        "Country of Origin": "India",
-        "Energy Rating": "3 Star",
         "Colour": "White",
-        "Annual Power Consumption": "548.84 kWh/year",
+        "Voltage": "230 V",
         "Control Console": "Remote Control",
-        "Batteries Included": "No",
-        "Noise Level": "32 dB",
-        "Capacity": "1 Ton",
-        "Wattage": "709 W",
-        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Cooling Power Input": "709 W",
+        "Installation Type": "Split System",
+        "Annual Power Consumption": "548.84 kWh/year",
         "Form Factor": "Mini-Split",
         "Brand": "Daikin",
-        "Cooling Power Input": "709 W"
+        "Battery Cell Type": "Zinc",
+        "Country of Origin": "India",
+        "Model‎": "FTL28U",
+        "Energy Rating": "3 Star",
+        "Certification": "Energy Star",
+        "Capacity": "1 Ton",
+        "Batteries Required": "Yes",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Batteries Included": "No",
+        "Item Weight": "36 Kg",
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Wattage": "709 W",
+        "Noise Level": "32 dB"
       },
       "rating": 5,
       "numReviews": 3
