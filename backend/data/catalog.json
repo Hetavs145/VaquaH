@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-20T21:32:39.316Z",
+  "fetchedAt": "2026-12-21T21:33:38.356Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Brand": "Daikin",
-        "Capacity": "1 Ton",
-        "Installation Type": "Split System",
-        "Country of Origin": "India",
-        "Model‎": "FTL28U",
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Cooling Power Input": "709 W",
-        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
-        "Control Console": "Remote Control",
-        "Battery Cell Type": "Zinc",
-        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
-        "Noise Level": "32 dB",
-        "Voltage": "230 V",
-        "Wattage": "709 W",
         "Item Weight": "36 Kg",
         "Energy Rating": "3 Star",
-        "Batteries Required": "Yes",
+        "Installation Type": "Split System",
+        "Wattage": "709 W",
+        "Brand": "Daikin",
+        "Model‎": "FTL28U",
         "Colour": "White",
-        "Annual Power Consumption": "548.84 kWh/year",
+        "Batteries Required": "Yes",
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Cooling Power Input": "709 W",
+        "Voltage": "230 V",
         "Form Factor": "Mini-Split",
+        "Certification": "Energy Star",
+        "Country of Origin": "India",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Annual Power Consumption": "548.84 kWh/year",
+        "Battery Cell Type": "Zinc",
+        "Control Console": "Remote Control",
+        "Noise Level": "32 dB",
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
         "Batteries Included": "No",
-        "Certification": "Energy Star"
+        "Capacity": "1 Ton"
       },
       "rating": 5,
       "numReviews": 3
