@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-21T21:33:38.356Z",
+  "fetchedAt": "2026-12-22T21:32:44.466Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Item Weight": "36 Kg",
-        "Energy Rating": "3 Star",
-        "Installation Type": "Split System",
-        "Wattage": "709 W",
-        "Brand": "Daikin",
-        "Model‎": "FTL28U",
-        "Colour": "White",
-        "Batteries Required": "Yes",
-        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
-        "Cooling Power Input": "709 W",
-        "Voltage": "230 V",
-        "Form Factor": "Mini-Split",
-        "Certification": "Energy Star",
-        "Country of Origin": "India",
         "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Installation Type": "Split System",
         "Annual Power Consumption": "548.84 kWh/year",
+        "Certification": "Energy Star",
+        "Wattage": "709 W",
+        "Capacity": "1 Ton",
+        "Batteries Required": "Yes",
+        "Colour": "White",
+        "Voltage": "230 V",
+        "Cooling Power Input": "709 W",
         "Battery Cell Type": "Zinc",
-        "Control Console": "Remote Control",
-        "Noise Level": "32 dB",
+        "Country of Origin": "India",
+        "Brand": "Daikin",
+        "Energy Rating": "3 Star",
+        "Model‎": "FTL28U",
         "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
         "Batteries Included": "No",
-        "Capacity": "1 Ton"
+        "Item Weight": "36 Kg",
+        "Form Factor": "Mini-Split",
+        "Control Console": "Remote Control",
+        "Noise Level": "32 dB"
       },
       "rating": 5,
       "numReviews": 3
