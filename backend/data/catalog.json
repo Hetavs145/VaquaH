@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-22T21:32:44.466Z",
+  "fetchedAt": "2026-12-23T21:32:38.801Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
-        "Installation Type": "Split System",
-        "Annual Power Consumption": "548.84 kWh/year",
-        "Certification": "Energy Star",
         "Wattage": "709 W",
-        "Capacity": "1 Ton",
-        "Batteries Required": "Yes",
-        "Colour": "White",
-        "Voltage": "230 V",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Noise Level": "32 dB",
         "Cooling Power Input": "709 W",
-        "Battery Cell Type": "Zinc",
-        "Country of Origin": "India",
         "Brand": "Daikin",
-        "Energy Rating": "3 Star",
-        "Model‎": "FTL28U",
-        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
-        "Batteries Included": "No",
+        "Country of Origin": "India",
         "Item Weight": "36 Kg",
+        "Batteries Required": "Yes",
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Batteries Included": "No",
+        "Capacity": "1 Ton",
+        "Colour": "White",
+        "Model‎": "FTL28U",
+        "Installation Type": "Split System",
         "Form Factor": "Mini-Split",
-        "Control Console": "Remote Control",
-        "Noise Level": "32 dB"
+        "Energy Rating": "3 Star",
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Certification": "Energy Star",
+        "Battery Cell Type": "Zinc",
+        "Voltage": "230 V",
+        "Annual Power Consumption": "548.84 kWh/year",
+        "Control Console": "Remote Control"
       },
       "rating": 5,
       "numReviews": 3
