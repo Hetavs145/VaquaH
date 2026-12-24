@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-23T21:32:38.801Z",
+  "fetchedAt": "2026-12-24T21:32:37.887Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Wattage": "709 W",
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Noise Level": "32 dB",
-        "Cooling Power Input": "709 W",
-        "Brand": "Daikin",
-        "Country of Origin": "India",
-        "Item Weight": "36 Kg",
-        "Batteries Required": "Yes",
-        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Control Console": "Remote Control",
         "Batteries Included": "No",
-        "Capacity": "1 Ton",
-        "Colour": "White",
-        "Model‎": "FTL28U",
+        "Wattage": "709 W",
         "Installation Type": "Split System",
-        "Form Factor": "Mini-Split",
-        "Energy Rating": "3 Star",
-        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
-        "Certification": "Energy Star",
-        "Battery Cell Type": "Zinc",
+        "Country of Origin": "India",
         "Voltage": "230 V",
+        "Colour": "White",
+        "Form Factor": "Mini-Split",
+        "Brand": "Daikin",
+        "Energy Rating": "3 Star",
+        "Certification": "Energy Star",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
         "Annual Power Consumption": "548.84 kWh/year",
-        "Control Console": "Remote Control"
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Capacity": "1 Ton",
+        "Battery Cell Type": "Zinc",
+        "Model‎": "FTL28U",
+        "Batteries Required": "Yes",
+        "Noise Level": "32 dB",
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Cooling Power Input": "709 W",
+        "Item Weight": "36 Kg"
       },
       "rating": 5,
       "numReviews": 3
