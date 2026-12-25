@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-24T21:32:37.887Z",
+  "fetchedAt": "2026-12-25T21:32:21.183Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Control Console": "Remote Control",
-        "Batteries Included": "No",
-        "Wattage": "709 W",
-        "Installation Type": "Split System",
-        "Country of Origin": "India",
-        "Voltage": "230 V",
-        "Colour": "White",
         "Form Factor": "Mini-Split",
-        "Brand": "Daikin",
-        "Energy Rating": "3 Star",
-        "Certification": "Energy Star",
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
         "Annual Power Consumption": "548.84 kWh/year",
-        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
-        "Capacity": "1 Ton",
-        "Battery Cell Type": "Zinc",
-        "Model‎": "FTL28U",
         "Batteries Required": "Yes",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Energy Rating": "3 Star",
+        "Batteries Included": "No",
+        "Country of Origin": "India",
+        "Battery Cell Type": "Zinc",
+        "Capacity": "1 Ton",
         "Noise Level": "32 dB",
+        "Colour": "White",
+        "Voltage": "230 V",
+        "Model‎": "FTL28U",
+        "Control Console": "Remote Control",
+        "Brand": "Daikin",
         "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Item Weight": "36 Kg",
         "Cooling Power Input": "709 W",
-        "Item Weight": "36 Kg"
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Installation Type": "Split System",
+        "Wattage": "709 W",
+        "Certification": "Energy Star"
       },
       "rating": 5,
       "numReviews": 3
