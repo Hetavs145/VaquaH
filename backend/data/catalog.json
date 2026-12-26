@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-25T21:32:21.183Z",
+  "fetchedAt": "2026-12-26T21:33:02.534Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
-        "Form Factor": "Mini-Split",
-        "Annual Power Consumption": "548.84 kWh/year",
         "Batteries Required": "Yes",
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Energy Rating": "3 Star",
-        "Batteries Included": "No",
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Control Console": "Remote Control",
         "Country of Origin": "India",
         "Battery Cell Type": "Zinc",
-        "Capacity": "1 Ton",
-        "Noise Level": "32 dB",
-        "Colour": "White",
         "Voltage": "230 V",
-        "Model‎": "FTL28U",
-        "Control Console": "Remote Control",
-        "Brand": "Daikin",
-        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
-        "Item Weight": "36 Kg",
-        "Cooling Power Input": "709 W",
+        "Form Factor": "Mini-Split",
+        "Batteries Included": "No",
+        "Energy Rating": "3 Star",
         "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
         "Installation Type": "Split System",
+        "Certification": "Energy Star",
+        "Colour": "White",
+        "Cooling Power Input": "709 W",
+        "Noise Level": "32 dB",
         "Wattage": "709 W",
-        "Certification": "Energy Star"
+        "Capacity": "1 Ton",
+        "Brand": "Daikin",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Annual Power Consumption": "548.84 kWh/year",
+        "Model‎": "FTL28U",
+        "Item Weight": "36 Kg"
       },
       "rating": 5,
       "numReviews": 3
