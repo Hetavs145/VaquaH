@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-29T21:32:25.257Z",
+  "fetchedAt": "2026-12-30T21:32:41.936Z",
   "products": [
     {
       "id": "TmaiQnGexJGghniUoDMZ",
@@ -19,28 +19,28 @@
         "Fast Cooling"
       ],
       "specifications": {
+        "Colour": "White",
+        "Form Factor": "Mini-Split",
         "Battery Cell Type": "Zinc",
+        "Batteries Included": "No",
+        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
+        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
+        "Batteries Required": "Yes",
+        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
+        "Wattage": "709 W",
         "Capacity": "1 Ton",
-        "Annual Power Consumption": "548.84 kWh/year",
-        "Item Weight": "36 Kg",
+        "Installation Type": "Split System",
+        "Control Console": "Remote Control",
+        "Brand": "Daikin",
         "Model‎": "FTL28U",
         "Voltage": "230 V",
-        "Brand": "Daikin",
-        "Noise Level": "32 dB",
-        "Batteries Included": "No",
-        "Item Dimensions (L × W × H)": "80 × 22.9 × 29.8 cm",
-        "Control Console": "Remote Control",
-        "Wattage": "709 W",
-        "Cooling Power Input": "709 W",
         "Certification": "Energy Star",
-        "Batteries Required": "Yes",
-        "Colour": "White",
-        "Installation Type": "Split System",
+        "Item Weight": "36 Kg",
+        "Cooling Power Input": "709 W",
+        "Country of Origin": "India",
+        "Noise Level": "32 dB",
         "Energy Rating": "3 Star",
-        "Form Factor": "Mini-Split",
-        "Included Components": "Indoor Unit, Outdoor Unit, Remote Controller, 3 m Copper Coil Pipe, Mounting Plate, 2 Accessory Filters, 2.95 m Insulation Pipe, 3.7 m Connecting Cable, 2 Tie Wraps, 9 Fixing Screws",
-        "Material": "IDU – HIPS (High Grade Plastic), ODU – HDZP Steel Sheet",
-        "Country of Origin": "India"
+        "Annual Power Consumption": "548.84 kWh/year"
       },
       "rating": 5,
       "numReviews": 3
